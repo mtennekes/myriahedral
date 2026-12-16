@@ -1,0 +1,156 @@
+---
+title: "Myriahedral projections"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Myriahedral projections}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, dpi = 96)
+```
+
+```{r setup}
+library(myriahedral)
+```
+
+## Why myriahedral projections?
+
+A sphere cannot be flattened without distortion. Every map projection makes a trade-off between preserving areas, angles (shapes), and distances. Classic projections spread the distortion over the whole map, so that it is acceptable in the middle and severe near the edges.
+
+Van Wijk (2008) proposed a different trade-off. The earth is projected on a polyhedron with many faces: a *myriahedron* (from the Greek *myrias*, ten thousand). This polyhedron is cut open and unfolded in the plane, like a paper model. Since each face is small and almost flat, there is hardly any distortion within a face. The price is a map with many interruptions. The art is to put these interruptions where they do no harm: in the oceans for a map of the continents, or on land for a map of the oceans.
+
+```{r intro, fig.height = 5}
+plot(mh_net())
+```
+
+## How it works
+
+A myriahedral projection is made in four steps.
+
+**1. Mesh.** The sphere is approximated by a polyhedron: the *mesh*. Its vertices lie on the sphere, and its faces are flat. The finer the mesh, the closer it is to the sphere. A fine mesh is made by *recursive subdivision*: each triangle is split into four smaller triangles, and the new vertices are pushed outward onto the sphere. This is repeated a number of times (the *level*).
+
+**2. Projection per face.** Each part of the earth is projected onto the face that covers it, as seen from the center of the earth (the *gnomonic* projection). This has two useful properties. First, within a small face the projection is almost exact. Second, it maps great circles to straight lines, and the edges of the faces are great-circle arcs. So the projections of two neighboring faces match exactly along their shared edge.
+
+**3. Cutting.** A closed polyhedron cannot be laid flat, so some edges have to be cut. Consider each face as a node in a network, connected to its neighbors through their shared edges. The edges that are *not* cut must connect all faces, but without forming any loop. Such a network is called a *tree*. A loop around a vertex would force the faces around it to lie flat, which is impossible: their angles add up to slightly less than a full circle.
+
+Every edge gets a *weight*: how important it is to keep it. Of all possible trees, the one with the highest total weight is chosen (the *maximum spanning tree*), and the remaining edges are cut. So the weights decide where the map is interrupted.
+
+**4. Unfolding.** Starting from one face (the *center*), the faces are laid out one by one, each next to its parent in the tree, by rotating it around their shared edge.
+
+Since the cut edges must reach every vertex of the mesh, short cuts are unavoidable also in the parts that should be kept intact. These *slits* are very narrow: the faces around a vertex almost fill a full circle. Slits that are almost closed are therefore closed again (*healed*) when spatial data are unfolded.
+
+## Families of myriahedral projections
+
+Van Wijk describes several families. They differ in two independent choices: the **mesh** (which polyhedron) and the **weights** (which edges are cut). In this package, these are specified with `mh_mesh()` and `mh_weights()`, and combined in a net with `mh_net()`.
+
+| Family | Mesh | Weights | In this package |
+|----|----|----|----|
+| Polyhedral | Platonic or Archimedean solid | any | Platonic solids |
+| Recursive subdivision | subdivided polyhedron | geographic | yes |
+| Graticule | cells bounded by meridians and parallels | geometric: polyconic, cylindric, azimuthal | planned |
+| Geography aligned | edges follow the coast lines | geographic | planned |
+
+### Polyhedral maps
+
+With few faces, the result is a classic interrupted polyhedral map. Faces are relatively large, so the distortion within a face is noticeable, but there are only a few interruptions. Use `level = 0` to get the plain solid:
+
+```{r polyhedra, fig.height = 3.2}
+oldpar = par(mfrow = c(1, 3), mar = c(0, 0, 2, 0))
+plot(mh_net(mh_mesh("octahedron", level = 0)), main = "octahedron")
+plot(mh_net(mh_mesh("cube", level = 0)), main = "cube")
+plot(mh_net(mh_mesh("dodecahedron", level = 0)), main = "dodecahedron")
+par(oldpar)
+```
+
+The available solids are `"tetrahedron"`, `"octahedron"`, `"cube"`, `"icosahedron"` and `"dodecahedron"`.
+
+### Recursive subdivision
+
+Subdividing a polyhedron gives the true myriahedral projections. Each level multiplies the number of faces by four: the icosahedron has 20 faces at level 0, 320 at level 2, and 5120 at level 4. More faces mean less distortion, but also more (and smaller) interruptions.
+
+```{r levels, fig.height = 3.2}
+oldpar = par(mfrow = c(1, 3), mar = c(0, 0, 2, 0))
+for (level in c(1, 2, 4)) {
+	plot(mh_net(mh_mesh("icosahedron", level = level)), main = paste("level", level))
+}
+par(oldpar)
+```
+
+Levels 3 to 5 give good results for world maps.
+
+### Geographic weights
+
+The weights decide where the cuts are placed. With `mh_weights("land")` (the default), edges on land get high weights, so the cuts run through the oceans and the continents stay intact. Edges at sea get lower weights the farther they are from the coast, so the cuts stay away from the coasts. Inside the continents, edges get higher weights the farther they are from the coast, so that the unavoidable slits remain short.
+
+With `mh_weights("ocean")` it is the other way around: the oceans stay intact, and the land is cut.
+
+```{r weights, fig.height = 4.5}
+oldpar = par(mfrow = c(1, 2), mar = c(0, 0, 2, 0))
+plot(mh_net(weights = mh_weights("land")), main = "land intact")
+plot(mh_net(weights = mh_weights("ocean"), center = c(-160, -10)), main = "ocean intact")
+par(oldpar)
+```
+
+Your own weights can be specified with a function of the edge coordinates (`mh_weights("custom", fun = ...)`), and your own land polygons (instead of `mh_land`) with `mh_weights("land", land = ...)`.
+
+### Graticule and geography aligned meshes (planned)
+
+In a *graticule* mesh, the faces are bounded by meridians and parallels. Combined with *geometric* weights, the unfolded nets resemble classic projections. When the cells of each parallel band are kept together, and the bands are only connected along the central meridian, the result resembles a polyconic projection. When the cells along each meridian are kept together (as gores), connected at the equator, it resembles a cylindric projection, and connected at a pole, an azimuthal projection. In a *geography aligned* mesh, the edges follow the coast lines, so that the cuts follow the coasts exactly. These families are not available yet.
+
+## Other options
+
+`center` is the face from which the net is unfolded, given as longitude and latitude. That face is placed with north upward. `rotation` (in `mh_mesh()`) rotates the polyhedron before the earth is projected, which changes all faces and therefore the cuts. `heal` controls which slits are closed: those with a gap smaller than `heal` times the edge length (use `0` to see all slits).
+
+```{r heal, fig.height = 4.5}
+oldpar = par(mfrow = c(1, 2), mar = c(0, 0, 2, 0))
+plot(mh_net(heal = 0), main = "heal = 0")
+plot(mh_net(heal = 0.1), main = "heal = 0.1 (default)")
+par(oldpar)
+```
+
+Nets take a few seconds to compute. They are cached during the session, so the same net is not computed twice.
+
+## Unfolding spatial data
+
+A net is a map projection. Spatial objects of class `sf` or `sfc` (with any coordinate reference system) are unfolded with `mh_unfold()`. Features that are cut become multipolygons or multilines; attributes are kept. `mh_outline()` and `mh_graticule()` return the outline of the whole earth and the graticules, both unfolded.
+
+The package contains the land polygons of the world, `mh_land`, which are used by default to compute the weights. In this example, these are unfolded, together with the counties of North Carolina:
+
+```{r unfold, fig.height = 5}
+net = mh_net()
+land = mh_unfold(mh_land, net)
+nc = sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+nc = mh_unfold(nc, net)
+
+oldpar = par(mar = c(0, 0, 0, 0))
+plot(mh_outline(net), col = "#7FB2D9", border = NA)
+plot(sf::st_geometry(mh_graticule(net)), col = "white", lwd = 0.5, add = TRUE)
+plot(land, col = "#E3D3A8", border = NA, add = TRUE)
+plot(sf::st_geometry(nc), col = "#C0392B", border = NA, add = TRUE)
+par(oldpar)
+```
+
+The unfolded coordinates are in meters, in a local coordinate reference system that belongs to the net. They cannot be transformed to other coordinate reference systems.
+
+### tmap
+
+In **tmap** (version 4.5 or later), a net can be used as map projection directly. All layers, as well as graticules, are unfolded:
+
+```{r tmap, eval = FALSE}
+library(tmap)
+tm_shape(World) +
+	tm_polygons("continent") +
+	tm_graticules() +
+	tm_crs(mh_net()) +
+	tm_layout(earth_boundary = TRUE, bg.color = "lightblue")
+```
+
+### ggplot2
+
+**ggplot2** cannot (yet) plot data in a local coordinate reference system. Remove it first, e.g. `geom_sf(data = sf::st_set_crs(x, NA))`.
+
+## Reference
+
+van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral Projections. *The Cartographic Journal*, 45(1), 32–42. <https://doi.org/10.1179/000870408X276594>

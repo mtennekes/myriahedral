@@ -55,7 +55,7 @@ Within each face, the gnomonic projection is used, so area and angle
 distortion is small, and decreases with the number of faces.
 
 A net can be used as \code{crs} in \code{\link[tmap:tm_crs]{tmap::tm_crs()}} and \code{\link[tmap:tm_shape]{tmap::tm_shape()}} (this
-requires the development version of \strong{tmap}). All layers, as well as
+requires \strong{tmap} 4.5 or later). All layers, as well as
 graticules, are then unfolded with the net:
 
 \code{tm_shape(World) + tm_polygons() + tm_crs(mh_net())}
@@ -76,7 +76,7 @@ plot(mh_net(weights = "ocean", center = c(-160, -10)))
 plot(mh_net(mesh = mh_mesh("dodecahedron", level = 0)))
 
 \donttest{
-# use in tmap (development version)
+# use in tmap (>= 4.5)
 if (requireNamespace("tmap", quietly = TRUE) && exists("as_tmap_crs", asNamespace("tmap"))) {
 	library(tmap)
 	tm_shape(World) +

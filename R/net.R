@@ -17,7 +17,7 @@
 #' distortion is small, and decreases with the number of faces.
 #'
 #' A net can be used as `crs` in [tmap::tm_crs()] and [tmap::tm_shape()] (this
-#' requires the development version of **tmap**). All layers, as well as
+#' requires **tmap** 4.5 or later). All layers, as well as
 #' graticules, are then unfolded with the net:
 #'
 #' `tm_shape(World) + tm_polygons() + tm_crs(mh_net())`
@@ -137,7 +137,7 @@ print.mh_net = function(x, ...) {
 #' @rdname mh_net
 #' @export
 plot.mh_net = function(x, col_land = "#E3D3A8", col_ocean = "#7FB2D9", ...) {
-	land = mh_unfold(get("land", envir = asNamespace("myriahedral")), x)
+	land = mh_unfold(myriahedral::mh_land, x)
 	plot(sf::st_geometry(x$outline), col = col_ocean, border = NA, ...)
 	plot(sf::st_geometry(land), col = col_land, border = NA, add = TRUE)
 	invisible(x)

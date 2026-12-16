@@ -9,8 +9,8 @@ mh_weights(type = "land", land = NULL, decay = 1500000, fun = NULL)
 \arguments{
 \item{type}{One of \code{"land"}, \code{"ocean"}, and \code{"custom"}. See details.}
 
-\item{land}{Land polygons (an \code{sf} or \code{sfc} object). By default, a
-simplified union of the countries of Natural Earth.}
+\item{land}{Land polygons (an \code{sf} or \code{sfc} object). By default,
+\link{mh_land}.}
 
 \item{decay}{Distance (in meters) used for the distance to the coast terms.}
 

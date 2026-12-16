@@ -17,8 +17,8 @@
 #' polyconic, cylindric, and azimuthal layouts.
 #'
 #' @param type One of `"land"`, `"ocean"`, and `"custom"`. See details.
-#' @param land Land polygons (an `sf` or `sfc` object). By default, a
-#'   simplified union of the countries of Natural Earth.
+#' @param land Land polygons (an `sf` or `sfc` object). By default,
+#'   [mh_land].
 #' @param decay Distance (in meters) used for the distance to the coast terms.
 #' @param fun Function that computes the weights for `type = "custom"`.
 #' @return An object of class `mh_weights`.
@@ -50,7 +50,7 @@ mh_weights = function(type = "land", land = NULL, decay = 1500e3, fun = NULL) {
 }
 
 land_s2 = function(land = NULL) {
-	if (is.null(land)) land = get("land", envir = asNamespace("myriahedral"))
+	if (is.null(land)) land = myriahedral::mh_land
 	land = sf::st_geometry(land)
 	if (is.na(sf::st_crs(land))) stop("land should have a crs", call. = FALSE)
 	land = sf::st_transform(land, 4326)

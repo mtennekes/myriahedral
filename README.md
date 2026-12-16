@@ -4,14 +4,19 @@ Myriahedral projections in R.
 
 The **myriahedral** package implements myriahedral projections (van Wijk, 2008). The earth is projected on a polyhedron with many faces (a *myriahedron*). The polyhedron is then cut open and unfolded in the plane. Within each face, distortion of area and angles is small. The price is a large number of interruptions. The cuts can run through the oceans, which keeps the continents intact, or through the land, which keeps the oceans intact.
 
-<img src="man/figures/land_intact.png" width="49%"/> <img src="man/figures/ocean_intact.png" width="40%"/>
+<img src="man/figures/land_intact.png" alt="World map in a myriahedral projection, with the land intact" width="49%"/> <img src="man/figures/ocean_intact.png" alt="World map in a myriahedral projection, with the oceans intact" width="40%"/>
 
 ## Installation
 
 ``` r
+install.packages("myriahedral")
+
+# development version
 # install.packages("remotes")
 remotes::install_github("mtennekes/myriahedral")
 ```
+
+See the vignette "Myriahedral projections" (`vignette("myriahedral")`) for how the projections work, and which families there are.
 
 ## Usage
 
@@ -35,7 +40,7 @@ The functions `mh_outline()` and `mh_graticule()` return the outline of the whol
 
 ### tmap
 
-You can use a net directly as a map projection in **tmap** (development version). All layers and graticules are then unfolded. A mesh or weights object also works: it is completed with the default net components.
+You can use a net directly as a map projection in **tmap** (version 4.5 or later). All layers and graticules are then unfolded. A mesh or weights object also works: it is completed with the default net components.
 
 ``` r
 library(tmap)
@@ -56,7 +61,7 @@ A net has three components:
 | Weights | `mh_weights()` | `"land"`, `"ocean"`, `"custom"` (a function of the edge coordinates) | graticule layouts: polyconic, cylindric, azimuthal |
 | Unfolding | `mh_net()` | the `center` face, and healing of narrow slits | |
 
-<img src="man/figures/dodecahedron.png" width="49%"/> <img src="man/figures/cube.png" width="49%"/>
+<img src="man/figures/dodecahedron.png" alt="World map unfolded from a dodecahedron" width="49%"/> <img src="man/figures/cube.png" alt="World map unfolded from a cube" width="49%"/>
 
 ## References
 

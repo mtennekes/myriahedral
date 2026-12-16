@@ -10,7 +10,7 @@ plot(mh_net(weights = "ocean", center = c(-160, -10)))
 plot(mh_net(mesh = mh_mesh("dodecahedron", level = 0)))
 
 \donttest{
-# use in tmap (development version)
+# use in tmap (>= 4.5)
 if (requireNamespace("tmap", quietly = TRUE) && exists("as_tmap_crs", asNamespace("tmap"))) {
 	library(tmap)
 	tm_shape(World) +

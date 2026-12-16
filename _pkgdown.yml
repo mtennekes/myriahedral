@@ -1,0 +1,25 @@
+url: https://mtennekes.github.io/myriahedral/
+template:
+  bootstrap: 5
+
+navbar:
+  structure:
+    left: [intro, reference, news]
+    right: [search, github]
+
+reference:
+- title: Map projection
+  contents:
+  - mh_net
+  - mh_mesh
+  - mh_weights
+- title: Unfold spatial data
+  contents:
+  - mh_unfold
+  - mh_outline
+- title: Data
+  contents:
+  - mh_land
+- title: Package
+  contents:
+  - myriahedral-package
