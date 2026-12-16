@@ -120,6 +120,34 @@ are unavoidable also in the parts that should be kept intact. These
 <em>slits</em> are very narrow: the faces around a vertex almost fill a
 full circle. Slits that are almost closed are therefore closed again
 (<em>healed</em>) when spatial data are unfolded.</p>
+<div class="section level3">
+<h3 id="unfolding-step-by-step">Unfolding, step by step<a class="anchor" aria-label="anchor" href="#unfolding-step-by-step"></a>
+</h3>
+<p><code><a href="../reference/mh_plot_fold.html">mh_plot_fold()</a></code> shows the unfolding at any stage, from
+the polyhedron (<code>t = 0</code>) to the flat net
+(<code>t = 1</code>). The simplest case is a cube. Its six faces are
+connected by five edges that are kept; the other seven edges are cut.
+Each face rotates around the edge that connects it to its parent, until
+it lies in the plane of the center face (here the one containing
+longitude 0, latitude 0).</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cube</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_mesh.html">mh_mesh</a></span><span class="op">(</span><span class="st">"cube"</span>, level <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">oldpar</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">t</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.33</span>, <span class="fl">0.67</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="../reference/mh_plot_fold.html">mh_plot_fold</a></span><span class="op">(</span><span class="va">cube</span>, t <span class="op">=</span> <span class="va">t</span>, main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"t ="</span>, <span class="va">t</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="myriahedral_files/figure-html/fold-cube-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
+<p>A subdivided icosahedron is unfolded in the same way, but with many
+more faces. With <code>"land"</code> weights (the default), the cuts run
+through the oceans, and the continents stay in one piece.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ico</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_mesh.html">mh_mesh</a></span><span class="op">(</span><span class="st">"icosahedron"</span>, level <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">oldpar</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">t</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.33</span>, <span class="fl">0.67</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="../reference/mh_plot_fold.html">mh_plot_fold</a></span><span class="op">(</span><span class="va">ico</span>, t <span class="op">=</span> <span class="va">t</span>, main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"t ="</span>, <span class="va">t</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="myriahedral_files/figure-html/fold-ico-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level2">
 <h2 id="families-of-myriahedral-projections">Families of myriahedral projections<a class="anchor" aria-label="anchor" href="#families-of-myriahedral-projections"></a>
@@ -176,13 +204,13 @@ and combined in a net with <code><a href="../reference/mh_net.html">mh_net()</a>
 Faces are relatively large, so the distortion within a face is
 noticeable, but there are only a few interruptions. Use
 <code>level = 0</code> to get the plain solid:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">oldpar</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_mesh.html">mh_mesh</a></span><span class="op">(</span><span class="st">"octahedron"</span>, level <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"octahedron"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_mesh.html">mh_mesh</a></span><span class="op">(</span><span class="st">"cube"</span>, level <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"cube"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_mesh.html">mh_mesh</a></span><span class="op">(</span><span class="st">"dodecahedron"</span>, level <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"dodecahedron"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="myriahedral_files/figure-html/polyhedra-1.png" class="r-plt" alt="" width="672"></p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
 <p>The available solids are <code>"tetrahedron"</code>,
 <code>"octahedron"</code>, <code>"cube"</code>,
@@ -195,13 +223,13 @@ noticeable, but there are only a few interruptions. Use
 level multiplies the number of faces by four: the icosahedron has 20
 faces at level 0, 320 at level 2, and 5120 at level 4. More faces mean
 less distortion, but also more (and smaller) interruptions.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">oldpar</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">level</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_mesh.html">mh_mesh</a></span><span class="op">(</span><span class="st">"icosahedron"</span>, level <span class="op">=</span> <span class="va">level</span><span class="op">)</span><span class="op">)</span>, main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"level"</span>, <span class="va">level</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p><img src="myriahedral_files/figure-html/levels-1.png" class="r-plt" alt="" width="672"></p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
 <p>Levels 3 to 5 give good results for world maps.</p>
 </div>
@@ -217,12 +245,12 @@ edges get higher weights the farther they are from the coast, so that
 the unavoidable slits remain short.</p>
 <p>With <code>mh_weights("ocean")</code> it is the other way around: the
 oceans stay intact, and the land is cut.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">oldpar</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="fu"><a href="../reference/mh_weights.html">mh_weights</a></span><span class="op">(</span><span class="st">"land"</span><span class="op">)</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"land intact"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="fu"><a href="../reference/mh_weights.html">mh_weights</a></span><span class="op">(</span><span class="st">"ocean"</span><span class="op">)</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">160</span>, <span class="op">-</span><span class="fl">10</span><span class="op">)</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"ocean intact"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="myriahedral_files/figure-html/weights-1.png" class="r-plt" alt="" width="672"></p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
 <p>Your own weights can be specified with a function of the edge
 coordinates (<code>mh_weights("custom", fun = ...)</code>), and your own
@@ -247,19 +275,23 @@ These families are not available yet.</p>
 <div class="section level2">
 <h2 id="other-options">Other options<a class="anchor" aria-label="anchor" href="#other-options"></a>
 </h2>
-<p><code>center</code> is the face from which the net is unfolded, given
-as longitude and latitude. That face is placed with north upward.
-<code>rotation</code> (in <code><a href="../reference/mh_mesh.html">mh_mesh()</a></code>) rotates the polyhedron
-before the earth is projected, which changes all faces and therefore the
-cuts. <code>heal</code> controls which slits are closed: those with a
-gap smaller than <code>heal</code> times the edge length (use
-<code>0</code> to see all slits).</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<p><code>center</code> is a point, given as longitude and latitude. The
+face that contains it is the first face that is laid out (step 4), and
+it is placed upright, with north up. The rest of the net is attached to
+it. So <code>center</code> determines the orientation of the map, but
+not the cuts: nets with different centers have the same shape, only
+rotated. Choose a center in the region that matters most, so that it is
+shown north up. <code>rotation</code> (in <code><a href="../reference/mh_mesh.html">mh_mesh()</a></code>)
+rotates the polyhedron before the earth is projected, which changes all
+faces and therefore the cuts. <code>heal</code> controls which slits are
+closed: those with a gap smaller than <code>heal</code> times the edge
+length (use <code>0</code> to see all slits).</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">oldpar</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0.1 (default)"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="myriahedral_files/figure-html/heal-1.png" class="r-plt" alt="" width="672"></p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
 <p>Nets take a few seconds to compute. They are cached during the
 session, so the same net is not computed twice.</p>
@@ -277,7 +309,7 @@ outline of the whole earth and the graticules, both unfolded.</p>
 <code>mh_land</code>, which are used by default to compute the weights.
 In this example, these are unfolded, together with the counties of North
 Carolina:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">land</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_unfold.html">mh_unfold</a></span><span class="op">(</span><span class="va">mh_land</span>, <span class="va">net</span><span class="op">)</span></span>
 <span><span class="va">nc</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_read.html" class="external-link">st_read</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"shape/nc.shp"</span>, package <span class="op">=</span> <span class="st">"sf"</span><span class="op">)</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -289,7 +321,7 @@ Carolina:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">land</span>, col <span class="op">=</span> <span class="st">"#E3D3A8"</span>, border <span class="op">=</span> <span class="cn">NA</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">nc</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#C0392B"</span>, border <span class="op">=</span> <span class="cn">NA</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="myriahedral_files/figure-html/unfold-1.png" class="r-plt" alt="" width="672"></p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
 <p>The unfolded coordinates are in meters, in a local coordinate
 reference system that belongs to the net. They cannot be transformed to
@@ -300,7 +332,7 @@ other coordinate reference systems.</p>
 <p>In <strong>tmap</strong> (version 4.5 or later), a net can be used as
 map projection directly. All layers, as well as graticules, are
 unfolded:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-tmap/tmap" class="external-link">tmap</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span><span class="st">"continent"</span><span class="op">)</span> <span class="op">+</span></span>

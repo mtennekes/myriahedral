@@ -70,6 +70,48 @@ are very narrow: the faces around a vertex almost fill a full circle.
 Slits that are almost closed are therefore closed again (*healed*) when
 spatial data are unfolded.
 
+### Unfolding, step by step
+
+[`mh_plot_fold()`](https://10mapz.com/myriahedral/reference/mh_plot_fold.md)
+shows the unfolding at any stage, from the polyhedron (`t = 0`) to the
+flat net (`t = 1`). The simplest case is a cube. Its six faces are
+connected by five edges that are kept; the other seven edges are cut.
+Each face rotates around the edge that connects it to its parent, until
+it lies in the plane of the center face (here the one containing
+longitude 0, latitude 0).
+
+``` r
+
+cube = mh_net(mh_mesh("cube", level = 0), center = c(0, 0))
+oldpar = par(mfrow = c(1, 4))
+for (t in c(0, 0.33, 0.67, 1)) mh_plot_fold(cube, t = t, main = paste("t =", t))
+```
+
+![](myriahedral_files/figure-html/fold-cube-1.png)
+
+``` r
+
+par(oldpar)
+```
+
+A subdivided icosahedron is unfolded in the same way, but with many more
+faces. With `"land"` weights (the default), the cuts run through the
+oceans, and the continents stay in one piece.
+
+``` r
+
+ico = mh_net(mh_mesh("icosahedron", level = 2))
+oldpar = par(mfrow = c(1, 4))
+for (t in c(0, 0.33, 0.67, 1)) mh_plot_fold(ico, t = t, main = paste("t =", t))
+```
+
+![](myriahedral_files/figure-html/fold-ico-1.png)
+
+``` r
+
+par(oldpar)
+```
+
 ## Families of myriahedral projections
 
 Van Wijk describes several families. They differ in two independent
@@ -181,8 +223,13 @@ yet.
 
 ## Other options
 
-`center` is the face from which the net is unfolded, given as longitude
-and latitude. That face is placed with north upward. `rotation` (in
+`center` is a point, given as longitude and latitude. The face that
+contains it is the first face that is laid out (step 4), and it is
+placed upright, with north up. The rest of the net is attached to it. So
+`center` determines the orientation of the map, but not the cuts: nets
+with different centers have the same shape, only rotated. Choose a
+center in the region that matters most, so that it is shown north up.
+`rotation` (in
 [`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md))
 rotates the polyhedron before the earth is projected, which changes all
 faces and therefore the cuts. `heal` controls which slits are closed:

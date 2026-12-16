@@ -77,13 +77,27 @@ tm_shape(World) +
 
 ## Meshes and weights
 
-A net has three components:
+A net is built from two ingredients that work together:
 
-| Component | Function | Available | Planned |
-|----|----|----|----|
-| Mesh | [`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md) | Platonic solids (`"tetrahedron"`, `"octahedron"`, `"cube"`, `"icosahedron"`, `"dodecahedron"`), recursively subdivided | graticule meshes, Archimedean solids, meshes aligned with the coast lines |
-| Weights | [`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md) | `"land"`, `"ocean"`, `"custom"` (a function of the edge coordinates) | graticule layouts: polyconic, cylindric, azimuthal |
-| Unfolding | [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md) | the `center` face, and healing of narrow slits |  |
+- the **mesh**
+  ([`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md)):
+  the polyhedron on which the earth is projected. Available: the
+  Platonic solids (`"tetrahedron"`, `"octahedron"`, `"cube"`,
+  `"icosahedron"`, `"dodecahedron"`), optionally subdivided recursively.
+  Planned: graticule meshes, Archimedean solids, and meshes aligned with
+  the coast lines.
+- the **weights**
+  ([`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md)):
+  which edges of the mesh are cut. Available: `"land"` (keep the land
+  intact), `"ocean"` (keep the oceans intact), and `"custom"` (a
+  function of the edge coordinates). Planned: weights for graticule
+  meshes that give polyconic, cylindric, and azimuthal layouts.
+
+[`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md)
+combines them, and unfolds the result. The families of myriahedral
+projections described by van Wijk (2008) are combinations of the two:
+e.g. a subdivided icosahedron with `"land"` weights, or a plain
+dodecahedron. See the vignette for an overview.
 
 ![World map unfolded from a
 dodecahedron](reference/figures/dodecahedron.png)![World map unfolded

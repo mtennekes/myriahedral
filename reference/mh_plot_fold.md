@@ -1,0 +1,77 @@
+# Plot a myriahedral net while it is unfolded
+
+Shows how the polyhedron, with the earth projected on its faces, is
+unfolded in the plane. The faces are rotated around the edges that
+connect them to their parent in the tree (the edges that are not cut),
+starting from the polyhedron (`t = 0`) and ending with the flat net
+(`t = 1`).
+
+## Usage
+
+``` r
+mh_plot_fold(
+  net,
+  t = 0.5,
+  tilt = 50,
+  land = NULL,
+  col_land = "#E3D3A8",
+  col_ocean = "#7FB2D9",
+  col_edges = "grey30",
+  main = NULL
+)
+```
+
+## Arguments
+
+- net:
+
+  A myriahedral net, see
+  [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md).
+
+- t:
+
+  Stage of the unfolding: from `0` (the polyhedron) to `1` (the net).
+
+- tilt:
+
+  Tilt (in degrees) of the view at `t = 0`.
+
+- land:
+
+  Land polygons, by default
+  [mh_land](https://10mapz.com/myriahedral/reference/mh_land.md).
+
+- col_land, col_ocean:
+
+  Colors of land and ocean (the faces).
+
+- col_edges:
+
+  Color of the edges of the faces. Use `NA` to omit them.
+
+- main:
+
+  Title.
+
+## Value
+
+`NULL` (invisibly). Called for its side effect: a plot.
+
+## Details
+
+The polyhedron is viewed from a direction that is tilted from the center
+face (see the `center` argument of
+[`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md)).
+During the unfolding, the view turns toward the center face, so that the
+flat net is seen from above, with the center face north up. Spatial
+objects are not healed, so all slits are visible.
+
+## Examples
+
+``` r
+net = mh_net(mh_mesh("cube", level = 0), center = c(0, 0))
+oldpar = par(mfrow = c(1, 3))
+for (t in c(0, 0.5, 1)) mh_plot_fold(net, t = t)
+
+par(oldpar)
+```

@@ -9,6 +9,8 @@
   Mesh of a myriahedral net
 - [`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md)
   : Edge weights of a myriahedral net
+- [`mh_plot_fold()`](https://10mapz.com/myriahedral/reference/mh_plot_fold.md)
+  : Plot a myriahedral net while it is unfolded
 
 ## Unfold spatial data
 

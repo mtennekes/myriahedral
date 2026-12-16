@@ -40,8 +40,10 @@ plot(x, col_land = "#E3D3A8", col_ocean = "#7FB2D9", ...)
 
 - center:
 
-  Longitude and latitude of the face from which the net is unfolded,
-  which is placed with north upward.
+  Longitude and latitude of a point. The face that contains this point
+  is placed upright (north up), and the rest of the net is laid out
+  around it. This determines the orientation of the map, not the cuts:
+  nets with different centers are the same, but rotated.
 
 - heal:
 

@@ -101,42 +101,12 @@
 <div class="section level2">
 <h2 id="meshes-and-weights">Meshes and weights<a class="anchor" aria-label="anchor" href="#meshes-and-weights"></a>
 </h2>
-<p>A net has three components:</p>
-<table class="table">
-<colgroup>
-<col width="25%">
-<col width="25%">
-<col width="25%">
-<col width="25%">
-</colgroup>
-<thead><tr>
-<th>Component</th>
-<th>Function</th>
-<th>Available</th>
-<th>Planned</th>
-</tr></thead>
-<tbody>
-<tr>
-<td>Mesh</td>
-<td><code><a href="reference/mh_mesh.html">mh_mesh()</a></code></td>
-<td>Platonic solids (<code>"tetrahedron"</code>, <code>"octahedron"</code>, <code>"cube"</code>, <code>"icosahedron"</code>, <code>"dodecahedron"</code>), recursively subdivided</td>
-<td>graticule meshes, Archimedean solids, meshes aligned with the coast lines</td>
-</tr>
-<tr>
-<td>Weights</td>
-<td><code><a href="reference/mh_weights.html">mh_weights()</a></code></td>
-<td>
-<code>"land"</code>, <code>"ocean"</code>, <code>"custom"</code> (a function of the edge coordinates)</td>
-<td>graticule layouts: polyconic, cylindric, azimuthal</td>
-</tr>
-<tr>
-<td>Unfolding</td>
-<td><code><a href="reference/mh_net.html">mh_net()</a></code></td>
-<td>the <code>center</code> face, and healing of narrow slits</td>
-<td></td>
-</tr>
-</tbody>
-</table>
+<p>A net is built from two ingredients that work together:</p>
+<ul>
+<li>the <strong>mesh</strong> (<code><a href="reference/mh_mesh.html">mh_mesh()</a></code>): the polyhedron on which the earth is projected. Available: the Platonic solids (<code>"tetrahedron"</code>, <code>"octahedron"</code>, <code>"cube"</code>, <code>"icosahedron"</code>, <code>"dodecahedron"</code>), optionally subdivided recursively. Planned: graticule meshes, Archimedean solids, and meshes aligned with the coast lines.</li>
+<li>the <strong>weights</strong> (<code><a href="reference/mh_weights.html">mh_weights()</a></code>): which edges of the mesh are cut. Available: <code>"land"</code> (keep the land intact), <code>"ocean"</code> (keep the oceans intact), and <code>"custom"</code> (a function of the edge coordinates). Planned: weights for graticule meshes that give polyconic, cylindric, and azimuthal layouts.</li>
+</ul>
+<p><code><a href="reference/mh_net.html">mh_net()</a></code> combines them, and unfolds the result. The families of myriahedral projections described by van Wijk (2008) are combinations of the two: e.g. a subdivided icosahedron with <code>"land"</code> weights, or a plain dodecahedron. See the vignette for an overview.</p>
 <p><img src="reference/figures/dodecahedron.png" alt="World map unfolded from a dodecahedron" width="49%"><img src="reference/figures/cube.png" alt="World map unfolded from a cube" width="49%"></p>
 </div>
 <div class="section level2">
