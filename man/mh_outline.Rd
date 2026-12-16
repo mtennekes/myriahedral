@@ -5,12 +5,16 @@
 \alias{mh_graticule}
 \title{Outline and graticules of a myriahedral net}
 \usage{
-mh_outline(net)
+mh_outline(net, t = 1, tilt = 50)
 
-mh_graticule(net, step = 30)
+mh_graticule(net, step = 30, t = 1, tilt = 50)
 }
 \arguments{
 \item{net}{A myriahedral net, see \code{\link[=mh_net]{mh_net()}}.}
+
+\item{t}{Stage of the unfolding: from \code{0} (the polyhedron) to \code{1} (the net).}
+
+\item{tilt}{Tilt (in degrees) of the view at \code{t = 0}, see \code{\link[=mh_plot_fold]{mh_plot_fold()}}.}
 
 \item{step}{Distance (in degrees) between graticule lines.}
 }

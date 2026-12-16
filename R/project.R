@@ -6,7 +6,9 @@ project_face = function(m, tf) {
 	X = ll2xyz(m[, 1], m[, 2])
 	s = tf$d / as.vector(X %*% tf$n)
 	X = X * s
-	t(tf$A %*% t(X)) * R_EARTH
+	Y = t(tf$A %*% t(X))
+	if (!is.null(tf$b)) Y = Y + rep(tf$b, each = nrow(Y))
+	Y * R_EARTH
 }
 
 map_sfg = function(g, fun) {
@@ -40,7 +42,9 @@ fill_pinholes = function(sfc, max_area) {
 }
 
 # unfold an sfc (any crs) with net u; returns an sfc of the same length (crs of the net)
-unfold_sfc = function(x, u) {
+# tf: face transformations (by default the unfolded net; see fold_tf for the stages
+# in between), visible: logical per face (NULL: all faces)
+unfold_sfc = function(x, u, tf = u$tf, visible = NULL) {
 	x = sf::st_zm(sf::st_geometry(x))
 	if (!is.na(sf::st_crs(x)) && !sf::st_is_longlat(x)) x = sf::st_transform(x, 4326)
 	sf::st_crs(x) = NA
@@ -52,6 +56,7 @@ unfold_sfc = function(x, u) {
 	dim = s2::s2_dimension(g)
 
 	im = s2::s2_intersects_matrix(g, u$faces)
+	if (!is.null(visible)) im = lapply(im, function(i) i[visible[i]])
 	fid = rep(seq_len(n), lengths(im))
 	face = unlist(im)
 
@@ -72,7 +77,7 @@ unfold_sfc = function(x, u) {
 			p = sf::st_collection_extract(sf::st_sfc(p), types[dim[fid[i]] + 1L], warn = FALSE)
 			p = if (length(p)) sf::st_combine(p)[[1]] else sf::st_geometrycollection()
 		}
-		map_sfg(p, function(m) project_face(m, u$tf[[face[i]]]))
+		map_sfg(p, function(m) project_face(m, tf[[face[i]]]))
 	})
 	# heal narrow slits: fill the gap between the two images of a cut edge
 	# (only the part of the edge that lies inside the polygon)
@@ -81,6 +86,10 @@ unfold_sfc = function(x, u) {
 		hm = s2::s2_intersects_matrix(g[ip], u$heal$lines)
 		hfid = rep(ip, lengths(hm))
 		hid = unlist(hm)
+		if (!is.null(visible)) {
+			ok = visible[u$heal$f1[hid]] & visible[u$heal$f2[hid]]
+			hfid = hfid[ok]; hid = hid[ok]
+		}
 		if (length(hid)) {
 			hl = sf::st_as_sfc(s2::s2_intersection(g[hfid], u$heal$lines[hid]))
 			quads = lapply(seq_along(hl), function(i) {
@@ -95,8 +104,8 @@ unfold_sfc = function(x, u) {
 				polys = lapply(segs, function(m) {
 					if (nrow(m) < 2) return(NULL)
 					m = m[c(1, nrow(m)), 1:2, drop = FALSE]
-					a = project_face(m, u$tf[[u$heal$f1[h]]])
-					b = project_face(m, u$tf[[u$heal$f2[h]]])
+					a = project_face(m, tf[[u$heal$f1[h]]])
+					b = project_face(m, tf[[u$heal$f2[h]]])
 					list(rbind(a[1, ], a[2, ], b[2, ], b[1, ], a[1, ]))
 				})
 				polys = polys[!vapply(polys, is.null, logical(1))]
@@ -134,4 +143,28 @@ unfold_sfc = function(x, u) {
 	if (all(dim == 2)) sfc = sf::st_cast(sfc, "MULTIPOLYGON", warn = FALSE)
 	sf::st_crs(sfc) = u$crs
 	sfc
+}
+
+# outline of the net at stage t of the unfolding: the visible faces and the healed slits
+fold_outline = function(u, t, tilt) {
+	ft = fold_tf(u, t, tilt)
+	vis = which(ft$visible)
+	pos = function(f, v) {
+		tf = ft$tf[[f]]
+		as.vector(tf$A %*% u$V[v, ] + tf$b)
+	}
+	tri = lapply(vis, function(f) {
+		p = t(vapply(u$F[f, ], function(v) pos(f, v), numeric(2)))
+		sf::st_polygon(list(rbind(p, p[1, ]) * R_EARTH))
+	})
+	h = which(ft$visible[u$heal$f1] & ft$visible[u$heal$f2])
+	quads = lapply(h, function(i) {
+		f1 = u$heal$f1[i]; f2 = u$heal$f2[i]; v1 = u$heal$v1[i]; v2 = u$heal$v2[i]
+		sf::st_make_valid(sf::st_polygon(list(rbind(pos(f1, v1), pos(f1, v2), pos(f2, v2), pos(f2, v1), pos(f1, v1)) * R_EARTH)))
+	})
+	all = sf::st_sfc(c(tri, quads))
+	all = all[sf::st_dimension(all) == 2]
+	outline = fill_pinholes(sf::st_union(sf::st_set_precision(all, u$precision)), u$pinhole)
+	sf::st_crs(outline) = u$crs
+	outline
 }

@@ -8,8 +8,9 @@
 #' The polyhedron is viewed from a direction that is tilted from the center face
 #' (see the `center` argument of [mh_net()]). During the unfolding, the view
 #' turns toward the center face, so that the flat net is seen from above, with
-#' the center face north up. Spatial objects are not healed, so all slits are
-#' visible.
+#' the center face north up. With `t = 0`, use `tilt = 0` to view the
+#' polyhedron from the center face, and `tilt = 180` to view it from the
+#' opposite side. Spatial objects are not healed, so all slits are visible.
 #'
 #' @param net A myriahedral net, see [mh_net()].
 #' @param t Stage of the unfolding: from `0` (the polyhedron) to `1` (the net).
@@ -17,44 +18,22 @@
 #' @param land Land polygons, by default [mh_land].
 #' @param col_land,col_ocean Colors of land and ocean (the faces).
 #' @param col_edges Color of the edges of the faces. Use `NA` to omit them.
+#' @param col_cuts Color of the edges that are cut. By default (`NA`), these are
+#'   drawn like the other edges.
 #' @param main Title.
 #' @return `NULL` (invisibly). Called for its side effect: a plot.
 #' @example examples/mh_plot_fold.R
 #' @export
 mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#E3D3A8", col_ocean = "#7FB2D9",
-						col_edges = "grey30", main = NULL) {
+						col_edges = "grey30", col_cuts = NA, main = NULL) {
 	if (!inherits(net, "mh_net")) stop("net should be an mh_net object (see mh_net)", call. = FALSE)
 	stopifnot(length(t) == 1, t >= 0, t <= 1)
-	if (is.null(land)) land = mh_land
+	if (is.null(land)) land = myriahedral::mh_land
 	V = net$V; F = net$F; nf = nrow(F)
 
-	# face normals and plane offsets
-	nrm = t(apply(F, 1, function(f) normalize(cross3(V[f[2], ] - V[f[1], ], V[f[3], ] - V[f[1], ]))))
-	dst = rowSums(nrm * V[F[, 1], ])
-
-	# rigid transformation (4 x 4) per face: rotation around the hinge with its parent, composed
-	T = vector("list", nf)
-	T[[net$root]] = diag(4)
-	Dk = net$D[net$kept, ]
-	order = bfs_order(net)
-	for (g in order[-1]) {
-		f = net$parent[g]
-		k = which((Dk$f1 == g & Dk$f2 == f) | (Dk$f1 == f & Dk$f2 == g))
-		a = V[Dk$v1[k], ]; u = normalize(V[Dk$v2[k], ] - a)
-		theta = atan2(sum(u * cross3(nrm[g, ], nrm[f, ])), sum(nrm[g, ] * nrm[f, ]))
-		T[[g]] = T[[f]] %*% rotation_axis(a, u, t * theta)
-	}
-
-	# view: from the tilted direction (t = 0) toward the normal of the center face (t = 1)
-	n0 = nrm[net$root, ]
-	east = cross3(c(0, 0, 1), n0)
-	east = if (sqrt(sum(east^2)) < 1e-9) c(1, 0, 0) else normalize(east)
-	north = cross3(n0, east)
-	tl = tilt * pi / 180
-	cam0 = normalize(cos(tl) * n0 - sin(tl) * (north + east) / sqrt(2))
-	cam = normalize((1 - t) * cam0 + t * n0)
-	right = normalize(cross3(north, cam))
-	up = cross3(cam, right)
+	fr = fold_frame(net, t, tilt)
+	T = fr$T; dst = fr$dst; nrm = fr$nrm
+	right = fr$right; up = fr$up; cam = fr$cam
 
 	tr = function(X, f) {
 		Y = cbind(X, 1) %*% t(T[[f]])
@@ -69,6 +48,9 @@ mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#E3D3A
 	all = do.call(rbind, fv)
 
 	internal = net$mesh$internal
+	nv = nrow(V) + 1
+	ekey = function(a, b) pmin(a, b) * nv + pmax(a, b)
+	cut_keys = ekey(net$D$v1[!net$kept], net$D$v2[!net$kept])
 	is_internal = function(a, b) !is.null(internal) && any((internal[, 1] == a & internal[, 2] == b) | (internal[, 1] == b & internal[, 2] == a))
 
 	oldpar = graphics::par(mar = c(0, 0, if (is.null(main)) 0 else 2, 0))
@@ -84,14 +66,72 @@ mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#E3D3A
 			p = tr(X, f)
 			graphics::polypath(p[, 1], p[, 2], col = col_land, border = NA)
 		}
-		if (!is.na(col_edges)) for (j in 1:3) {
+		for (j in 1:3) {
 			a = F[f, j]; b = F[f, j %% 3 + 1]
-			if (!is_internal(a, b)) {
-				graphics::lines(fv[[f]][c(j, j %% 3 + 1), 1], fv[[f]][c(j, j %% 3 + 1), 2], col = col_edges, lwd = 0.5)
+			xy = fv[[f]][c(j, j %% 3 + 1), , drop = FALSE]
+			if (!is.na(col_cuts) && ekey(a, b) %in% cut_keys) {
+				graphics::lines(xy[, 1], xy[, 2], col = col_cuts, lwd = 1.5)
+			} else if (!is.na(col_edges) && !is_internal(a, b)) {
+				graphics::lines(xy[, 1], xy[, 2], col = col_edges, lwd = 0.5)
 			}
 		}
 	}
 	invisible()
+}
+
+# The polyhedron at stage t of the unfolding: per face a rigid transformation
+# (4 x 4) T, and the camera (unit vectors right, up, and cam, toward the viewer).
+# Normals (nrm) point outward; dst are the distances of the face planes to the origin.
+fold_frame = function(net, t, tilt) {
+	V = net$V; F = net$F; nf = nrow(F)
+
+	nrm = t(apply(F, 1, function(f) normalize(cross3(V[f[2], ] - V[f[1], ], V[f[3], ] - V[f[1], ]))))
+	dst = rowSums(nrm * V[F[, 1], ])
+	s = sign(dst)
+	nrm = nrm * s
+	dst = dst * s
+
+	# rotation around the hinge with the parent face, composed with the parent's transformation
+	T = vector("list", nf)
+	T[[net$root]] = diag(4)
+	Dk = net$D[net$kept, ]
+	for (g in bfs_order(net)[-1]) {
+		f = net$parent[g]
+		k = which((Dk$f1 == g & Dk$f2 == f) | (Dk$f1 == f & Dk$f2 == g))
+		a = V[Dk$v1[k], ]; u = normalize(V[Dk$v2[k], ] - a)
+		theta = atan2(sum(u * cross3(nrm[g, ], nrm[f, ])), sum(nrm[g, ] * nrm[f, ]))
+		T[[g]] = T[[f]] %*% rotation_axis(a, u, t * theta)
+	}
+
+	# view: from the tilted direction (t = 0) toward the normal of the center face (t = 1)
+	n0 = nrm[net$root, ]
+	east = cross3(c(0, 0, 1), n0)
+	east = if (sqrt(sum(east^2)) < 1e-9) c(1, 0, 0) else normalize(east)
+	north = cross3(n0, east)
+	tl = tilt * pi / 180
+	cam0 = normalize(cos(tl) * n0 - sin(tl) * (north + east) / sqrt(2))
+	cam = (1 - t) * cam0 + t * n0
+	# tilt = 180 and t = 0.5: the average is 0, so turn via the tilted side
+	if (sqrt(sum(cam^2)) < 1e-9) cam = -(north + east) / sqrt(2)
+	cam = normalize(cam)
+	right = normalize(cross3(north, cam))
+	up = cross3(cam, right)
+	list(T = T, nrm = nrm, dst = dst, right = right, up = up, cam = cam)
+}
+
+# Face transformations (as in net$tf, with an extra translation b) at stage t of
+# the unfolding, and which faces are visible (facing the viewer). At t = 1, these
+# are equal to net$tf.
+fold_tf = function(net, t, tilt) {
+	fr = fold_frame(net, t, tilt)
+	Q = rbind(fr$right, fr$up)
+	nf = nrow(net$F)
+	tf = lapply(seq_len(nf), function(f) {
+		Tf = fr$T[[f]]
+		list(A = Q %*% Tf[1:3, 1:3], b = as.vector(Q %*% Tf[1:3, 4]), n = fr$nrm[f, ], d = fr$dst[f])
+	})
+	visible = vapply(seq_len(nf), function(f) sum((fr$T[[f]][1:3, 1:3] %*% fr$nrm[f, ]) * fr$cam) > 1e-9, logical(1))
+	list(tf = tf, visible = visible)
 }
 
 # faces in the order in which they are unfolded (breadth first from the root)

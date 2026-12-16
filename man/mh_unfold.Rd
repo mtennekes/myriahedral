@@ -4,12 +4,16 @@
 \alias{mh_unfold}
 \title{Unfold spatial objects}
 \usage{
-mh_unfold(x, net)
+mh_unfold(x, net, t = 1, tilt = 50)
 }
 \arguments{
 \item{x}{An \code{sf} or \code{sfc} object, with a crs.}
 
 \item{net}{A myriahedral net, see \code{\link[=mh_net]{mh_net()}}.}
+
+\item{t}{Stage of the unfolding: from \code{0} (the polyhedron) to \code{1} (the net).}
+
+\item{tilt}{Tilt (in degrees) of the view at \code{t = 0}, see \code{\link[=mh_plot_fold]{mh_plot_fold()}}.}
 }
 \value{
 An object of the same class as \code{x}.
@@ -22,6 +26,11 @@ coordinates (in meters) in a local crs that belongs to the net.
 Features are clipped by the faces of the net. Polygons and lines that are cut
 are returned as multi-polygons and multi-lines. Features are kept, also when
 they are empty (which should not occur for valid input).
+
+With \code{t < 1}, spatial objects are placed on the polyhedron while it is
+unfolded (as in \code{\link[=mh_plot_fold]{mh_plot_fold()}}), viewed from the same direction. Only the
+parts on faces that are facing the viewer are returned. This can be used to
+animate the unfolding.
 }
 \examples{
 nc = sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)

@@ -41,6 +41,18 @@ Every edge gets a *weight*: how important it is to keep it. Of all possible tree
 
 Since the cut edges must reach every vertex of the mesh, short cuts are unavoidable also in the parts that should be kept intact. These *slits* are very narrow: the faces around a vertex almost fill a full circle. Slits that are almost closed are therefore closed again (*healed*) when spatial data are unfolded.
 
+### The mesh on the earth
+
+This is how a mesh looks in its original position, before it is unfolded: a subdivided icosahedron with 320 faces, viewed from the center face (left) and from the opposite side (right). The edges that are cut are shown in red. They run through the oceans, and form a tree themselves: a connected network without loops. On land, only short slits are cut, one to each vertex of the mesh.
+
+```{r globe, fig.height = 3.6}
+ico = mh_net(mh_mesh("icosahedron", level = 2))
+oldpar = par(mfrow = c(1, 2))
+mh_plot_fold(ico, t = 0, tilt = 0, col_cuts = "#C0392B", main = "front")
+mh_plot_fold(ico, t = 0, tilt = 180, col_cuts = "#C0392B", main = "back")
+par(oldpar)
+```
+
 ### Unfolding, step by step
 
 `mh_plot_fold()` shows the unfolding at any stage, from the polyhedron (`t = 0`) to the flat net (`t = 1`). The simplest case is a cube. Its six faces are connected by five edges that are kept; the other seven edges are cut. Each face rotates around the edge that connects it to its parent, until it lies in the plane of the center face (here the one containing longitude 0, latitude 0).
@@ -55,10 +67,16 @@ par(oldpar)
 A subdivided icosahedron is unfolded in the same way, but with many more faces. With `"land"` weights (the default), the cuts run through the oceans, and the continents stay in one piece.
 
 ```{r fold-ico, fig.height = 2.2}
-ico = mh_net(mh_mesh("icosahedron", level = 2))
 oldpar = par(mfrow = c(1, 4))
 for (t in c(0, 0.33, 0.67, 1)) mh_plot_fold(ico, t = t, main = paste("t =", t))
 par(oldpar)
+```
+
+As an animation, unfolding and folding back again:
+
+```{r fold-anim, fig.width = 5, fig.height = 3.2, animation.hook = "gifski", interval = 1/12}
+t = (1 - cos(seq(0, pi, length.out = 30))) / 2 # slow at the start and end
+for (ti in c(t, rev(t)[-c(1, 30)])) mh_plot_fold(ico, t = ti)
 ```
 
 ## Families of myriahedral projections
@@ -153,6 +171,8 @@ par(oldpar)
 ```
 
 The unfolded coordinates are in meters, in a local coordinate reference system that belongs to the net. They cannot be transformed to other coordinate reference systems.
+
+With `t` (from `0` to `1`), spatial objects are placed on the polyhedron during the unfolding, as in `mh_plot_fold()`. Only the parts on faces that face the viewer are kept. With `mh_outline(net, t = t)` and a loop over `t`, the unfolding can be animated with any plotting package.
 
 ### tmap
 

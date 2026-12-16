@@ -101,7 +101,7 @@ create_net = function(mesh, weights, center, heal) {
 	vv = as.vector(rbind(D$v1[hs], D$v2[hs]))
 	u$heal = list(
 		lines = s2::s2_make_line(ll[vv, 1], ll[vv, 2], feature_id = rep(seq_along(hs), each = 2)),
-		f1 = D$f1[hs], f2 = D$f2[hs])
+		f1 = D$f1[hs], f2 = D$f2[hs], v1 = D$v1[hs], v2 = D$v2[hs])
 	quads = lapply(hq, function(i) sf::st_make_valid(sf::st_polygon(list(rbind(a1[i, ], b1[i, ], b2[i, ], a2[i, ], a1[i, ]) * R_EARTH))))
 
 	# outline of the unfolded net (the whole earth)

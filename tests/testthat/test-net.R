@@ -56,3 +56,17 @@ test_that("mh_plot_fold draws all stages", {
 	expect_error(mh_plot_fold(net, t = 2))
 	expect_error(mh_plot_fold("cube"))
 })
+
+test_that("folding ends with the unfolded net", {
+	net = mh_net(mh_mesh(level = 2))
+	ft = fold_tf(net, 1, 50)
+	expect_true(all(ft$visible))
+	pos = vapply(seq_along(ft$tf), function(f) max(abs(t(ft$tf[[f]]$A %*% t(net$V[net$F[f, ], ]) + ft$tf[[f]]$b) - net$P[[f]])), numeric(1))
+	expect_lt(max(pos), 1e-9)
+	# at t = 0, half of the polyhedron is visible: a disk with (almost) the earth's radius
+	a = as.numeric(sf::st_area(mh_outline(net, t = 0)))
+	expect_equal(a / (pi * R_EARTH^2), 1, tolerance = 0.05)
+	u = mh_unfold(mh_land, net, t = 0.5)
+	expect_equal(nrow(u), nrow(mh_land))
+	expect_equal(sf::st_crs(u), net$crs)
+})

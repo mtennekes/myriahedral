@@ -12,6 +12,7 @@ mh_plot_fold(
   col_land = "#E3D3A8",
   col_ocean = "#7FB2D9",
   col_edges = "grey30",
+  col_cuts = NA,
   main = NULL
 )
 }
@@ -28,6 +29,9 @@ mh_plot_fold(
 
 \item{col_edges}{Color of the edges of the faces. Use \code{NA} to omit them.}
 
+\item{col_cuts}{Color of the edges that are cut. By default (\code{NA}), these are
+drawn like the other edges.}
+
 \item{main}{Title.}
 }
 \value{
@@ -43,8 +47,9 @@ polyhedron (\code{t = 0}) and ending with the flat net (\code{t = 1}).
 The polyhedron is viewed from a direction that is tilted from the center face
 (see the \code{center} argument of \code{\link[=mh_net]{mh_net()}}). During the unfolding, the view
 turns toward the center face, so that the flat net is seen from above, with
-the center face north up. Spatial objects are not healed, so all slits are
-visible.
+the center face north up. With \code{t = 0}, use \code{tilt = 0} to view the
+polyhedron from the center face, and \code{tilt = 180} to view it from the
+opposite side. Spatial objects are not healed, so all slits are visible.
 }
 \examples{
 net = mh_net(mh_mesh("cube", level = 0), center = c(0, 0))
