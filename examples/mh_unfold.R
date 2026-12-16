@@ -1,0 +1,5 @@
+nc = sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
+net = mh_net(mh_mesh(level = 3))
+nc_unfolded = mh_unfold(nc, net)
+plot(mh_outline(net), col = "lightblue", border = NA)
+plot(sf::st_geometry(nc_unfolded), add = TRUE)

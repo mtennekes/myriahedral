@@ -1,0 +1,63 @@
+# myriahedral
+
+Myriahedral projections in R.
+
+The **myriahedral** package implements myriahedral projections (van Wijk, 2008). The earth is projected on a polyhedron with many faces (a *myriahedron*). The polyhedron is then cut open and unfolded in the plane. Within each face, distortion of area and angles is small. The price is a large number of interruptions. The cuts can run through the oceans, which keeps the continents intact, or through the land, which keeps the oceans intact.
+
+<img src="man/figures/land_intact.png" width="49%"/> <img src="man/figures/ocean_intact.png" width="40%"/>
+
+## Installation
+
+``` r
+# install.packages("remotes")
+remotes::install_github("mtennekes/myriahedral")
+```
+
+## Usage
+
+A map projection is a *net*, made from a mesh and edge weights. Edges with low weights are cut:
+
+``` r
+library(myriahedral)
+
+net = mh_net(mesh = mh_mesh("icosahedron", level = 4), weights = mh_weights("land"))
+plot(net)
+```
+
+Spatial objects (**sf**) are unfolded with `mh_unfold()`, and can be plotted with any package:
+
+``` r
+nc = sf::st_read(system.file("shape/nc.shp", package = "sf"))
+nc_unfolded = mh_unfold(nc, net)
+```
+
+The functions `mh_outline()` and `mh_graticule()` return the outline of the whole earth and the graticules, both unfolded.
+
+### tmap
+
+You can use a net directly as a map projection in **tmap** (development version). All layers and graticules are then unfolded. A mesh or weights object also works: it is completed with the default net components.
+
+``` r
+library(tmap)
+tm_shape(World) +
+  tm_polygons("continent") +
+  tm_graticules() +
+  tm_crs(mh_net()) +
+  tm_layout(earth_boundary = TRUE, bg.color = "lightblue")
+```
+
+## Meshes and weights
+
+A net has three components:
+
+| Component | Function | Available | Planned |
+|----|----|----|----|
+| Mesh | `mh_mesh()` | Platonic solids (`"tetrahedron"`, `"octahedron"`, `"cube"`, `"icosahedron"`, `"dodecahedron"`), recursively subdivided | graticule meshes, Archimedean solids, meshes aligned with the coast lines |
+| Weights | `mh_weights()` | `"land"`, `"ocean"`, `"custom"` (a function of the edge coordinates) | graticule layouts: polyconic, cylindric, azimuthal |
+| Unfolding | `mh_net()` | the `center` face, and healing of narrow slits | |
+
+<img src="man/figures/dodecahedron.png" width="49%"/> <img src="man/figures/cube.png" width="49%"/>
+
+## References
+
+van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral Projections. *The Cartographic Journal*, 45(1), 32–42. <https://www.win.tue.nl/~vanwijk/myriahedral/>

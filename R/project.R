@@ -1,0 +1,137 @@
+# Step 5: project spatial objects: clip by the faces, project gnomonically on
+# the face planes, and place them with the face transformations
+
+project_face = function(m, tf) {
+	if (!nrow(m)) return(m)
+	X = ll2xyz(m[, 1], m[, 2])
+	s = tf$d / as.vector(X %*% tf$n)
+	X = X * s
+	t(tf$A %*% t(X)) * R_EARTH
+}
+
+map_sfg = function(g, fun) {
+	if (is.matrix(g)) {
+		g[, 1:2] = fun(g[, 1:2, drop = FALSE])
+		g
+	} else if (is.list(g)) {
+		g[] = lapply(g, map_sfg, fun = fun)
+		g
+	} else {
+		if (length(g)) g[1:2] = fun(matrix(g[1:2], nrow = 1))
+		g
+	}
+}
+
+# remove holes smaller than max_area (pinholes left at the tips of healed slits)
+fill_pinholes = function(sfc, max_area) {
+	fix = function(p) {
+		if (length(p) <= 1) return(p)
+		holes = p[-1]
+		a = vapply(holes, function(h) abs(sum(h[-1, 1] * h[-nrow(h), 2] - h[-nrow(h), 1] * h[-1, 2])) / 2, numeric(1))
+		c(p[1], holes[a > max_area])
+	}
+	sf::st_sfc(lapply(sfc, function(g) {
+		if (inherits(g, "POLYGON")) {
+			sf::st_polygon(fix(unclass(g)))
+		} else if (inherits(g, "MULTIPOLYGON")) {
+			sf::st_multipolygon(lapply(unclass(g), fix))
+		} else g
+	}), crs = sf::st_crs(sfc))
+}
+
+# unfold an sfc (any crs) with net u; returns an sfc of the same length (crs of the net)
+unfold_sfc = function(x, u) {
+	x = sf::st_zm(sf::st_geometry(x))
+	if (!is.na(sf::st_crs(x)) && !sf::st_is_longlat(x)) x = sf::st_transform(x, 4326)
+	sf::st_crs(x) = NA
+	sf::st_crs(x) = 4326
+	n = length(x)
+
+	g = s2::as_s2_geography(x, check = FALSE)
+	g = s2::s2_rebuild(g)
+	dim = s2::s2_dimension(g)
+
+	im = s2::s2_intersects_matrix(g, u$faces)
+	fid = rep(seq_len(n), lengths(im))
+	face = unlist(im)
+
+	# points: only the first face
+	is_pt = dim[fid] == 0
+	if (any(is_pt)) {
+		dup = is_pt & duplicated(fid)
+		fid = fid[!dup]; face = face[!dup]
+	}
+
+	pieces = s2::s2_intersection(g[fid], u$faces[face])
+	pieces = sf::st_as_sfc(pieces)
+
+	types = c("POINT", "LINESTRING", "POLYGON")
+	pieces = lapply(seq_along(pieces), function(i) {
+		p = pieces[[i]]
+		if (inherits(p, "GEOMETRYCOLLECTION")) {
+			p = sf::st_collection_extract(sf::st_sfc(p), types[dim[fid[i]] + 1L], warn = FALSE)
+			p = if (length(p)) sf::st_combine(p)[[1]] else sf::st_geometrycollection()
+		}
+		map_sfg(p, function(m) project_face(m, u$tf[[face[i]]]))
+	})
+	# heal narrow slits: fill the gap between the two images of a cut edge
+	# (only the part of the edge that lies inside the polygon)
+	if (any(dim == 2) && length(u$heal$lines)) {
+		ip = which(dim == 2)
+		hm = s2::s2_intersects_matrix(g[ip], u$heal$lines)
+		hfid = rep(ip, lengths(hm))
+		hid = unlist(hm)
+		if (length(hid)) {
+			hl = sf::st_as_sfc(s2::s2_intersection(g[hfid], u$heal$lines[hid]))
+			quads = lapply(seq_along(hl), function(i) {
+				l = hl[[i]]
+				if (inherits(l, "GEOMETRYCOLLECTION")) {
+					l = sf::st_collection_extract(sf::st_sfc(l), "LINESTRING", warn = FALSE)
+					if (!length(l)) return(sf::st_polygon())
+					l = sf::st_combine(l)[[1]]
+				}
+				segs = if (inherits(l, "LINESTRING")) list(unclass(l)) else if (inherits(l, "MULTILINESTRING")) unclass(l) else list()
+				h = hid[i]
+				polys = lapply(segs, function(m) {
+					if (nrow(m) < 2) return(NULL)
+					m = m[c(1, nrow(m)), 1:2, drop = FALSE]
+					a = project_face(m, u$tf[[u$heal$f1[h]]])
+					b = project_face(m, u$tf[[u$heal$f2[h]]])
+					list(rbind(a[1, ], a[2, ], b[2, ], b[1, ], a[1, ]))
+				})
+				polys = polys[!vapply(polys, is.null, logical(1))]
+				if (!length(polys)) return(sf::st_polygon())
+				sf::st_make_valid(sf::st_multipolygon(polys))
+			})
+			pieces = c(pieces, quads)
+			fid = c(fid, hfid)
+		}
+	}
+
+	pieces = sf::st_set_precision(sf::st_sfc(pieces), u$precision)
+
+	res = lapply(seq_len(n), function(i) {
+		ids = which(fid == i)
+		if (!length(ids)) return(sf::st_geometrycollection())
+		pi = pieces[ids]
+		pi = pi[!sf::st_is_empty(pi)]
+		if (!length(pi)) return(sf::st_geometrycollection())
+		if (dim[i] == 2) {
+			pi = pi[sf::st_dimension(pi) == 2]
+			if (!length(pi)) return(sf::st_geometrycollection())
+			r = sf::st_union(pi)
+		} else if (dim[i] == 1) {
+			pi = pi[sf::st_dimension(pi) == 1]
+			if (!length(pi)) return(sf::st_geometrycollection())
+			r = sf::st_line_merge(sf::st_cast(sf::st_union(pi), "MULTILINESTRING"))
+		} else {
+			r = sf::st_combine(pi)
+			if (length(pi) == 1) r = pi
+		}
+		r[[1]]
+	})
+	sfc = fill_pinholes(sf::st_sfc(res), u$pinhole)
+	if (all(dim == 2)) sfc = sf::st_cast(sfc, "MULTIPOLYGON", warn = FALSE)
+	sf::st_crs(sfc) = u$crs
+	sfc
+}
