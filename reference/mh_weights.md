@@ -18,7 +18,7 @@ mh_weights(type = "land", land = NULL, decay = 1500000, fun = NULL)
 - land:
 
   Land polygons (an `sf` or `sfc` object). By default,
-  [mh_land](https://mtennekes.github.io/myriahedral/reference/mh_land.md).
+  [mh_land](https://10mapz.com/myriahedral/reference/mh_land.md).
 
 - decay:
 

@@ -3,4 +3,4 @@
 ### All vignettes
 
 - [Myriahedral
-  projections](https://mtennekes.github.io/myriahedral/articles/myriahedral.md):
+  projections](https://10mapz.com/myriahedral/articles/myriahedral.md):

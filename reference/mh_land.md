@@ -3,7 +3,7 @@
 The land of the world: the union of the countries of Natural Earth
 (<https://www.naturalearthdata.com>, public domain), simplified
 (tolerance 5 km). Used by default in
-[`mh_weights()`](https://mtennekes.github.io/myriahedral/reference/mh_weights.md)
+[`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md)
 to determine where to cut.
 
 ## Usage

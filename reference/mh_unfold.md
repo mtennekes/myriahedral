@@ -18,7 +18,7 @@ mh_unfold(x, net)
 - net:
 
   A myriahedral net, see
-  [`mh_net()`](https://mtennekes.github.io/myriahedral/reference/mh_net.md).
+  [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md).
 
 ## Value
 

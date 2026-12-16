@@ -26,7 +26,7 @@ remotes::install_github("mtennekes/myriahedral")
 ```
 
 See the vignette “Myriahedral projections”
-([`vignette("myriahedral")`](https://mtennekes.github.io/myriahedral/articles/myriahedral.md))
+([`vignette("myriahedral")`](https://10mapz.com/myriahedral/articles/myriahedral.md))
 for how the projections work, and which families there are.
 
 ## Usage
@@ -43,7 +43,7 @@ plot(net)
 ```
 
 Spatial objects (**sf**) are unfolded with
-[`mh_unfold()`](https://mtennekes.github.io/myriahedral/reference/mh_unfold.md),
+[`mh_unfold()`](https://10mapz.com/myriahedral/reference/mh_unfold.md),
 and can be plotted with any package:
 
 ``` r
@@ -53,9 +53,9 @@ nc_unfolded = mh_unfold(nc, net)
 ```
 
 The functions
-[`mh_outline()`](https://mtennekes.github.io/myriahedral/reference/mh_outline.md)
+[`mh_outline()`](https://10mapz.com/myriahedral/reference/mh_outline.md)
 and
-[`mh_graticule()`](https://mtennekes.github.io/myriahedral/reference/mh_outline.md)
+[`mh_graticule()`](https://10mapz.com/myriahedral/reference/mh_outline.md)
 return the outline of the whole earth and the graticules, both unfolded.
 
 ### tmap
@@ -81,9 +81,9 @@ A net has three components:
 
 | Component | Function | Available | Planned |
 |----|----|----|----|
-| Mesh | [`mh_mesh()`](https://mtennekes.github.io/myriahedral/reference/mh_mesh.md) | Platonic solids (`"tetrahedron"`, `"octahedron"`, `"cube"`, `"icosahedron"`, `"dodecahedron"`), recursively subdivided | graticule meshes, Archimedean solids, meshes aligned with the coast lines |
-| Weights | [`mh_weights()`](https://mtennekes.github.io/myriahedral/reference/mh_weights.md) | `"land"`, `"ocean"`, `"custom"` (a function of the edge coordinates) | graticule layouts: polyconic, cylindric, azimuthal |
-| Unfolding | [`mh_net()`](https://mtennekes.github.io/myriahedral/reference/mh_net.md) | the `center` face, and healing of narrow slits |  |
+| Mesh | [`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md) | Platonic solids (`"tetrahedron"`, `"octahedron"`, `"cube"`, `"icosahedron"`, `"dodecahedron"`), recursively subdivided | graticule meshes, Archimedean solids, meshes aligned with the coast lines |
+| Weights | [`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md) | `"land"`, `"ocean"`, `"custom"` (a function of the edge coordinates) | graticule layouts: polyconic, cylindric, azimuthal |
+| Unfolding | [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md) | the `center` face, and healing of narrow slits |  |
 
 ![World map unfolded from a
 dodecahedron](reference/figures/dodecahedron.png)![World map unfolded

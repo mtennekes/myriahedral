@@ -2,12 +2,12 @@
 
 Creates a myriahedral net (van Wijk, 2008): the earth is projected on a
 mesh with many faces
-([`mh_mesh()`](https://mtennekes.github.io/myriahedral/reference/mh_mesh.md)),
+([`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md)),
 which is cut open along the edges with the lowest weights
-([`mh_weights()`](https://mtennekes.github.io/myriahedral/reference/mh_weights.md))
+([`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md))
 and unfolded in the plane. The net is the map projection: use it to
 unfold spatial objects with
-[`mh_unfold()`](https://mtennekes.github.io/myriahedral/reference/mh_unfold.md),
+[`mh_unfold()`](https://10mapz.com/myriahedral/reference/mh_unfold.md),
 or directly as `crs` in **tmap** (see details).
 
 ## Usage
@@ -29,13 +29,13 @@ plot(x, col_land = "#E3D3A8", col_ocean = "#7FB2D9", ...)
 - mesh:
 
   The mesh, see
-  [`mh_mesh()`](https://mtennekes.github.io/myriahedral/reference/mh_mesh.md).
-  A character value is passed on to `mh_mesh(type = )`.
+  [`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md). A
+  character value is passed on to `mh_mesh(type = )`.
 
 - weights:
 
   The edge weights, see
-  [`mh_weights()`](https://mtennekes.github.io/myriahedral/reference/mh_weights.md).
+  [`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md).
   A character value is passed on to `mh_weights(type = )`.
 
 - center:

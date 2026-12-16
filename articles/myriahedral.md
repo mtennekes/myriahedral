@@ -75,11 +75,10 @@ spatial data are unfolded.
 Van Wijk describes several families. They differ in two independent
 choices: the **mesh** (which polyhedron) and the **weights** (which
 edges are cut). In this package, these are specified with
-[`mh_mesh()`](https://mtennekes.github.io/myriahedral/reference/mh_mesh.md)
-and
-[`mh_weights()`](https://mtennekes.github.io/myriahedral/reference/mh_weights.md),
+[`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md) and
+[`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md),
 and combined in a net with
-[`mh_net()`](https://mtennekes.github.io/myriahedral/reference/mh_net.md).
+[`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md).
 
 | Family | Mesh | Weights | In this package |
 |----|----|----|----|
@@ -184,7 +183,7 @@ yet.
 
 `center` is the face from which the net is unfolded, given as longitude
 and latitude. That face is placed with north upward. `rotation` (in
-[`mh_mesh()`](https://mtennekes.github.io/myriahedral/reference/mh_mesh.md))
+[`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md))
 rotates the polyhedron before the earth is projected, which changes all
 faces and therefore the cuts. `heal` controls which slits are closed:
 those with a gap smaller than `heal` times the edge length (use `0` to
@@ -211,12 +210,12 @@ so the same net is not computed twice.
 
 A net is a map projection. Spatial objects of class `sf` or `sfc` (with
 any coordinate reference system) are unfolded with
-[`mh_unfold()`](https://mtennekes.github.io/myriahedral/reference/mh_unfold.md).
+[`mh_unfold()`](https://10mapz.com/myriahedral/reference/mh_unfold.md).
 Features that are cut become multipolygons or multilines; attributes are
 kept.
-[`mh_outline()`](https://mtennekes.github.io/myriahedral/reference/mh_outline.md)
+[`mh_outline()`](https://10mapz.com/myriahedral/reference/mh_outline.md)
 and
-[`mh_graticule()`](https://mtennekes.github.io/myriahedral/reference/mh_outline.md)
+[`mh_graticule()`](https://10mapz.com/myriahedral/reference/mh_outline.md)
 return the outline of the whole earth and the graticules, both unfolded.
 
 The package contains the land polygons of the world, `mh_land`, which

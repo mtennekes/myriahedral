@@ -5,6 +5,11 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Myriahedral Projections • myriahedral</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
@@ -12,6 +17,7 @@
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Myriahedral Projections">
 <meta name="description" content="Myriahedral projections (van Wijk, 2008) &lt;doi:10.1179/000870408X276594&gt; project the earth on a polyhedron with many faces, which is then cut open and unfolded. This results in maps with hardly any area and angle distortion, at the cost of many interruptions. The cuts can be placed in the oceans, which keeps the continents intact, or on land, which keeps the oceans intact. Spatial objects (sf) are unfolded and can be plotted with any package; the map projection can also be used directly in tmap.">
 <meta property="og:description" content="Myriahedral projections (van Wijk, 2008) &lt;doi:10.1179/000870408X276594&gt; project the earth on a polyhedron with many faces, which is then cut open and unfolded. This results in maps with hardly any area and angle distortion, at the cost of many interruptions. The cuts can be placed in the oceans, which keeps the continents intact, or on land, which keeps the oceans intact. Spatial objects (sf) are unfolded and can be plotted with any package; the map projection can also be used directly in tmap.">
+<meta property="og:image" content="https://10mapz.com/myriahedral/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -47,8 +53,10 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="myriahedral">myriahedral<a class="anchor" aria-label="anchor" href="#myriahedral"></a>
-</h1></div>
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="myriahedral-">myriahedral <a class="anchor" aria-label="anchor" href="#myriahedral-"></a>
+</h1>
+</div>
 <p>Myriahedral projections in R.</p>
 <p>The <strong>myriahedral</strong> package implements myriahedral projections (van Wijk, 2008). The earth is projected on a polyhedron with many faces (a <em>myriahedron</em>). The polyhedron is then cut open and unfolded in the plane. Within each face, distortion of area and angles is small. The price is a large number of interruptions. The cuts can run through the oceans, which keeps the continents intact, or through the land, which keeps the oceans intact.</p>
 <p><img src="reference/figures/land_intact.png" alt="World map in a myriahedral projection, with the land intact" width="49%"><img src="reference/figures/ocean_intact.png" alt="World map in a myriahedral projection, with the oceans intact" width="40%"></p>
@@ -68,7 +76,7 @@
 </h2>
 <p>A map projection is a <em>net</em>, made from a mesh and edge weights. Edges with low weights are cut:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mtennekes.github.io/myriahedral/">myriahedral</a></span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://10mapz.com/myriahedral/">myriahedral</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="reference/mh_net.html">mh_net</a></span><span class="op">(</span>mesh <span class="op">=</span> <span class="fu"><a href="reference/mh_mesh.html">mh_mesh</a></span><span class="op">(</span><span class="st">"icosahedron"</span>, level <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, weights <span class="op">=</span> <span class="fu"><a href="reference/mh_weights.html">mh_weights</a></span><span class="op">(</span><span class="st">"land"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span></span></code></pre></div>
