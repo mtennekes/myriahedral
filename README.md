@@ -1,4 +1,4 @@
-# myriahedral
+# myriahedral <img src="man/figures/logo.png" align="right" height="139" alt="myriahedral logo" />
 
 Myriahedral projections in R.
 

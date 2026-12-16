@@ -12,7 +12,7 @@ Description: Myriahedral projections (van Wijk, 2008)
     unfolded and can be plotted with any package; the map projection can also be
     used directly in 'tmap'.
 License: GPL (>= 3)
-URL: https://mtennekes.github.io/myriahedral/, https://github.com/mtennekes/myriahedral
+URL: https://10mapz.com/myriahedral/, https://github.com/mtennekes/myriahedral
 BugReports: https://github.com/mtennekes/myriahedral/issues
 Depends: 
     R (>= 4.1.0)
