@@ -17,6 +17,7 @@ mh_plot_fold(
   col_land = "#E3D3A8",
   col_ocean = "#7FB2D9",
   col_edges = "grey30",
+  col_cuts = NA,
   main = NULL
 )
 ```
@@ -49,6 +50,11 @@ mh_plot_fold(
 
   Color of the edges of the faces. Use `NA` to omit them.
 
+- col_cuts:
+
+  Color of the edges that are cut. By default (`NA`), these are drawn
+  like the other edges.
+
 - main:
 
   Title.
@@ -63,8 +69,10 @@ The polyhedron is viewed from a direction that is tilted from the center
 face (see the `center` argument of
 [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md)).
 During the unfolding, the view turns toward the center face, so that the
-flat net is seen from above, with the center face north up. Spatial
-objects are not healed, so all slits are visible.
+flat net is seen from above, with the center face north up. With
+`t = 0`, use `tilt = 0` to view the polyhedron from the center face, and
+`tilt = 180` to view it from the opposite side. Spatial objects are not
+healed, so all slits are visible.
 
 ## Examples
 

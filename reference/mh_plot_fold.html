@@ -56,6 +56,7 @@ polyhedron (<code>t = 0</code>) and ending with the flat net (<code>t = 1</code>
 <span>  col_land <span class="op">=</span> <span class="st">"#E3D3A8"</span>,</span>
 <span>  col_ocean <span class="op">=</span> <span class="st">"#7FB2D9"</span>,</span>
 <span>  col_edges <span class="op">=</span> <span class="st">"grey30"</span>,</span>
+<span>  col_cuts <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  main <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -88,6 +89,11 @@ polyhedron (<code>t = 0</code>) and ending with the flat net (<code>t = 1</code>
 <dd><p>Color of the edges of the faces. Use <code>NA</code> to omit them.</p></dd>
 
 
+<dt id="arg-col-cuts">col_cuts<a class="anchor" aria-label="anchor" href="#arg-col-cuts"></a></dt>
+<dd><p>Color of the edges that are cut. By default (<code>NA</code>), these are
+drawn like the other edges.</p></dd>
+
+
 <dt id="arg-main">main<a class="anchor" aria-label="anchor" href="#arg-main"></a></dt>
 <dd><p>Title.</p></dd>
 
@@ -101,8 +107,9 @@ polyhedron (<code>t = 0</code>) and ending with the flat net (<code>t = 1</code>
     <p>The polyhedron is viewed from a direction that is tilted from the center face
 (see the <code>center</code> argument of <code><a href="mh_net.html">mh_net()</a></code>). During the unfolding, the view
 turns toward the center face, so that the flat net is seen from above, with
-the center face north up. Spatial objects are not healed, so all slits are
-visible.</p>
+the center face north up. With <code>t = 0</code>, use <code>tilt = 0</code> to view the
+polyhedron from the center face, and <code>tilt = 180</code> to view it from the
+opposite side. Spatial objects are not healed, so all slits are visible.</p>
     </div>
 
     <div class="section level2">

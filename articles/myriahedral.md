@@ -70,6 +70,30 @@ are very narrow: the faces around a vertex almost fill a full circle.
 Slits that are almost closed are therefore closed again (*healed*) when
 spatial data are unfolded.
 
+### The mesh on the earth
+
+This is how a mesh looks in its original position, before it is
+unfolded: a subdivided icosahedron with 320 faces, viewed from the
+center face (left) and from the opposite side (right). The edges that
+are cut are shown in red. They run through the oceans, and form a tree
+themselves: a connected network without loops. On land, only short slits
+are cut, one to each vertex of the mesh.
+
+``` r
+
+ico = mh_net(mh_mesh("icosahedron", level = 2))
+oldpar = par(mfrow = c(1, 2))
+mh_plot_fold(ico, t = 0, tilt = 0, col_cuts = "#C0392B", main = "front")
+mh_plot_fold(ico, t = 0, tilt = 180, col_cuts = "#C0392B", main = "back")
+```
+
+![](myriahedral_files/figure-html/globe-1.png)
+
+``` r
+
+par(oldpar)
+```
+
 ### Unfolding, step by step
 
 [`mh_plot_fold()`](https://10mapz.com/myriahedral/reference/mh_plot_fold.md)
@@ -100,7 +124,6 @@ oceans, and the continents stay in one piece.
 
 ``` r
 
-ico = mh_net(mh_mesh("icosahedron", level = 2))
 oldpar = par(mfrow = c(1, 4))
 for (t in c(0, 0.33, 0.67, 1)) mh_plot_fold(ico, t = t, main = paste("t =", t))
 ```
@@ -111,6 +134,16 @@ for (t in c(0, 0.33, 0.67, 1)) mh_plot_fold(ico, t = t, main = paste("t =", t))
 
 par(oldpar)
 ```
+
+As an animation, unfolding and folding back again:
+
+``` r
+
+t = (1 - cos(seq(0, pi, length.out = 30))) / 2 # slow at the start and end
+for (ti in c(t, rev(t)[-c(1, 30)])) mh_plot_fold(ico, t = ti)
+```
+
+![](myriahedral_files/figure-html/fold-anim-.gif)
 
 ## Families of myriahedral projections
 
@@ -293,6 +326,13 @@ par(oldpar)
 The unfolded coordinates are in meters, in a local coordinate reference
 system that belongs to the net. They cannot be transformed to other
 coordinate reference systems.
+
+With `t` (from `0` to `1`), spatial objects are placed on the polyhedron
+during the unfolding, as in
+[`mh_plot_fold()`](https://10mapz.com/myriahedral/reference/mh_plot_fold.md).
+Only the parts on faces that face the viewer are kept. With
+`mh_outline(net, t = t)` and a loop over `t`, the unfolding can be
+animated with any plotting package.
 
 ### tmap
 

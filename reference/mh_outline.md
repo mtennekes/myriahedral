@@ -6,9 +6,9 @@
 ## Usage
 
 ``` r
-mh_outline(net)
+mh_outline(net, t = 1, tilt = 50)
 
-mh_graticule(net, step = 30)
+mh_graticule(net, step = 30, t = 1, tilt = 50)
 ```
 
 ## Arguments
@@ -17,6 +17,15 @@ mh_graticule(net, step = 30)
 
   A myriahedral net, see
   [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md).
+
+- t:
+
+  Stage of the unfolding: from `0` (the polyhedron) to `1` (the net).
+
+- tilt:
+
+  Tilt (in degrees) of the view at `t = 0`, see
+  [`mh_plot_fold()`](https://10mapz.com/myriahedral/reference/mh_plot_fold.md).
 
 - step:
 

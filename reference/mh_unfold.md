@@ -6,7 +6,7 @@ coordinates (in meters) in a local crs that belongs to the net.
 ## Usage
 
 ``` r
-mh_unfold(x, net)
+mh_unfold(x, net, t = 1, tilt = 50)
 ```
 
 ## Arguments
@@ -20,6 +20,15 @@ mh_unfold(x, net)
   A myriahedral net, see
   [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md).
 
+- t:
+
+  Stage of the unfolding: from `0` (the polyhedron) to `1` (the net).
+
+- tilt:
+
+  Tilt (in degrees) of the view at `t = 0`, see
+  [`mh_plot_fold()`](https://10mapz.com/myriahedral/reference/mh_plot_fold.md).
+
 ## Value
 
 An object of the same class as `x`.
@@ -29,6 +38,12 @@ An object of the same class as `x`.
 Features are clipped by the faces of the net. Polygons and lines that
 are cut are returned as multi-polygons and multi-lines. Features are
 kept, also when they are empty (which should not occur for valid input).
+
+With `t < 1`, spatial objects are placed on the polyhedron while it is
+unfolded (as in
+[`mh_plot_fold()`](https://10mapz.com/myriahedral/reference/mh_plot_fold.md)),
+viewed from the same direction. Only the parts on faces that are facing
+the viewer are returned. This can be used to animate the unfolding.
 
 ## Examples
 
