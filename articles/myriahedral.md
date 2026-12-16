@@ -349,6 +349,22 @@ tm_shape(World) +
     tm_layout(earth_boundary = TRUE, bg.color = "lightblue")
 ```
 
+With `transition = TRUE`, the unfolding is animated. The animation is
+configured with
+[`tm_animate()`](https://r-tmap.github.io/tmap/reference/tm_animate.html)
+or
+[`tm_animate_fast()`](https://r-tmap.github.io/tmap/reference/tm_animate.html):
+
+``` r
+
+tm_shape(World) +
+    tm_polygons("continent") +
+    tm_graticules() +
+    tm_crs(mh_net(), transition = TRUE) +
+    tm_layout(earth_boundary = TRUE, bg.color = "lightblue") +
+    tm_animate_fast(play = "pingpong")
+```
+
 ### ggplot2
 
 **ggplot2** cannot (yet) plot data in a local coordinate reference
