@@ -29,8 +29,10 @@
 #'   `mh_mesh(type = )`.
 #' @param weights The edge weights, see [mh_weights()]. A character value is
 #'   passed on to `mh_weights(type = )`.
-#' @param center Longitude and latitude of the face from which the net is
-#'   unfolded, which is placed with north upward.
+#' @param center Longitude and latitude of a point. The face that contains this
+#'   point is placed upright (north up), and the rest of the net is laid out
+#'   around it. This determines the orientation of the map, not the cuts: nets
+#'   with different centers are the same, but rotated.
 #' @param heal Slits with a gap smaller than `heal` times the edge length are
 #'   closed. Use `0` to disable healing.
 #' @return An object of class `mh_net`.
@@ -84,7 +86,7 @@ create_net = function(mesh, weights, center, heal) {
 	id = sprintf("%08x", as.integer(sum((which(kept) * 2654435761) %% 2147483647) %% 2147483647))
 	name = paste0("Myriahedral (", mesh$label, ", ", weights$label, ", ", id, ")")
 
-	u = list(V = V, F = F, D = D, kept = kept, root = root, tf = uf$tf, P = uf$P, faces = faces,
+	u = list(V = V, F = F, D = D, kept = kept, root = root, parent = uf$parent, tf = uf$tf, P = uf$P, faces = faces,
 			 precision = 1, mesh = mesh[setdiff(names(mesh), c("V", "F"))], weights = weights[setdiff(names(weights), "fun")],
 			 center = center, name = name, crs = mh_engcrs(name))
 	# slits to heal: cut edges of which the two images are close (gap < heal * edge length)

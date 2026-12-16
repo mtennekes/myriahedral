@@ -13,6 +13,7 @@ reference:
   - mh_net
   - mh_mesh
   - mh_weights
+  - mh_plot_fold
 - title: Unfold spatial data
   contents:
   - mh_unfold

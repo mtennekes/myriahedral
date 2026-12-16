@@ -21,8 +21,10 @@ mh_net(
 \item{weights}{The edge weights, see \code{\link[=mh_weights]{mh_weights()}}. A character value is
 passed on to \code{mh_weights(type = )}.}
 
-\item{center}{Longitude and latitude of the face from which the net is
-unfolded, which is placed with north upward.}
+\item{center}{Longitude and latitude of a point. The face that contains this
+point is placed upright (north up), and the rest of the net is laid out
+around it. This determines the orientation of the map, not the cuts: nets
+with different centers are the same, but rotated.}
 
 \item{heal}{Slits with a gap smaller than \code{heal} times the edge length are
 closed. Use \code{0} to disable healing.}

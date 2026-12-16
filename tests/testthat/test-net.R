@@ -46,3 +46,13 @@ test_that("custom weights work", {
 	net = mh_net(mesh = mh_mesh(level = 1), weights = w)
 	expect_s3_class(net, "mh_net")
 })
+
+test_that("mh_plot_fold draws all stages", {
+	net = mh_net(mh_mesh("cube", level = 0), center = c(0, 0))
+	f = tempfile(fileext = ".png")
+	grDevices::png(f)
+	on.exit({ grDevices::dev.off(); unlink(f) })
+	for (t in c(0, 0.5, 1)) expect_null(mh_plot_fold(net, t = t))
+	expect_error(mh_plot_fold(net, t = 2))
+	expect_error(mh_plot_fold("cube"))
+})
