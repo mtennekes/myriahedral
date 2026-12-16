@@ -10,7 +10,7 @@ as_tmap_crs.mh_net = function(x, ...) {
 		boundary = x$outline,
 		data = x,
 		crs = x$crs)
-	# the unfolding can be animated with tm_crs(transition = TRUE)
+	# the unfolding can be animated with tm_crs(animate = TRUE)
 	if ("transition" %in% names(formals(tmap_crs_custom))) {
 		args$transition = function(t) {
 			if (t >= 1) return(do.call(tmap_crs_custom, args[setdiff(names(args), "transition")]))
