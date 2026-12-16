@@ -62,6 +62,8 @@ graticules, are then unfolded with the net:
 
 \code{tm_shape(World) + tm_polygons() + tm_crs(mh_net())}
 
+With \code{tm_crs(mh_net(), transition = TRUE)}, the unfolding is animated.
+
 Nets are cached during the session (unless custom land polygons are used),
 so calling \code{mh_net()} repeatedly with the same arguments is fast.
 }

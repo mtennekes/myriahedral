@@ -95,9 +95,12 @@ fold_frame = function(net, t, tilt) {
 	T = vector("list", nf)
 	T[[net$root]] = diag(4)
 	Dk = net$D[net$kept, ]
+	# the hinge of each face: the kept edge with its parent
+	key = function(a, b) pmin(a, b) * (nf + 1) + pmax(a, b)
+	hinge = match(key(seq_len(nf), net$parent), key(Dk$f1, Dk$f2))
 	for (g in bfs_order(net)[-1]) {
 		f = net$parent[g]
-		k = which((Dk$f1 == g & Dk$f2 == f) | (Dk$f1 == f & Dk$f2 == g))
+		k = hinge[g]
 		a = V[Dk$v1[k], ]; u = normalize(V[Dk$v2[k], ] - a)
 		theta = atan2(sum(u * cross3(nrm[g, ], nrm[f, ])), sum(nrm[g, ] * nrm[f, ]))
 		T[[g]] = T[[f]] %*% rotation_axis(a, u, t * theta)
@@ -136,11 +139,19 @@ fold_tf = function(net, t, tilt) {
 
 # faces in the order in which they are unfolded (breadth first from the root)
 bfs_order = function(net) {
-	ord = net$root
-	i = 1
-	while (i <= length(ord)) {
-		ord = c(ord, which(net$parent == ord[i]))
-		i = i + 1
+	n = length(net$parent)
+	children = split(seq_len(n), factor(net$parent, levels = seq_len(n)))
+	ord = integer(n)
+	ord[1] = net$root
+	m = 1L
+	i = 1L
+	while (i <= m) {
+		ch = children[[ord[i]]]
+		if (length(ch)) {
+			ord[m + seq_along(ch)] = ch
+			m = m + length(ch)
+		}
+		i = i + 1L
 	}
 	ord
 }

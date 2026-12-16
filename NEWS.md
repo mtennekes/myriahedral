@@ -4,3 +4,4 @@
 - Spatial objects are unfolded with `mh_unfold()`, and nets can be used as map projection in **tmap** (version 4.5 or later).
 - `mh_plot_fold()` shows how a net is unfolded, optionally with the cuts highlighted.
 - `mh_unfold()`, `mh_outline()` and `mh_graticule()` can also place spatial objects on the polyhedron while it is unfolded, e.g. for animations.
+- In **tmap**, the unfolding can be animated with `tm_crs(mh_net(), transition = TRUE)`.

@@ -128,7 +128,8 @@ unfold_sfc = function(x, u, tf = u$tf, visible = NULL) {
 		if (dim[i] == 2) {
 			pi = pi[sf::st_dimension(pi) == 2]
 			if (!length(pi)) return(sf::st_geometrycollection())
-			r = sf::st_union(pi)
+			# while folding, twisted heal quads can make the union fail: make the pieces valid first
+			r = tryCatch(sf::st_union(pi), error = function(e) sf::st_union(sf::st_make_valid(pi)))
 		} else if (dim[i] == 1) {
 			pi = pi[sf::st_dimension(pi) == 1]
 			if (!length(pi)) return(sf::st_geometrycollection())
@@ -146,8 +147,7 @@ unfold_sfc = function(x, u, tf = u$tf, visible = NULL) {
 }
 
 # outline of the net at stage t of the unfolding: the visible faces and the healed slits
-fold_outline = function(u, t, tilt) {
-	ft = fold_tf(u, t, tilt)
+fold_outline = function(u, t, tilt, ft = fold_tf(u, t, tilt)) {
 	vis = which(ft$visible)
 	pos = function(f, v) {
 		tf = ft$tf[[f]]
@@ -160,11 +160,14 @@ fold_outline = function(u, t, tilt) {
 	h = which(ft$visible[u$heal$f1] & ft$visible[u$heal$f2])
 	quads = lapply(h, function(i) {
 		f1 = u$heal$f1[i]; f2 = u$heal$f2[i]; v1 = u$heal$v1[i]; v2 = u$heal$v2[i]
-		sf::st_make_valid(sf::st_polygon(list(rbind(pos(f1, v1), pos(f1, v2), pos(f2, v2), pos(f2, v1), pos(f1, v1)) * R_EARTH)))
+		sf::st_polygon(list(rbind(pos(f1, v1), pos(f1, v2), pos(f2, v2), pos(f2, v1), pos(f1, v1)) * R_EARTH))
 	})
 	all = sf::st_sfc(c(tri, quads))
 	all = all[sf::st_dimension(all) == 2]
-	outline = fill_pinholes(sf::st_union(sf::st_set_precision(all, u$precision)), u$pinhole)
+	# the heal quads can be twisted while folding: make them valid after snapping
+	all = sf::st_make_valid(sf::st_set_precision(all, u$precision))
+	all = all[sf::st_dimension(all) == 2]
+	outline = fill_pinholes(sf::st_union(all), u$pinhole)
 	sf::st_crs(outline) = u$crs
 	outline
 }
