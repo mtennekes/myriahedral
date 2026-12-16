@@ -118,7 +118,7 @@ distortion is small, and decreases with the number of faces.</p>
 requires <strong>tmap</strong> 4.5 or later). All layers, as well as
 graticules, are then unfolded with the net:</p>
 <p><code>tm_shape(World) + tm_polygons() + tm_crs(mh_net())</code></p>
-<p>With <code>tm_crs(mh_net(), transition = TRUE)</code>, the unfolding is animated.</p>
+<p>With <code>tm_crs(mh_net(), animate = TRUE)</code>, the unfolding is animated.</p>
 <p>Nets are cached during the session (unless custom land polygons are used),
 so calling <code>mh_net()</code> repeatedly with the same arguments is fast.</p>
     </div>

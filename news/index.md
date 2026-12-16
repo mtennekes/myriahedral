@@ -18,4 +18,4 @@
   can also place spatial objects on the polyhedron while it is unfolded,
   e.g. for animations.
 - In **tmap**, the unfolding can be animated with
-  `tm_crs(mh_net(), transition = TRUE)`.
+  `tm_crs(mh_net(), animate = TRUE)`.

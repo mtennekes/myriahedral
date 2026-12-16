@@ -88,7 +88,7 @@ graticules, are then unfolded with the net:
 
 `tm_shape(World) + tm_polygons() + tm_crs(mh_net())`
 
-With `tm_crs(mh_net(), transition = TRUE)`, the unfolding is animated.
+With `tm_crs(mh_net(), animate = TRUE)`, the unfolding is animated.
 
 Nets are cached during the session (unless custom land polygons are
 used), so calling `mh_net()` repeatedly with the same arguments is fast.
