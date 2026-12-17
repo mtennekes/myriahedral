@@ -6,7 +6,13 @@ kept (folded), edges with low weights are cut.
 ## Usage
 
 ``` r
-mh_weights(type = "land", land = NULL, decay = 1500000, fun = NULL)
+mh_weights(
+  type = "land",
+  land = NULL,
+  decay = 1500000,
+  fun = NULL,
+  protect = NULL
+)
 ```
 
 ## Arguments
@@ -28,6 +34,11 @@ mh_weights(type = "land", land = NULL, decay = 1500000, fun = NULL)
 
   Function that computes the weights for `type = "custom"`.
 
+- protect:
+
+  Polygons (an `sf` or `sfc` object) that should not be cut, if
+  possible. See details.
+
 ## Value
 
 An object of class `mh_weights`.
@@ -45,6 +56,14 @@ An object of class `mh_weights`.
 - `"custom"`: `fun` is a function that takes a data frame with the
   columns `lon1`, `lat1`, `lon2`, and `lat2` (one row per edge) and
   returns the weights.
+
+With `protect`, cuts through the given polygons (e.g. a few countries)
+are avoided even more: their edges get an extra weight, so the cuts are
+routed around them where possible. The short slits that every vertex
+needs still enter these polygons, but they stay narrow, so that they are
+usually healed. Use
+[`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md) to
+check the result.
 
 Planned (not available yet): weights for graticule meshes that result in
 polyconic, cylindric, and azimuthal layouts.

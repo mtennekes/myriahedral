@@ -1,0 +1,80 @@
+# Cuts through spatial features
+
+`mh_cuts()` returns how far the cuts of a net run through each polygon,
+e.g. each country. Only the cuts that remain open in the unfolded net
+are counted: slits that are healed (see `heal` in
+[`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md)) are
+closed, so they do not split anything. A feature is considered to be
+split when an open cut runs through it for more than `tolerance`
+kilometers. Such a feature is interrupted in the unfolded map: it is cut
+in two or more pieces, or it has a gap.
+
+## Usage
+
+``` r
+mh_cuts(x, net, tolerance = 10)
+
+mh_cut_lines(net)
+```
+
+## Arguments
+
+- x:
+
+  An `sf` or `sfc` object with polygons, with a crs.
+
+- net:
+
+  A myriahedral net, see
+  [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md).
+
+- tolerance:
+
+  Length (in km) of the open cuts through a feature below which it is
+  not considered to be split. Cuts that only touch a coast line (e.g.
+  because of differences in the level of detail) are ignored in this
+  way.
+
+## Value
+
+`mh_cuts()`: a data frame with one row per feature and the columns
+`cut_length` (the length of the open cuts through the feature, in km)
+and `split` (`cut_length > tolerance`). `mh_cut_lines()`: an `sfc`
+object with the open cuts (multilinestring, in WGS84).
+
+## Details
+
+`mh_cut_lines()` returns the open cuts themselves, on the sphere.
+
+This can be used to compare nets, e.g. with different rotations of the
+mesh (see
+[`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md)), and
+to choose a net in which the features of interest are not split. See the
+vignette "Thematic world maps" for an example.
+
+Features that consist of several parts, such as countries with islands
+or overseas territories, can also be torn apart along cuts through the
+sea. This is not taken into account.
+
+## Examples
+
+``` r
+# \donttest{
+net = mh_net()
+# which countries are split by the cuts?
+if (requireNamespace("tmap", quietly = TRUE)) {
+  data(World, package = "tmap")
+  cuts = mh_cuts(World, net)
+  World$name[cuts$split]
+}
+#>  [1] "Azerbaijan" "Bangladesh" "Brazil"     "Bulgaria"   "Canada"    
+#>  [6] "Chile"      "China"      "Djibouti"   "Eritrea"    "Ethiopia"  
+#> [11] "Germany"    "India"      "Italy"      "Kazakhstan" "Morocco"   
+#> [16] "Pakistan"   "Russia"     "Somalia"    "Spain"      "Tanzania"  
+#> [21] "Turkey"     "Vietnam"    "Yemen"     
+
+plot(mh_land, col = "#F5EAC8", border = NA)
+plot(mh_cut_lines(net), col = "#C0392B", add = TRUE)
+
+# }
+```

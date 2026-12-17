@@ -262,6 +262,7 @@ placed upright, with north up. The rest of the net is attached to it. So
 `center` determines the orientation of the map, but not the cuts: nets
 with different centers have the same shape, only rotated. Choose a
 center in the region that matters most, so that it is shown north up.
+`angle` rotates the whole net, e.g. to fit it on a landscape page.
 `rotation` (in
 [`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md))
 rotates the polyhedron before the earth is projected, which changes all
@@ -282,6 +283,13 @@ plot(mh_net(heal = 0.1), main = "heal = 0.1 (default)")
 
 par(oldpar)
 ```
+
+How to choose these options for a world map, and how to make sure that
+countries are not cut, is shown in the vignette “Thematic world maps”
+([`vignette("world_maps")`](https://10mapz.com/myriahedral/articles/world_maps.md)).
+Maps with the oceans in the middle are shown in the vignette “Ocean
+maps”
+([`vignette("ocean_maps")`](https://10mapz.com/myriahedral/articles/ocean_maps.md)).
 
 Nets take a few seconds to compute. They are cached during the session,
 so the same net is not computed twice.

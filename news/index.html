@@ -16,6 +16,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/myriahedral.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -42,6 +43,11 @@
 <code><a href="../reference/mh_unfold.html">mh_unfold()</a></code>, <code><a href="../reference/mh_outline.html">mh_outline()</a></code> and <code><a href="../reference/mh_outline.html">mh_graticule()</a></code> can also place spatial objects on the polyhedron while it is unfolded, e.g. for animations.</li>
 <li>In <strong>tmap</strong>, the unfolding can be animated with <code>tm_crs(mh_net(), animate = TRUE)</code>.</li>
 <li>During the unfolding, hidden parts are removed, and the inside of the faces can be shown with the <code>side</code> argument of <code><a href="../reference/mh_unfold.html">mh_unfold()</a></code> and <code><a href="../reference/mh_outline.html">mh_outline()</a></code>; in <strong>tmap</strong>, it is shown darker.</li>
+<li>
+<code><a href="../reference/mh_cuts.html">mh_cuts()</a></code> shows which countries (or other polygons) are split by the cuts, and <code>mh_weights(protect = )</code> routes the cuts around them. See the vignette “Thematic world maps”.</li>
+<li>
+<code>mh_net(angle = )</code> rotates the net, e.g. to fit a landscape page.</li>
+<li>New vignettes: “Thematic world maps” and “Ocean maps”.</li>
 </ul></div>
   </main></div>
 

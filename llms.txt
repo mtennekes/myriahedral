@@ -130,6 +130,9 @@ van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral Projections.
 - [`mh_outline()`](https://10mapz.com/myriahedral/reference/mh_outline.md)
   [`mh_graticule()`](https://10mapz.com/myriahedral/reference/mh_outline.md)
   : Outline and graticules of a myriahedral net
+- [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)
+  [`mh_cut_lines()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)
+  : Cuts through spatial features
 
 ## Data
 
@@ -144,7 +147,8 @@ van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral Projections.
 
 # Articles
 
-### All vignettes
+### Articles
 
-- [Myriahedral
-  projections](https://10mapz.com/myriahedral/articles/myriahedral.md):
+- [Thematic world
+  maps](https://10mapz.com/myriahedral/articles/world_maps.md):
+- [Ocean maps](https://10mapz.com/myriahedral/articles/ocean_maps.md):

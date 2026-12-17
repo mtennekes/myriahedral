@@ -34,6 +34,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/myriahedral.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
@@ -303,7 +304,8 @@ it is placed upright, with north up. The rest of the net is attached to
 it. So <code>center</code> determines the orientation of the map, but
 not the cuts: nets with different centers have the same shape, only
 rotated. Choose a center in the region that matters most, so that it is
-shown north up. <code>rotation</code> (in <code><a href="../reference/mh_mesh.html">mh_mesh()</a></code>)
+shown north up. <code>angle</code> rotates the whole net, e.g. to fit it
+on a landscape page. <code>rotation</code> (in <code><a href="../reference/mh_mesh.html">mh_mesh()</a></code>)
 rotates the polyhedron before the earth is projected, which changes all
 faces and therefore the cuts. <code>heal</code> controls which slits are
 closed: those with a gap smaller than <code>heal</code> times the edge
@@ -315,6 +317,11 @@ length (use <code>0</code> to see all slits).</p>
 <p><img src="myriahedral_files/figure-html/heal-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
+<p>How to choose these options for a world map, and how to make sure
+that countries are not cut, is shown in the vignette “Thematic world
+maps” (<code><a href="../articles/world_maps.html">vignette("world_maps")</a></code>). Maps with the oceans in the
+middle are shown in the vignette “Ocean maps”
+(<code><a href="../articles/ocean_maps.html">vignette("ocean_maps")</a></code>).</p>
 <p>Nets take a few seconds to compute. They are cached during the
 session, so the same net is not computed twice.</p>
 </div>

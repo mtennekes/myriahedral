@@ -19,6 +19,9 @@
 - [`mh_outline()`](https://10mapz.com/myriahedral/reference/mh_outline.md)
   [`mh_graticule()`](https://10mapz.com/myriahedral/reference/mh_outline.md)
   : Outline and graticules of a myriahedral net
+- [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)
+  [`mh_cut_lines()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)
+  : Cuts through spatial features
 
 ## Data
 
