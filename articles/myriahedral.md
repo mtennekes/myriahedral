@@ -310,9 +310,9 @@ nc = sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
 nc = mh_unfold(nc, net)
 
 oldpar = par(mar = c(0, 0, 0, 0))
-plot(mh_outline(net), col = "#7FB2D9", border = NA)
+plot(mh_outline(net), col = "#4A84B8", border = NA)
 plot(sf::st_geometry(mh_graticule(net)), col = "white", lwd = 0.5, add = TRUE)
-plot(land, col = "#E3D3A8", border = NA, add = TRUE)
+plot(land, col = "#F5EAC8", border = NA, add = TRUE)
 plot(sf::st_geometry(nc), col = "#C0392B", border = NA, add = TRUE)
 ```
 
@@ -330,9 +330,12 @@ coordinate reference systems.
 With `t` (from `0` to `1`), spatial objects are placed on the polyhedron
 during the unfolding, as in
 [`mh_plot_fold()`](https://10mapz.com/myriahedral/reference/mh_plot_fold.md).
-Only the parts on faces that face the viewer are kept. With
-`mh_outline(net, t = t)` and a loop over `t`, the unfolding can be
-animated with any plotting package.
+Parts that are hidden behind other faces are removed. By default, only
+the outside of the faces is kept; with `side = "both"`, also the faces
+that are seen from the inside. With `mh_outline(net, t = t)` and a loop
+over `t`, the unfolding can be animated with any plotting package;
+`mh_outline(net, t = t, side = "inside")` can be drawn
+semi-transparently on top to darken the inside.
 
 ### tmap
 
@@ -353,7 +356,10 @@ With `animate = TRUE`, the unfolding is animated. The animation is
 configured with
 [`tm_animate()`](https://r-tmap.github.io/tmap/reference/tm_animate.html)
 or
-[`tm_animate_fast()`](https://r-tmap.github.io/tmap/reference/tm_animate.html):
+[`tm_animate_fast()`](https://r-tmap.github.io/tmap/reference/tm_animate.html).
+The inside of the faces is darkened, which can be changed with the
+`earth_back.color` and `earth_back.alpha` options of
+[`tm_layout()`](https://r-tmap.github.io/tmap/reference/tm_layout.html):
 
 ``` r
 

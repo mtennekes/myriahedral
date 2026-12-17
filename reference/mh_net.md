@@ -21,7 +21,7 @@ mh_net(
 )
 
 # S3 method for class 'mh_net'
-plot(x, col_land = "#E3D3A8", col_ocean = "#7FB2D9", ...)
+plot(x, col_land = "#F5EAC8", col_ocean = "#4A84B8", ...)
 ```
 
 ## Arguments

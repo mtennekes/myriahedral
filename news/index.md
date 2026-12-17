@@ -20,3 +20,9 @@
   e.g. for animations.
 - In **tmap**, the unfolding can be animated with
   `tm_crs(mh_net(), animate = TRUE)`.
+- During the unfolding, hidden parts are removed, and the inside of the
+  faces can be shown with the `side` argument of
+  [`mh_unfold()`](https://10mapz.com/myriahedral/reference/mh_unfold.md)
+  and
+  [`mh_outline()`](https://10mapz.com/myriahedral/reference/mh_outline.md);
+  in **tmap**, it is shown darker.
