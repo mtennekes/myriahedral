@@ -17,9 +17,10 @@ of the land).
 
 With `mh_weights("ocean")`, the cuts run through the land. As in maps of
 the land, a `heal` value of `0.5` closes most of the slits: in this case
-the slits that run from the coasts into the oceans. The `center` is in
-the Western Pacific, and a small `angle` makes the map fit a landscape
-page:
+the slits that run from the coasts into the oceans. The filling adds a
+little area to the oceans near these slits (see the vignette “Thematic
+world maps”), which is negligible at this scale. The `center` is in the
+Western Pacific, and a small `angle` makes the map fit a landscape page:
 
 ``` r
 

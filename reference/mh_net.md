@@ -57,8 +57,11 @@ plot(x, col_land = "#F5EAC8", col_ocean = "#4A84B8", ...)
 
 - heal:
 
-  Slits with a gap smaller than `heal` times the edge length are closed.
-  Use `0` to disable healing.
+  Slits with a gap smaller than `heal` times the edge length are closed,
+  by filling the gap. Use `0` to disable healing. The filling adds area,
+  so a larger value splits fewer features, but small features that are
+  crossed by a healed slit are inflated (see
+  [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)).
 
 - x:
 

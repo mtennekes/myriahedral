@@ -94,7 +94,9 @@ the space of a (landscape) page. Unlike the <code>rotation</code> of the mesh (s
 
 <dt id="arg-heal">heal<a class="anchor" aria-label="anchor" href="#arg-heal"></a></dt>
 <dd><p>Slits with a gap smaller than <code>heal</code> times the edge length are
-closed. Use <code>0</code> to disable healing.</p></dd>
+closed, by filling the gap. Use <code>0</code> to disable healing. The filling adds
+area, so a larger value splits fewer features, but small features that are
+crossed by a healed slit are inflated (see <code><a href="mh_cuts.html">mh_cuts()</a></code>).</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>

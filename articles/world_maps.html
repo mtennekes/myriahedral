@@ -194,51 +194,100 @@ In a world map, this is hardly visible:</p>
 <p><img src="world_maps_files/figure-html/heal-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
-<p>For thematic world maps, we recommend <code>heal = 0.5</code>. With
-it, only a few countries are split, mainly at the straits around the
-Mediterranean and the Black Sea:</p>
+<p>However, the filling adds area that does not exist on the globe.
+Without healing, the projection is nearly equal-area: every country
+keeps its area within 0.2%. With healing, a country that is crossed by a
+healed slit becomes larger. For large countries this is negligible, but
+a small country can be inflated considerably. <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code>
+also returns the <code>area_ratio</code>: the area in the map divided by
+the area on the globe.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">net_a</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">18</span>, heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="va">split_a</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">World</span>, <span class="va">net_a</span><span class="op">)</span><span class="op">$</span><span class="va">split</span></span>
-<span><span class="va">World</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="va">split_a</span><span class="op">]</span></span>
-<span><span class="co">#&gt; [1] "Bulgaria" "Italy"    "Morocco"  "Russia"   "Somalia"  "Spain"    "Turkey"</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">heal_stats</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.1</span>, <span class="fl">0.3</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">x</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">World</span>, <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="va">h</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="va">h</span>, split <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">split</span><span class="op">)</span>, inflated <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">area_ratio</span> <span class="op">&gt;</span> <span class="fl">1.1</span><span class="op">)</span>,</span>
+<span>               most_inflated <span class="op">=</span> <span class="va">World</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">area_ratio</span><span class="op">)</span><span class="op">]</span>, area_ratio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">area_ratio</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">heal_stats</span></span>
+<span><span class="co">#&gt;   heal split inflated most_inflated area_ratio</span></span>
+<span><span class="co">#&gt; 1  0.0   134        0      eSwatini       1.00</span></span>
+<span><span class="co">#&gt; 2  0.1    23        1    Eq. Guinea       1.30</span></span>
+<span><span class="co">#&gt; 3  0.3    14        2    Eq. Guinea       1.30</span></span>
+<span><span class="co">#&gt; 4  0.5     7        3      Djibouti       1.87</span></span></code></pre></div>
+<p>Here, <em>inflated</em> means more than 10% larger. With
+<code>heal = 0.5</code>, Djibouti is almost twice as large as it should
+be, because a wide slit through the Bab-el-Mandeb is healed. So healing
+is a trade-off between splits and area:</p>
+<ul>
+<li>For maps of points or lines, such as a bubble map, area is not
+important, and <code>heal = 0.5</code> is a good choice.</li>
+<li>For choropleths, area does matter: a country that is larger than it
+should be draws more attention to its color. A lower value of
+<code>heal</code> avoids most of the inflation, but splits more
+countries. Alternatively, use <code>heal = 0.5</code> and protect the
+inflated countries, so that the slits are routed around them (see
+below).</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="every-country-intact-at-least-once">Every country intact (at least once)<a class="anchor" aria-label="anchor" href="#every-country-intact-at-least-once"></a>
 </h2>
 <p>The cuts have to cross land somewhere, but <em>where</em> can be
 chosen. With <code>mh_weights(protect = )</code>, the edges inside the
-given polygons get an extra weight, so the cuts are routed around them
-where possible. When the countries that are split in <code>net_a</code>
-are protected, the cuts are routed elsewhere:</p>
+given polygons get an extra weight, so the cuts and slits are routed
+around them where possible.</p>
+<p>We call a country <em>broken</em> when it is split, or inflated by
+more than 10%. For the first net, net A, we protect the countries that
+are inflated with <code>heal = 0.5</code>:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">net_b</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="fu"><a href="../reference/mh_weights.html">mh_weights</a></span><span class="op">(</span>protect <span class="op">=</span> <span class="va">World</span><span class="op">[</span><span class="va">split_a</span>, <span class="op">]</span><span class="op">)</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">16</span>, heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
-<span><span class="va">split_b</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">World</span>, <span class="va">net_b</span><span class="op">)</span><span class="op">$</span><span class="va">split</span></span>
-<span><span class="va">World</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="va">split_b</span><span class="op">]</span></span>
-<span><span class="co">#&gt;  [1] "Djibouti"             "Egypt"                "Eritrea"             </span></span>
-<span><span class="co">#&gt;  [4] "Ethiopia"             "Greece"               "Iran"                </span></span>
-<span><span class="co">#&gt;  [7] "Israel"               "Jordan"               "Pakistan"            </span></span>
-<span><span class="co">#&gt; [10] "Qatar"                "Saudi Arabia"         "United Arab Emirates"</span></span>
-<span><span class="co">#&gt; [13] "Yemen"</span></span></code></pre></div>
-<p>Now the cuts cross the Suez isthmus and the Arabian peninsula,
-instead of the Strait of Gibraltar and the Bosporus. Since no country is
-split in both nets, every country is intact in at least one of them:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">split_a</span> <span class="op">&amp;</span> <span class="va">split_b</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">World</span><span class="op">$</span><span class="va">net_a</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">split_a</span>, <span class="st">"split"</span>, <span class="st">"intact"</span><span class="op">)</span></span>
-<span><span class="va">World</span><span class="op">$</span><span class="va">net_b</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">split_b</span>, <span class="st">"split"</span>, <span class="st">"intact"</span><span class="op">)</span></span>
-<span><span class="va">map_split</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">var</span>, <span class="va">net</span>, <span class="va">title</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">var</span>, fill.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_categorical.html" class="external-link">tm_scale_categorical</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"grey90"</span>, <span class="st">"#C0392B"</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>                    fill.legend <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_legend.html" class="external-link">tm_legend_hide</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_title.html" class="external-link">tm_title</a></span><span class="op">(</span><span class="va">title</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"#4A84B8"</span>, bg.color <span class="op">=</span> <span class="st">"#4A84B8"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">broken</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">x</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">World</span>, <span class="va">net</span><span class="op">)</span></span>
+<span>    <span class="va">x</span><span class="op">$</span><span class="va">split</span> <span class="op">|</span> <span class="va">x</span><span class="op">$</span><span class="va">area_ratio</span> <span class="op">&gt;</span> <span class="fl">1.1</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tmap_arrange.html" class="external-link">tmap_arrange</a></span><span class="op">(</span><span class="fu">map_split</span><span class="op">(</span><span class="st">"net_a"</span>, <span class="va">net_a</span>, <span class="st">"Split in net A"</span><span class="op">)</span>, <span class="fu">map_split</span><span class="op">(</span><span class="st">"net_b"</span>, <span class="va">net_b</span>, <span class="st">"Split in net B"</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">x0</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">World</span>, <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">net_a</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="fu"><a href="../reference/mh_weights.html">mh_weights</a></span><span class="op">(</span>protect <span class="op">=</span> <span class="va">World</span><span class="op">[</span><span class="va">x0</span><span class="op">$</span><span class="va">area_ratio</span> <span class="op">&gt;</span> <span class="fl">1.1</span>, <span class="op">]</span><span class="op">)</span>,</span>
+<span>               center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">18</span>, heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">broken_a</span> <span class="op">=</span> <span class="fu">broken</span><span class="op">(</span><span class="va">net_a</span><span class="op">)</span></span>
+<span><span class="va">World</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="va">broken_a</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] "Bulgaria" "Greece"   "Italy"    "Morocco"  "Russia"   "Spain"    "Turkey"</span></span></code></pre></div>
+<p>In net A, only a few countries are split, mainly at the straits
+around the Mediterranean and the Black Sea, and no country is inflated
+by more than 10%. For the second net, net B, we protect the countries
+that are broken in net A:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">net_b</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="fu"><a href="../reference/mh_weights.html">mh_weights</a></span><span class="op">(</span>protect <span class="op">=</span> <span class="va">World</span><span class="op">[</span><span class="va">broken_a</span>, <span class="op">]</span><span class="op">)</span>,</span>
+<span>               center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">16</span>, heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="va">broken_b</span> <span class="op">=</span> <span class="fu">broken</span><span class="op">(</span><span class="va">net_b</span><span class="op">)</span></span>
+<span><span class="va">World</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="va">broken_b</span><span class="op">]</span></span>
+<span><span class="co">#&gt;  [1] "Bangladesh"           "Djibouti"             "Egypt"               </span></span>
+<span><span class="co">#&gt;  [4] "Eq. Guinea"           "Eritrea"              "Ethiopia"            </span></span>
+<span><span class="co">#&gt;  [7] "Iran"                 "Israel"               "Jordan"              </span></span>
+<span><span class="co">#&gt; [10] "Libya"                "Montenegro"           "Pakistan"            </span></span>
+<span><span class="co">#&gt; [13] "Qatar"                "Romania"              "Saudi Arabia"        </span></span>
+<span><span class="co">#&gt; [16] "Serbia"               "Somalia"              "United Arab Emirates"</span></span>
+<span><span class="co">#&gt; [19] "Yemen"</span></span></code></pre></div>
+<p>Now the cuts cross the Suez isthmus and the Arabian peninsula,
+instead of the Strait of Gibraltar and the Bosporus. The open cuts are
+the dark lines, and the broken countries are red:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">region</span> <span class="op">=</span> <span class="va">World</span><span class="op">[</span><span class="va">World</span><span class="op">$</span><span class="va">name</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Spain"</span>, <span class="st">"Morocco"</span>, <span class="st">"Iran"</span>, <span class="st">"Somalia"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="va">oldpar</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">net_a</span>, <span class="va">net_b</span><span class="op">)</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span></span>
+<span>    <span class="va">b</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_unfold.html">mh_unfold</a></span><span class="op">(</span><span class="va">region</span>, <span class="va">net</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_outline</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#4A84B8"</span>, border <span class="op">=</span> <span class="cn">NA</span>, xlim <span class="op">=</span> <span class="va">b</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span><span class="op">]</span>, ylim <span class="op">=</span> <span class="va">b</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">4</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>         main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Net A"</span>, <span class="st">"Net B"</span><span class="op">)</span><span class="op">[</span><span class="va">k</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_unfold.html">mh_unfold</a></span><span class="op">(</span><span class="va">World</span>, <span class="va">net</span><span class="op">)</span><span class="op">)</span>, border <span class="op">=</span> <span class="st">"grey50"</span>, lwd <span class="op">=</span> <span class="fl">0.5</span>, add <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>         col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">broken_a</span>, <span class="va">broken_b</span><span class="op">)</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span>, <span class="st">"#E8A39B"</span>, <span class="st">"#F5EAC8"</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_unary.html" class="external-link">st_boundary</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_outline</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#7B1E14"</span>, lwd <span class="op">=</span> <span class="fl">1.2</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 <p><img src="world_maps_files/figure-html/ab_map-1.png" class="r-plt" alt="" width="672"></p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
+<p>No country is broken in both nets, so every country is intact, and
+has (almost) its true area, in at least one of them:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">broken_a</span> <span class="op">&amp;</span> <span class="va">broken_b</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 <p>The same approach works for a single country: protect it to make sure
 that it is not split, and check the result with
 <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code>.</p>
@@ -246,16 +295,18 @@ that it is not split, and check the result with
 <div class="section level2">
 <h2 id="thematic-maps">Thematic maps<a class="anchor" aria-label="anchor" href="#thematic-maps"></a>
 </h2>
-<p>A choropleth of life expectancy, in net A:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<p>A choropleth of life expectancy, in net A, in which no country is
+inflated by more than 10%:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"life_exp"</span>, fill.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_intervals.html" class="external-link">tm_scale_intervals</a></span><span class="op">(</span>values <span class="op">=</span> <span class="st">"brewer.rd_yl_gn"</span><span class="op">)</span>,</span>
 <span>                fill.legend <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_legend.html" class="external-link">tm_legend</a></span><span class="op">(</span><span class="st">"Life expectancy"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net_a</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>, bg.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="world_maps_files/figure-html/life_exp-1.png" class="r-plt" alt="" width="672"></p>
-<p>The largest cities of the world, in net B:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<p>The largest cities of the world, in net B. In a bubble map, the
+inflation of a few countries in net B does not matter:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"grey92"</span>, col <span class="op">=</span> <span class="st">"grey70"</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">metro</span><span class="op">)</span> <span class="op">+</span></span>
@@ -270,7 +321,9 @@ that it is not split, and check the result with
 </h2>
 <ul>
 <li>For thematic world maps, use the default mesh and weights, with
-<code>heal = 0.5</code>.</li>
+<code>heal = 0.5</code>. For choropleths, check the
+<code>area_ratio</code> from <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code>, and protect the
+countries that are inflated.</li>
 <li>Use <code>center</code> to choose the region that is shown north up,
 and <code>angle</code> to fit the map on the page.</li>
 <li>Check which countries are split with <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code>. Some

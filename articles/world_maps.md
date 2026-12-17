@@ -156,64 +156,122 @@ for (h in c(0.1, 0.3, 0.5)) {
 par(oldpar)
 ```
 
-For thematic world maps, we recommend `heal = 0.5`. With it, only a few
-countries are split, mainly at the straits around the Mediterranean and
-the Black Sea:
+However, the filling adds area that does not exist on the globe. Without
+healing, the projection is nearly equal-area: every country keeps its
+area within 0.2%. With healing, a country that is crossed by a healed
+slit becomes larger. For large countries this is negligible, but a small
+country can be inflated considerably.
+[`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md) also
+returns the `area_ratio`: the area in the map divided by the area on the
+globe.
 
 ``` r
 
-net_a = mh_net(center = c(10, 50), angle = 18, heal = 0.5)
-split_a = mh_cuts(World, net_a)$split
-World$name[split_a]
-#> [1] "Bulgaria" "Italy"    "Morocco"  "Russia"   "Somalia"  "Spain"    "Turkey"
+heal_stats = do.call(rbind, lapply(c(0, 0.1, 0.3, 0.5), function(h) {
+    x = mh_cuts(World, mh_net(heal = h))
+    data.frame(heal = h, split = sum(x$split), inflated = sum(x$area_ratio > 1.1),
+               most_inflated = World$name[which.max(x$area_ratio)], area_ratio = round(max(x$area_ratio), 2))
+}))
+heal_stats
+#>   heal split inflated most_inflated area_ratio
+#> 1  0.0   134        0      eSwatini       1.00
+#> 2  0.1    23        1    Eq. Guinea       1.30
+#> 3  0.3    14        2    Eq. Guinea       1.30
+#> 4  0.5     7        3      Djibouti       1.87
 ```
+
+Here, *inflated* means more than 10% larger. With `heal = 0.5`, Djibouti
+is almost twice as large as it should be, because a wide slit through
+the Bab-el-Mandeb is healed. So healing is a trade-off between splits
+and area:
+
+- For maps of points or lines, such as a bubble map, area is not
+  important, and `heal = 0.5` is a good choice.
+- For choropleths, area does matter: a country that is larger than it
+  should be draws more attention to its color. A lower value of `heal`
+  avoids most of the inflation, but splits more countries.
+  Alternatively, use `heal = 0.5` and protect the inflated countries, so
+  that the slits are routed around them (see below).
 
 ## Every country intact (at least once)
 
 The cuts have to cross land somewhere, but *where* can be chosen. With
 `mh_weights(protect = )`, the edges inside the given polygons get an
-extra weight, so the cuts are routed around them where possible. When
-the countries that are split in `net_a` are protected, the cuts are
-routed elsewhere:
+extra weight, so the cuts and slits are routed around them where
+possible.
+
+We call a country *broken* when it is split, or inflated by more than
+10%. For the first net, net A, we protect the countries that are
+inflated with `heal = 0.5`:
 
 ``` r
 
-net_b = mh_net(weights = mh_weights(protect = World[split_a, ]), center = c(10, 50), angle = 16, heal = 0.5)
-split_b = mh_cuts(World, net_b)$split
-World$name[split_b]
-#>  [1] "Djibouti"             "Egypt"                "Eritrea"             
-#>  [4] "Ethiopia"             "Greece"               "Iran"                
-#>  [7] "Israel"               "Jordan"               "Pakistan"            
-#> [10] "Qatar"                "Saudi Arabia"         "United Arab Emirates"
-#> [13] "Yemen"
+broken = function(net) {
+    x = mh_cuts(World, net)
+    x$split | x$area_ratio > 1.1
+}
+x0 = mh_cuts(World, mh_net(heal = 0.5))
+net_a = mh_net(weights = mh_weights(protect = World[x0$area_ratio > 1.1, ]),
+               center = c(10, 50), angle = 18, heal = 0.5)
+broken_a = broken(net_a)
+World$name[broken_a]
+#> [1] "Bulgaria" "Greece"   "Italy"    "Morocco"  "Russia"   "Spain"    "Turkey"
+```
+
+In net A, only a few countries are split, mainly at the straits around
+the Mediterranean and the Black Sea, and no country is inflated by more
+than 10%. For the second net, net B, we protect the countries that are
+broken in net A:
+
+``` r
+
+net_b = mh_net(weights = mh_weights(protect = World[broken_a, ]),
+               center = c(10, 50), angle = 16, heal = 0.5)
+broken_b = broken(net_b)
+World$name[broken_b]
+#>  [1] "Bangladesh"           "Djibouti"             "Egypt"               
+#>  [4] "Eq. Guinea"           "Eritrea"              "Ethiopia"            
+#>  [7] "Iran"                 "Israel"               "Jordan"              
+#> [10] "Libya"                "Montenegro"           "Pakistan"            
+#> [13] "Qatar"                "Romania"              "Saudi Arabia"        
+#> [16] "Serbia"               "Somalia"              "United Arab Emirates"
+#> [19] "Yemen"
 ```
 
 Now the cuts cross the Suez isthmus and the Arabian peninsula, instead
-of the Strait of Gibraltar and the Bosporus. Since no country is split
-in both nets, every country is intact in at least one of them:
+of the Strait of Gibraltar and the Bosporus. The open cuts are the dark
+lines, and the broken countries are red:
 
 ``` r
 
-any(split_a & split_b)
-#> [1] FALSE
-```
-
-``` r
-
-World$net_a = ifelse(split_a, "split", "intact")
-World$net_b = ifelse(split_b, "split", "intact")
-map_split = function(var, net, title) {
-    tm_shape(World) +
-        tm_polygons(fill = var, fill.scale = tm_scale_categorical(values = c("grey90", "#C0392B")),
-                    fill.legend = tm_legend_hide()) +
-        tm_crs(net) +
-        tm_title(title) +
-        tm_layout(earth_boundary = TRUE, earth_boundary.color = "#4A84B8", bg.color = "#4A84B8", frame = FALSE)
+region = World[World$name %in% c("Spain", "Morocco", "Iran", "Somalia"), ]
+oldpar = par(mfrow = c(1, 2), mar = c(0, 0, 2, 0))
+for (k in 1:2) {
+    net = list(net_a, net_b)[[k]]
+    b = sf::st_bbox(mh_unfold(region, net))
+    plot(mh_outline(net), col = "#4A84B8", border = NA, xlim = b[c(1, 3)], ylim = b[c(2, 4)],
+         main = c("Net A", "Net B")[k])
+    plot(sf::st_geometry(mh_unfold(World, net)), border = "grey50", lwd = 0.5, add = TRUE,
+         col = ifelse(list(broken_a, broken_b)[[k]], "#E8A39B", "#F5EAC8"))
+    plot(sf::st_boundary(mh_outline(net)), col = "#7B1E14", lwd = 1.2, add = TRUE)
 }
-tmap_arrange(map_split("net_a", net_a, "Split in net A"), map_split("net_b", net_b, "Split in net B"), ncol = 2)
 ```
 
 ![](world_maps_files/figure-html/ab_map-1.png)
+
+``` r
+
+par(oldpar)
+```
+
+No country is broken in both nets, so every country is intact, and has
+(almost) its true area, in at least one of them:
+
+``` r
+
+any(broken_a & broken_b)
+#> [1] FALSE
+```
 
 The same approach works for a single country: protect it to make sure
 that it is not split, and check the result with
@@ -221,7 +279,8 @@ that it is not split, and check the result with
 
 ## Thematic maps
 
-A choropleth of life expectancy, in net A:
+A choropleth of life expectancy, in net A, in which no country is
+inflated by more than 10%:
 
 ``` r
 
@@ -234,7 +293,8 @@ tm_shape(World) +
 
 ![](world_maps_files/figure-html/life_exp-1.png)
 
-The largest cities of the world, in net B:
+The largest cities of the world, in net B. In a bubble map, the
+inflation of a few countries in net B does not matter:
 
 ``` r
 
@@ -252,7 +312,9 @@ tm_shape(metro) +
 ## Summary
 
 - For thematic world maps, use the default mesh and weights, with
-  `heal = 0.5`.
+  `heal = 0.5`. For choropleths, check the `area_ratio` from
+  [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md),
+  and protect the countries that are inflated.
 - Use `center` to choose the region that is shown north up, and `angle`
   to fit the map on the page.
 - Check which countries are split with

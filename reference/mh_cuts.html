@@ -84,13 +84,20 @@ because of differences in the level of detail) are ignored in this way.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>mh_cuts()</code>: a data frame with one row per feature and the columns
-<code>cut_length</code> (the length of the open cuts through the feature, in km) and
-<code>split</code> (<code>cut_length &gt; tolerance</code>). <code>mh_cut_lines()</code>: an <code>sfc</code> object with
-the open cuts (multilinestring, in WGS84).</p>
+<code>cut_length</code> (the length of the open cuts through the feature, in km),
+<code>split</code> (<code>cut_length &gt; tolerance</code>), and <code>area_ratio</code> (the area in the
+unfolded map divided by the area on the sphere). <code>mh_cut_lines()</code>: an
+<code>sfc</code> object with the open cuts (multilinestring, in WGS84).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p><code>mh_cut_lines()</code> returns the open cuts themselves, on the sphere.</p>
+    <p>Healing closes a slit by filling the gap between its two sides, which adds
+area. For most features this is negligible, but a small feature that is
+crossed by a healed slit can be inflated considerably. Therefore,
+<code>area_ratio</code> gives the area of each feature in the unfolded map relative to
+its area on the sphere. Without healing, this ratio is close to 1 for all
+features, since the projection is nearly equal-area.</p>
+<p><code>mh_cut_lines()</code> returns the open cuts themselves, on the sphere.</p>
 <p>This can be used to compare nets, e.g. with different rotations of the mesh
 (see <code><a href="mh_mesh.html">mh_mesh()</a></code>), and to choose a net in which the features of interest are
 not split. See the vignette "Thematic world maps" for an example.</p>
