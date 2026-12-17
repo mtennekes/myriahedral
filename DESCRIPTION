@@ -28,6 +28,7 @@ Suggests:
     testthat (>= 3.0.0),
     tmap
 VignetteBuilder: knitr
+Config/Needs/website: r-tmap/tmap, r-tmap/tmaptools
 Config/testthat/edition: 3
 Encoding: UTF-8
 LazyData: true
