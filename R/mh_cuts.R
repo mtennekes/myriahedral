@@ -8,6 +8,13 @@
 #' interrupted in the unfolded map: it is cut in two or more pieces, or it has a
 #' gap.
 #'
+#' Healing closes a slit by filling the gap between its two sides, which adds
+#' area. For most features this is negligible, but a small feature that is
+#' crossed by a healed slit can be inflated considerably. Therefore,
+#' `area_ratio` gives the area of each feature in the unfolded map relative to
+#' its area on the sphere. Without healing, this ratio is close to 1 for all
+#' features, since the projection is nearly equal-area.
+#'
 #' `mh_cut_lines()` returns the open cuts themselves, on the sphere.
 #'
 #' This can be used to compare nets, e.g. with different rotations of the mesh
@@ -24,9 +31,10 @@
 #'   it is not considered to be split. Cuts that only touch a coast line (e.g.
 #'   because of differences in the level of detail) are ignored in this way.
 #' @return `mh_cuts()`: a data frame with one row per feature and the columns
-#'   `cut_length` (the length of the open cuts through the feature, in km) and
-#'   `split` (`cut_length > tolerance`). `mh_cut_lines()`: an `sfc` object with
-#'   the open cuts (multilinestring, in WGS84).
+#'   `cut_length` (the length of the open cuts through the feature, in km),
+#'   `split` (`cut_length > tolerance`), and `area_ratio` (the area in the
+#'   unfolded map divided by the area on the sphere). `mh_cut_lines()`: an
+#'   `sfc` object with the open cuts (multilinestring, in WGS84).
 #' @example examples/mh_cuts.R
 #' @export
 mh_cuts = function(x, net, tolerance = 10) {
@@ -38,7 +46,9 @@ mh_cuts = function(x, net, tolerance = 10) {
 	g = sf::st_transform(g, 4326)
 	gs = s2::s2_rebuild(s2::as_s2_geography(g, check = FALSE))
 	len = s2::s2_length(s2::s2_intersection(gs, open_cuts(net))) / 1000
-	data.frame(cut_length = len, split = len > tolerance)
+	a_sphere = s2::s2_area(gs, radius = R_EARTH)
+	a_map = as.numeric(sf::st_area(unfold_sfc(g, net)))
+	data.frame(cut_length = len, split = len > tolerance, area_ratio = ifelse(a_sphere > 0, a_map / a_sphere, NA_real_))
 }
 
 #' @rdname mh_cuts

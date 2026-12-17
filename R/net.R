@@ -40,7 +40,9 @@
 #'   the space of a (landscape) page. Unlike the `rotation` of the mesh (see
 #'   [mh_mesh()]), this does not change the cuts.
 #' @param heal Slits with a gap smaller than `heal` times the edge length are
-#'   closed. Use `0` to disable healing.
+#'   closed, by filling the gap. Use `0` to disable healing. The filling adds
+#'   area, so a larger value splits fewer features, but small features that are
+#'   crossed by a healed slit are inflated (see [mh_cuts()]).
 #' @return An object of class `mh_net`.
 #' @references van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral
 #'   Projections. *The Cartographic Journal*, 45(1), 32--42.
@@ -123,6 +125,8 @@ create_net = function(mesh, weights, center, angle, heal) {
 		sf::st_union(all[sf::st_dimension(all) == 2])
 	})
 	outline = fill_pinholes(outline, u$pinhole)
+	# heal quads that were inside a pinhole are now separate pieces on top of the outline
+	if (length(sf::st_cast(outline, "POLYGON")) > 1) outline = tryCatch(sf::st_union(sf::st_cast(outline, "POLYGON")), error = function(e) outline)
 	sf::st_crs(outline) = u$crs
 	u$outline = outline
 

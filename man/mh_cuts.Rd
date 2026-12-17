@@ -20,9 +20,10 @@ because of differences in the level of detail) are ignored in this way.}
 }
 \value{
 \code{mh_cuts()}: a data frame with one row per feature and the columns
-\code{cut_length} (the length of the open cuts through the feature, in km) and
-\code{split} (\code{cut_length > tolerance}). \code{mh_cut_lines()}: an \code{sfc} object with
-the open cuts (multilinestring, in WGS84).
+\code{cut_length} (the length of the open cuts through the feature, in km),
+\code{split} (\code{cut_length > tolerance}), and \code{area_ratio} (the area in the
+unfolded map divided by the area on the sphere). \code{mh_cut_lines()}: an
+\code{sfc} object with the open cuts (multilinestring, in WGS84).
 }
 \description{
 \code{mh_cuts()} returns how far the cuts of a net run through each polygon, e.g.
@@ -34,6 +35,13 @@ interrupted in the unfolded map: it is cut in two or more pieces, or it has a
 gap.
 }
 \details{
+Healing closes a slit by filling the gap between its two sides, which adds
+area. For most features this is negligible, but a small feature that is
+crossed by a healed slit can be inflated considerably. Therefore,
+\code{area_ratio} gives the area of each feature in the unfolded map relative to
+its area on the sphere. Without healing, this ratio is close to 1 for all
+features, since the projection is nearly equal-area.
+
 \code{mh_cut_lines()} returns the open cuts themselves, on the sphere.
 
 This can be used to compare nets, e.g. with different rotations of the mesh

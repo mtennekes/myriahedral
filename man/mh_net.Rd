@@ -33,7 +33,9 @@ the space of a (landscape) page. Unlike the \code{rotation} of the mesh (see
 \code{\link[=mh_mesh]{mh_mesh()}}), this does not change the cuts.}
 
 \item{heal}{Slits with a gap smaller than \code{heal} times the edge length are
-closed. Use \code{0} to disable healing.}
+closed, by filling the gap. Use \code{0} to disable healing. The filling adds
+area, so a larger value splits fewer features, but small features that are
+crossed by a healed slit are inflated (see \code{\link[=mh_cuts]{mh_cuts()}}).}
 
 \item{x}{An \code{mh_net} object.}
 

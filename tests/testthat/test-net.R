@@ -125,3 +125,12 @@ test_that("cuts through polygons are measured, and areas can be protected", {
 	expect_lt(sum(mh_cuts(split, net2)$split), nrow(split))
 	expect_error(mh_cuts(sf::st_centroid(sf::st_geometry(World)), net))
 })
+
+test_that("healing inflates the features it crosses, and the outline is one piece", {
+	net = mh_net(mh_mesh("icosahedron", 3), heal = 0.5)
+	x = mh_cuts(mh_land, net)
+	expect_true(all(x$area_ratio > 0.99, na.rm = TRUE))
+	net0 = mh_net(mh_mesh("icosahedron", 3), heal = 0)
+	expect_true(all(abs(mh_cuts(mh_land, net0)$area_ratio - 1) < 0.01, na.rm = TRUE))
+	expect_length(sf::st_cast(mh_outline(net), "POLYGON"), 1)
+})
