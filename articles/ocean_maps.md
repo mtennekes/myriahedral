@@ -1,8 +1,5 @@
 # Ocean maps
 
-*The code of this vignette is not run, because it requires **tmap** 4.5
-or later.*
-
 ``` r
 
 library(myriahedral)
@@ -29,6 +26,8 @@ page:
 net = mh_net(weights = "ocean", center = c(120, -10), angle = 7, heal = 0.5)
 plot(net)
 ```
+
+![](ocean_maps_files/figure-html/net-1.png)
 
 All oceans are connected in one piece. The Pacific is in the middle,
 with the Indian Ocean below it, and the Atlantic on both sides. The land
@@ -66,6 +65,7 @@ coast.
 metro$coast = s2::s2_distance(s2::as_s2_geography(sf::st_geometry(metro)), coast) / 1000
 coastal = metro[metro$coast < 50, ]
 nrow(coastal)
+#> [1] 159
 ```
 
 And labels for the oceans:
@@ -95,7 +95,12 @@ tm_shape(oceans) +
     tm_crs(net) +
     tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey75", frame = FALSE,
               legend.position = tm_pos_out("right", "center"))
+#> [plot mode] legend/component: Some components or legends are too "high" and are
+#> therefore rescaled.
+#> ℹ Set the tmap option `component.autoscale = FALSE` to disable rescaling.
 ```
+
+![](ocean_maps_files/figure-html/map-1.png)
 
 The most remote parts of the oceans are in the South Pacific. Since
 small islands are not included in `World`, the distances there are
@@ -118,6 +123,8 @@ tm_shape(World_rivers) +
     tm_crs(net) +
     tm_layout(earth_boundary = TRUE, earth_boundary.color = "#DCEAF5", bg.color = "#DCEAF5", frame = FALSE)
 ```
+
+![](ocean_maps_files/figure-html/rivers-1.png)
 
 To check how far the cuts run through the land, use
 [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md) with

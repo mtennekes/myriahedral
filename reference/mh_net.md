@@ -140,5 +140,6 @@ if (requireNamespace("tmap", quietly = TRUE) && exists("as_tmap_crs", asNamespac
     tm_crs(net) +
     tm_layout(earth_boundary = TRUE, bg.color = "lightblue")
 }
+
 # }
 ```

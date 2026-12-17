@@ -64,8 +64,6 @@
 
     
     
-<p><em>The code of this vignette is not run, because it requires
-<strong>tmap</strong> 4.5 or later.</em></p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://10mapz.com/myriahedral/">myriahedral</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-tmap/tmap" class="external-link">tmap</a></span><span class="op">)</span></span>
@@ -87,6 +85,7 @@ page:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="st">"ocean"</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="op">-</span><span class="fl">10</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">7</span>, heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ocean_maps_files/figure-html/net-1.png" class="r-plt" alt="" width="672"></p>
 <p>All oceans are connected in one piece. The Pacific is in the middle,
 with the Indian Ocean below it, and the Atlantic on both sides. The land
 is cut in many pieces along the edges of the map.</p>
@@ -117,7 +116,8 @@ actual distance to land is smaller.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">metro</span><span class="op">$</span><span class="va">coast</span> <span class="op">=</span> <span class="fu">s2</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/s2/reference/s2_is_collection.html" class="external-link">s2_distance</a></span><span class="op">(</span><span class="fu">s2</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/s2/reference/as_s2_geography.html" class="external-link">as_s2_geography</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">metro</span><span class="op">)</span><span class="op">)</span>, <span class="va">coast</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span></span>
 <span><span class="va">coastal</span> <span class="op">=</span> <span class="va">metro</span><span class="op">[</span><span class="va">metro</span><span class="op">$</span><span class="va">coast</span> <span class="op">&lt;</span> <span class="fl">50</span>, <span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">coastal</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">coastal</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 159</span></span></code></pre></div>
 <p>And labels for the oceans:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">oceans</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">st_as_sf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
@@ -141,7 +141,11 @@ actual distance to land is smaller.</p>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_text.html" class="external-link">tm_text</a></span><span class="op">(</span><span class="st">"name"</span>, size <span class="op">=</span> <span class="fl">0.8</span>, col <span class="op">=</span> <span class="st">"grey20"</span>, fontface <span class="op">=</span> <span class="st">"italic"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"grey75"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>              legend.position <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_out</a></span><span class="op">(</span><span class="st">"right"</span>, <span class="st">"center"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span>              legend.position <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_out</a></span><span class="op">(</span><span class="st">"right"</span>, <span class="st">"center"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">[plot mode]</span> legend/component: Some components or legends are too <span style="color: #0000BB;">"high"</span> and are</span></span>
+<span><span class="co">#&gt; therefore rescaled.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Set the tmap option `component.autoscale = FALSE` to disable rescaling.</span></span></code></pre></div>
+<p><img src="ocean_maps_files/figure-html/map-1.png" class="r-plt" alt="" width="672"></p>
 <p>The most remote parts of the oceans are in the South Pacific. Since
 small islands are not included in <code>World</code>, the distances
 there are overestimated: the actual most remote point of the oceans,
@@ -161,6 +165,7 @@ rivers flow into the oceans:</p>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_lines.html" class="external-link">tm_lines</a></span><span class="op">(</span>col <span class="op">=</span> <span class="st">"#4A84B8"</span>, lwd <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>, bg.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ocean_maps_files/figure-html/rivers-1.png" class="r-plt" alt="" width="672"></p>
 <p>To check how far the cuts run through the land, use
 <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code> with polygons on land, e.g. the countries, as in
 the vignette “Thematic world maps”. In an ocean map, most countries are

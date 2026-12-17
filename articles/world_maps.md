@@ -1,8 +1,5 @@
 # Thematic world maps
 
-*The code of this vignette is not run, because it requires **tmap** 4.5
-or later.*
-
 ``` r
 
 library(myriahedral)
@@ -37,6 +34,8 @@ tm_shape(World) +
     tm_layout(earth_boundary = TRUE, earth_boundary.color = "#4A84B8", bg.color = "#4A84B8", frame = FALSE)
 ```
 
+![](world_maps_files/figure-html/default-1.png)
+
 ## Orientation
 
 There are three ways to change the orientation of the map:
@@ -68,6 +67,12 @@ nets = list(
     "center = c(140, 20), angle = -62" = mh_net(center = c(140, 20), angle = -62, heal = 0.5))
 oldpar = par(mfrow = c(1, 3), mar = c(0, 0, 2, 0))
 for (nm in names(nets)) plot(nets[[nm]], main = nm)
+```
+
+![](world_maps_files/figure-html/orientation-1.png)
+
+``` r
+
 par(oldpar)
 ```
 
@@ -83,6 +88,11 @@ country is *split* when an open cut runs through it for more than 10 km.
 net = mh_net(center = c(10, 50), angle = 18)
 World$split = factor(mh_cuts(World, net)$split, levels = c(FALSE, TRUE), labels = c("intact", "split"))
 World$name[World$split == "split"]
+#>  [1] "Azerbaijan" "Bangladesh" "Brazil"     "Bulgaria"   "Canada"    
+#>  [6] "Chile"      "China"      "Djibouti"   "Eritrea"    "Ethiopia"  
+#> [11] "Germany"    "India"      "Italy"      "Kazakhstan" "Morocco"   
+#> [16] "Pakistan"   "Russia"     "Somalia"    "Spain"      "Tanzania"  
+#> [21] "Turkey"     "Vietnam"    "Yemen"
 ```
 
 ``` r
@@ -93,6 +103,8 @@ tm_shape(World) +
     tm_crs(net) +
     tm_layout(earth_boundary = TRUE, earth_boundary.color = "#4A84B8", bg.color = "#4A84B8", frame = FALSE)
 ```
+
+![](world_maps_files/figure-html/cuts_map-1.png)
 
 There are two reasons why countries are cut, even though the cuts are
 placed in the oceans as much as possible.
@@ -135,6 +147,12 @@ for (h in c(0.1, 0.3, 0.5)) {
          main = paste0("heal = ", h, " (", sum(mh_cuts(World, net_h)$split), " countries split)"))
     plot(sf::st_geometry(mh_unfold(World, net_h)), col = "#F5EAC8", border = "grey50", lwd = 0.5, add = TRUE)
 }
+```
+
+![](world_maps_files/figure-html/heal-1.png)
+
+``` r
+
 par(oldpar)
 ```
 
@@ -147,6 +165,7 @@ the Black Sea:
 net_a = mh_net(center = c(10, 50), angle = 18, heal = 0.5)
 split_a = mh_cuts(World, net_a)$split
 World$name[split_a]
+#> [1] "Bulgaria" "Italy"    "Morocco"  "Russia"   "Somalia"  "Spain"    "Turkey"
 ```
 
 ## Every country intact (at least once)
@@ -162,6 +181,11 @@ routed elsewhere:
 net_b = mh_net(weights = mh_weights(protect = World[split_a, ]), center = c(10, 50), angle = 16, heal = 0.5)
 split_b = mh_cuts(World, net_b)$split
 World$name[split_b]
+#>  [1] "Djibouti"             "Egypt"                "Eritrea"             
+#>  [4] "Ethiopia"             "Greece"               "Iran"                
+#>  [7] "Israel"               "Jordan"               "Pakistan"            
+#> [10] "Qatar"                "Saudi Arabia"         "United Arab Emirates"
+#> [13] "Yemen"
 ```
 
 Now the cuts cross the Suez isthmus and the Arabian peninsula, instead
@@ -171,6 +195,7 @@ in both nets, every country is intact in at least one of them:
 ``` r
 
 any(split_a & split_b)
+#> [1] FALSE
 ```
 
 ``` r
@@ -187,6 +212,8 @@ map_split = function(var, net, title) {
 }
 tmap_arrange(map_split("net_a", net_a, "Split in net A"), map_split("net_b", net_b, "Split in net B"), ncol = 2)
 ```
+
+![](world_maps_files/figure-html/ab_map-1.png)
 
 The same approach works for a single country: protect it to make sure
 that it is not split, and check the result with
@@ -205,6 +232,8 @@ tm_shape(World) +
     tm_layout(earth_boundary = TRUE, earth_boundary.color = "#DCEAF5", bg.color = "#DCEAF5", frame = FALSE)
 ```
 
+![](world_maps_files/figure-html/life_exp-1.png)
+
 The largest cities of the world, in net B:
 
 ``` r
@@ -217,6 +246,8 @@ tm_shape(metro) +
     tm_crs(net_b) +
     tm_layout(earth_boundary = TRUE, earth_boundary.color = "#DCEAF5", bg.color = "#DCEAF5", frame = FALSE)
 ```
+
+![](world_maps_files/figure-html/metro-1.png)
 
 ## Summary
 
