@@ -5,3 +5,4 @@
 - `mh_plot_fold()` shows how a net is unfolded, with the inside of the faces darker, and optionally with the cuts highlighted.
 - `mh_unfold()`, `mh_outline()` and `mh_graticule()` can also place spatial objects on the polyhedron while it is unfolded, e.g. for animations.
 - In **tmap**, the unfolding can be animated with `tm_crs(mh_net(), animate = TRUE)`.
+- During the unfolding, hidden parts are removed, and the inside of the faces can be shown with the `side` argument of `mh_unfold()` and `mh_outline()`; in **tmap**, it is shown darker.

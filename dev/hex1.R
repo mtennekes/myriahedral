@@ -1,5 +1,5 @@
 # Hex sticker, variant 1 (navy, continents intact), with color variants
-# Output: dev/hex/hex1_*.png; copy the chosen one to man/figures/logo.png
+# Output: dev/hex/hex1_*.png; copy the chosen one to man/figures/logo.png (now: g_package_default)
 library(grid)
 devtools::load_all("~/git/myriahedral", quiet = TRUE)
 # helper functions hexagon() and net_geoms() of hex.R
@@ -83,7 +83,8 @@ cols = list(
 	c_both             = c(ocean = "#A9D2F0", land = "#C9A96E"),
 	d_max_contrast     = c(ocean = "#CFE6F7", land = "#B08A4E"),
 	e_land_lighter     = c(ocean = "#6FA3CF", land = "#F5EAC8"),
-	f_sea_darker       = c(ocean = "#4F86BA", land = "#EADBB0"))
+	f_sea_darker       = c(ocean = "#4F86BA", land = "#EADBB0"),
+	g_package_default  = c(ocean = "#4A84B8", land = "#F5EAC8")) # used for the logo (same as the package defaults)
 
 for (nm in names(cols)) {
 	make_hex1(file.path("~/git/myriahedral/dev/hex", paste0("hex1_", nm, ".png")), g,

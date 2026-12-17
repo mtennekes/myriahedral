@@ -5,9 +5,15 @@
 \alias{mh_graticule}
 \title{Outline and graticules of a myriahedral net}
 \usage{
-mh_outline(net, t = 1, tilt = 50)
+mh_outline(net, t = 1, tilt = 50, side = c("front", "inside", "both"))
 
-mh_graticule(net, step = 30, t = 1, tilt = 50)
+mh_graticule(
+  net,
+  step = 30,
+  t = 1,
+  tilt = 50,
+  side = c("front", "inside", "both")
+)
 }
 \arguments{
 \item{net}{A myriahedral net, see \code{\link[=mh_net]{mh_net()}}.}
@@ -15,6 +21,10 @@ mh_graticule(net, step = 30, t = 1, tilt = 50)
 \item{t}{Stage of the unfolding: from \code{0} (the polyhedron) to \code{1} (the net).}
 
 \item{tilt}{Tilt (in degrees) of the view at \code{t = 0}, see \code{\link[=mh_plot_fold]{mh_plot_fold()}}.}
+
+\item{side}{Which side of the faces, when \code{t < 1}: \code{"front"} (the outside of
+the polyhedron, which faces the viewer), \code{"inside"} (faces that are turned
+away, seen from the inside), or \code{"both"}.}
 
 \item{step}{Distance (in degrees) between graticule lines.}
 }
@@ -24,6 +34,8 @@ variables \code{type} (\code{"meridian"} or \code{"parallel"}) and \code{degree}
 (\code{mh_graticule()}).
 }
 \description{
-\code{mh_outline()} returns the outline of a net: the whole earth, unfolded.
+\code{mh_outline()} returns the outline of a net: the whole earth, unfolded. With
+\code{t < 1}, it returns the visible part of the polyhedron, seen from \code{side}
+(see \code{\link[=mh_unfold]{mh_unfold()}}).
 \code{mh_graticule()} returns unfolded graticules.
 }

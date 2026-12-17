@@ -140,7 +140,7 @@ print.mh_net = function(x, ...) {
 #' @param ... Passed on to [sf::plot_sf()].
 #' @rdname mh_net
 #' @export
-plot.mh_net = function(x, col_land = "#E3D3A8", col_ocean = "#7FB2D9", ...) {
+plot.mh_net = function(x, col_land = "#F5EAC8", col_ocean = "#4A84B8", ...) {
 	land = mh_unfold(myriahedral::mh_land, x)
 	plot(sf::st_geometry(x$outline), col = col_ocean, border = NA, ...)
 	plot(sf::st_geometry(land), col = col_land, border = NA, add = TRUE)

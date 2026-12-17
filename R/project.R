@@ -42,9 +42,11 @@ fill_pinholes = function(sfc, max_area) {
 }
 
 # unfold an sfc (any crs) with net u; returns an sfc of the same length (crs of the net)
-# tf: face transformations (by default the unfolded net; see fold_tf for the stages
-# in between), visible: logical per face (NULL: all faces)
-unfold_sfc = function(x, u, tf = u$tf, visible = NULL) {
+# ft: a stage of the unfolding (see fold_tf; NULL: the unfolded net), of which the
+# parts on the faces seen from side ("front", "inside" or "both") are kept
+unfold_sfc = function(x, u, ft = NULL, side = "front") {
+	tf = if (is.null(ft)) u$tf else ft$tf
+	visible = if (is.null(ft)) NULL else ft$visible & side_ok(ft$inside, side)
 	x = sf::st_zm(sf::st_geometry(x))
 	if (!is.na(sf::st_crs(x)) && !sf::st_is_longlat(x)) x = sf::st_transform(x, 4326)
 	sf::st_crs(x) = NA
@@ -77,7 +79,8 @@ unfold_sfc = function(x, u, tf = u$tf, visible = NULL) {
 			p = sf::st_collection_extract(sf::st_sfc(p), types[dim[fid[i]] + 1L], warn = FALSE)
 			p = if (length(p)) sf::st_combine(p)[[1]] else sf::st_geometrycollection()
 		}
-		map_sfg(p, function(m) project_face(m, tf[[face[i]]]))
+		p = map_sfg(p, function(m) project_face(m, tf[[face[i]]]))
+		clip_sfg(p, if (is.null(ft)) NULL else ft$clip[[face[i]]])
 	})
 	# heal narrow slits: fill the gap between the two images of a cut edge
 	# (only the part of the edge that lies inside the polygon)
@@ -86,8 +89,8 @@ unfold_sfc = function(x, u, tf = u$tf, visible = NULL) {
 		hm = s2::s2_intersects_matrix(g[ip], u$heal$lines)
 		hfid = rep(ip, lengths(hm))
 		hid = unlist(hm)
-		if (!is.null(visible)) {
-			ok = visible[u$heal$f1[hid]] & visible[u$heal$f2[hid]]
+		if (!is.null(ft)) {
+			ok = ft$hvisible[hid] & side_ok(ft$hinside[hid], side)
 			hfid = hfid[ok]; hid = hid[ok]
 		}
 		if (length(hid)) {
@@ -110,7 +113,8 @@ unfold_sfc = function(x, u, tf = u$tf, visible = NULL) {
 				})
 				polys = polys[!vapply(polys, is.null, logical(1))]
 				if (!length(polys)) return(sf::st_polygon())
-				sf::st_make_valid(sf::st_multipolygon(polys))
+				q = sf::st_make_valid(sf::st_multipolygon(polys))
+				if (is.null(ft)) q else clip_sfg(q, ft$hclip[[h]])
 			})
 			pieces = c(pieces, quads)
 			fid = c(fid, hfid)
@@ -146,25 +150,27 @@ unfold_sfc = function(x, u, tf = u$tf, visible = NULL) {
 	sfc
 }
 
-# outline of the net at stage t of the unfolding: the visible faces and the healed slits
-fold_outline = function(u, t, tilt, ft = fold_tf(u, t, tilt)) {
-	vis = which(ft$visible)
-	pos = function(f, v) {
-		tf = ft$tf[[f]]
-		as.vector(tf$A %*% u$V[v, ] + tf$b)
+# the part of sfg p within clip (NULL: no clipping)
+clip_sfg = function(p, clip) {
+	if (is.null(clip) || sf::st_is_empty(p)) return(p)
+	r = tryCatch(sf::st_intersection(p, clip), error = function(e) sf::st_intersection(sf::st_make_valid(p), clip))
+	if (inherits(r, "GEOMETRYCOLLECTION")) {
+		type = c("POINT", "LINESTRING", "POLYGON")[sf::st_dimension(p) + 1L]
+		r = suppressWarnings(sf::st_collection_extract(sf::st_sfc(r), type, warn = FALSE))
+		r = if (length(r)) sf::st_combine(r)[[1]] else sf::st_geometrycollection()
 	}
-	tri = lapply(vis, function(f) {
-		p = t(vapply(u$F[f, ], function(v) pos(f, v), numeric(2)))
-		sf::st_polygon(list(rbind(p, p[1, ]) * R_EARTH))
-	})
-	h = which(ft$visible[u$heal$f1] & ft$visible[u$heal$f2])
-	quads = lapply(h, function(i) {
-		f1 = u$heal$f1[i]; f2 = u$heal$f2[i]; v1 = u$heal$v1[i]; v2 = u$heal$v2[i]
-		sf::st_polygon(list(rbind(pos(f1, v1), pos(f1, v2), pos(f2, v2), pos(f2, v1), pos(f1, v1)) * R_EARTH))
-	})
-	all = sf::st_sfc(c(tri, quads))
-	all = all[sf::st_dimension(all) == 2]
-	# the heal quads can be twisted while folding: make them valid after snapping
+	r
+}
+
+# outline of the net at stage t of the unfolding: the visible parts of the faces
+# and healed slits that are seen from side ("front", "inside" or "both")
+fold_outline = function(u, t, tilt, ft = fold_tf(u, t, tilt), side = "front") {
+	part = function(poly, clip) if (is.null(clip)) poly else clip
+	f = which(ft$visible & side_ok(ft$inside, side))
+	h = which(ft$hvisible & side_ok(ft$hinside, side))
+	all = sf::st_sfc(c(mapply(part, ft$poly[f], ft$clip[f], SIMPLIFY = FALSE),
+					   mapply(part, ft$hpoly[h], ft$hclip[h], SIMPLIFY = FALSE)))
+	if (!length(all)) return(sf::st_sfc(sf::st_multipolygon(), crs = u$crs))
 	all = sf::st_make_valid(sf::st_set_precision(all, u$precision))
 	all = all[sf::st_dimension(all) == 2]
 	outline = fill_pinholes(sf::st_union(all), u$pinhole)

@@ -14,13 +14,19 @@ as_tmap_crs.mh_net = function(x, ...) {
 	if ("transition" %in% names(formals(tmap_crs_custom))) {
 		args$transition = function(t) {
 			if (t >= 1) return(do.call(tmap_crs_custom, args[setdiff(names(args), "transition")]))
+			# both sides of the faces are shown when tmap can shade the inside (the
+			# argument back of tmap_crs_custom; see the earth_back options of tm_layout)
+			has_back = "back" %in% names(formals(tmap_crs_custom))
+			side = if (has_back) "both" else "front"
 			ft = fold_tf(x, t, tilt = 50)
-			tmap_crs_custom(
-				fun = function(g) unfold_sfc(g, x, tf = ft$tf, visible = ft$visible),
+			targs = list(
+				fun = function(g) unfold_sfc(g, x, ft = ft, side = side),
 				name = x$name,
-				boundary = fold_outline(x, t, tilt = 50, ft = ft),
+				boundary = fold_outline(x, t, tilt = 50, ft = ft, side = side),
 				data = x,
 				crs = x$crs)
+			if (has_back) targs$back = fold_outline(x, t, tilt = 50, ft = ft, side = "inside")
+			do.call(tmap_crs_custom, targs)
 		}
 	}
 	do.call(tmap_crs_custom, args)

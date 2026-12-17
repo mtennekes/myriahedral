@@ -70,3 +70,20 @@ test_that("folding ends with the unfolded net", {
 	expect_equal(nrow(u), nrow(mh_land))
 	expect_equal(sf::st_crs(u), net$crs)
 })
+
+test_that("hidden parts are removed, and the inside can be shown", {
+	net = mh_net(mh_mesh(level = 2))
+	# at t = 0, the polyhedron is convex: the inside is not visible
+	ft = fold_tf(net, 0, 50)
+	expect_false(any(ft$visible & ft$inside))
+	expect_true(all(sf::st_is_empty(mh_outline(net, t = 0, side = "inside"))))
+	# during the unfolding, it is
+	ft = fold_tf(net, 0.3, 50)
+	expect_true(any(ft$visible & ft$inside))
+	a = vapply(c("front", "inside", "both"), function(s) as.numeric(sum(sf::st_area(mh_outline(net, t = 0.3, side = s)))), numeric(1))
+	expect_gt(a[["inside"]], 0)
+	expect_equal(a[["front"]] + a[["inside"]], a[["both"]], tolerance = 1e-3)
+	u = mh_unfold(mh_land, net, t = 0.3, side = "both")
+	expect_equal(nrow(u), nrow(mh_land))
+	expect_true(all(sf::st_is_empty(mh_unfold(mh_land, net, side = "inside"))))
+})

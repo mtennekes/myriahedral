@@ -4,7 +4,7 @@
 \alias{mh_unfold}
 \title{Unfold spatial objects}
 \usage{
-mh_unfold(x, net, t = 1, tilt = 50)
+mh_unfold(x, net, t = 1, tilt = 50, side = c("front", "inside", "both"))
 }
 \arguments{
 \item{x}{An \code{sf} or \code{sfc} object, with a crs.}
@@ -14,6 +14,10 @@ mh_unfold(x, net, t = 1, tilt = 50)
 \item{t}{Stage of the unfolding: from \code{0} (the polyhedron) to \code{1} (the net).}
 
 \item{tilt}{Tilt (in degrees) of the view at \code{t = 0}, see \code{\link[=mh_plot_fold]{mh_plot_fold()}}.}
+
+\item{side}{Which side of the faces, when \code{t < 1}: \code{"front"} (the outside of
+the polyhedron, which faces the viewer), \code{"inside"} (faces that are turned
+away, seen from the inside), or \code{"both"}.}
 }
 \value{
 An object of the same class as \code{x}.
@@ -29,8 +33,13 @@ they are empty (which should not occur for valid input).
 
 With \code{t < 1}, spatial objects are placed on the polyhedron while it is
 unfolded (as in \code{\link[=mh_plot_fold]{mh_plot_fold()}}), viewed from the same direction. Only the
-parts on faces that are facing the viewer are returned. This can be used to
-animate the unfolding.
+visible parts are returned: parts that are hidden behind other faces are
+removed. By default, only the parts on the outside of the faces are returned.
+With \code{side = "inside"}, the parts on faces that are seen from the inside
+(mirrored) are returned instead, and with \code{side = "both"}, all visible parts.
+The inside can be made darker with an overlay of
+\code{mh_outline(net, t, side = "inside")}. This can be used to animate the
+unfolding.
 }
 \examples{
 nc = sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)

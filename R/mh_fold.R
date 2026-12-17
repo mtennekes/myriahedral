@@ -28,7 +28,7 @@
 #' @return `NULL` (invisibly). Called for its side effect: a plot.
 #' @example examples/mh_plot_fold.R
 #' @export
-mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#E3D3A8", col_ocean = "#7FB2D9",
+mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#F5EAC8", col_ocean = "#4A84B8",
 						col_land_inside = darken(col_land), col_ocean_inside = darken(col_ocean),
 						col_edges = "grey30", col_cuts = NA, main = NULL) {
 	if (!inherits(net, "mh_net")) stop("net should be an mh_net object (see mh_net)", call. = FALSE)
@@ -138,18 +138,115 @@ fold_frame = function(net, t, tilt) {
 }
 
 # Face transformations (as in net$tf, with an extra translation b) at stage t of
-# the unfolding, and which faces are visible (facing the viewer). At t = 1, these
-# are equal to net$tf.
+# the unfolding, and which parts of the faces and heal quads are seen (hidden
+# surface removal). At t = 1, the transformations are equal to net$tf.
+# Per face (and per heal quad, prefix h):
+#   inside: the inside of the face is seen (its outside is turned away)
+#   clip: the visible part in output coordinates (meters): NULL if the whole face
+#     is visible, an empty polygon if it is hidden
+#   visible: whether any part is visible
 fold_tf = function(net, t, tilt) {
 	fr = fold_frame(net, t, tilt)
 	Q = rbind(fr$right, fr$up)
-	nf = nrow(net$F)
+	V = net$V; F = net$F; nf = nrow(F)
 	tf = lapply(seq_len(nf), function(f) {
 		Tf = fr$T[[f]]
 		list(A = Q %*% Tf[1:3, 1:3], b = as.vector(Q %*% Tf[1:3, 4]), n = fr$nrm[f, ], d = fr$dst[f])
 	})
-	visible = vapply(seq_len(nf), function(f) sum((fr$T[[f]][1:3, 1:3] %*% fr$nrm[f, ]) * fr$cam) > 1e-9, logical(1))
-	list(tf = tf, visible = visible)
+	inside = vapply(seq_len(nf), function(f) sum((fr$T[[f]][1:3, 1:3] %*% fr$nrm[f, ]) * fr$cam) < 0, logical(1))
+	# positions (x, y in meters, z: toward the viewer) of the vertices of each face
+	Cm = cbind(fr$right, fr$up, fr$cam)
+	tri = lapply(seq_len(nf), function(f) {
+		X = fr$T[[f]] %*% rbind(t(V[F[f, ], ]), 1)
+		t(X[1:3, ]) %*% Cm
+	})
+	ring = function(p) list(rbind(p, p[1, ])[, 1:2] * R_EARTH)
+	polys = lapply(tri, function(p) sf::st_polygon(ring(p)))
+	depth = vapply(tri, function(p) mean(p[, 3]), numeric(1))
+
+	# heal quads: only between faces that are seen from the same side
+	h = net$heal
+	nh = length(h$f1)
+	hinside = inside[h$f1]
+	hok = inside[h$f1] == inside[h$f2]
+	vpos = function(f, v) tri[[f]][F[f, ] == v, ]
+	hq = lapply(which(hok), function(i) rbind(vpos(h$f1[i], h$v1[i]), vpos(h$f1[i], h$v2[i]), vpos(h$f2[i], h$v2[i]), vpos(h$f2[i], h$v1[i])))
+	hpolys = vector("list", nh)
+	hdepth = rep(NA_real_, nh)
+	if (length(hq)) {
+		# while folding, quads can be twisted
+		q = sf::st_make_valid(sf::st_sfc(lapply(hq, function(p) sf::st_polygon(ring(p)))))
+		q = lapply(q, polygonal)
+		ids = which(hok)
+		hok[ids] = !vapply(q, is.null, logical(1))
+		hpolys[ids] = q
+		hdepth[ids] = vapply(hq, function(p) mean(p[, 3]), numeric(1))
+	}
+
+	# hidden surface removal: each face (or quad) keeps the part that is not covered
+	# by the faces (or quads) in front of it. Candidates are found with a spatial
+	# index, on copies that are shrunk a little, so that neighbors that only share an
+	# edge are not candidates.
+	items = c(polys, hpolys[hok])
+	d = c(depth, hdepth[hok])
+	min_area = 1e-5 * 4 * pi * R_EARTH^2 / nf # smaller pieces are slivers (numerical noise)
+	shrink = function(m) {
+		c0 = colMeans(m[-nrow(m), , drop = FALSE])
+		m * (1 - 1e-6) + rep(c0 * 1e-6, each = nrow(m))
+	}
+	shrunk = sf::st_sfc(lapply(items, function(p) map_sfg(p, shrink)))
+	cand = sf::st_intersects(shrunk)
+	clip = vector("list", length(items))
+	for (k in seq_along(items)) {
+		occ = setdiff(cand[[k]], k)
+		occ = occ[d[occ] > d[k]]
+		if (!length(occ)) next
+		p = items[[k]]
+		cover = if (length(occ) == 1) items[[occ]] else tryCatch(sf::st_union(sf::st_sfc(items[occ]))[[1]],
+			error = function(e) sf::st_union(sf::st_make_valid(sf::st_sfc(items[occ])))[[1]])
+		dp = polygonal(tryCatch(sf::st_difference(p, cover), error = function(e) sf::st_difference(sf::st_make_valid(p), sf::st_make_valid(cover))), min_area)
+		clip[k] = if (is.null(dp)) list(sf::st_polygon()) else if (sfg_area(dp) > (1 - 1e-9) * sfg_area(p)) list(NULL) else list(dp)
+	}
+	empty = function(x) !is.null(x) && sf::st_is_empty(x)
+	fclip = clip[seq_len(nf)]
+	hclip = rep(list(sf::st_polygon()), nh)
+	hclip[which(hok)] = clip[-seq_len(nf)]
+	list(tf = tf, inside = inside, clip = fclip, visible = !vapply(fclip, empty, logical(1)),
+		 poly = polys, hpoly = hpolys, hinside = hinside, hclip = hclip,
+		 hvisible = hok & !vapply(hclip, empty, logical(1)))
+}
+
+# the polygonal part of an sfg (a POLYGON or MULTIPOLYGON), without parts not larger
+# than min_area (in square meters; also degenerate parts); NULL if nothing is left
+polygonal = function(g, min_area = 1) {
+	parts = if (inherits(g, "POLYGON")) {
+		list(unclass(g))
+	} else if (inherits(g, "MULTIPOLYGON")) {
+		unclass(g)
+	} else if (inherits(g, "GEOMETRYCOLLECTION")) {
+		do.call(c, lapply(unclass(g), function(x) if (inherits(x, "POLYGON")) list(unclass(x)) else if (inherits(x, "MULTIPOLYGON")) unclass(x) else list()))
+	} else list()
+	parts = parts[lengths(parts) > 0]
+	if (length(parts)) parts = parts[vapply(parts, rings_area, numeric(1)) > min_area]
+	if (!length(parts)) return(NULL)
+	if (length(parts) == 1) sf::st_polygon(parts[[1]]) else sf::st_multipolygon(parts)
+}
+
+# area of a polygon given by its rings (the first is the exterior, the others holes)
+rings_area = function(rings) {
+	if (!length(rings)) return(0)
+	a = vapply(rings, function(m) abs(sum(m[-1, 1] * m[-nrow(m), 2] - m[-nrow(m), 1] * m[-1, 2])) / 2, numeric(1))
+	a[1] - sum(a[-1])
+}
+
+# area of a POLYGON or MULTIPOLYGON
+sfg_area = function(g) {
+	if (inherits(g, "POLYGON")) rings_area(unclass(g)) else sum(vapply(unclass(g), rings_area, numeric(1)))
+}
+
+# which faces (or quads) to keep for side "front", "inside" or "both"
+side_ok = function(inside, side) {
+	switch(side, front = !inside, inside = inside, both = rep(TRUE, length(inside)))
 }
 
 # faces in the order in which they are unfolded (breadth first from the root)

@@ -12,7 +12,7 @@ mh_net(
   heal = 0.1
 )
 
-\method{plot}{mh_net}(x, col_land = "#E3D3A8", col_ocean = "#7FB2D9", ...)
+\method{plot}{mh_net}(x, col_land = "#F5EAC8", col_ocean = "#4A84B8", ...)
 }
 \arguments{
 \item{mesh}{The mesh, see \code{\link[=mh_mesh]{mh_mesh()}}. A character value is passed on to
