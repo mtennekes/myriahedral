@@ -17,6 +17,8 @@ BugReports: https://github.com/mtennekes/myriahedral/issues
 Depends: 
     R (>= 4.1.0)
 Imports: 
+    graphics,
+    grDevices,
     s2,
     sf
 Suggests: 

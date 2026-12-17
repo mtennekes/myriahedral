@@ -11,6 +11,8 @@ mh_plot_fold(
   land = NULL,
   col_land = "#E3D3A8",
   col_ocean = "#7FB2D9",
+  col_land_inside = darken(col_land),
+  col_ocean_inside = darken(col_ocean),
   col_edges = "grey30",
   col_cuts = NA,
   main = NULL
@@ -26,6 +28,11 @@ mh_plot_fold(
 \item{land}{Land polygons, by default \link{mh_land}.}
 
 \item{col_land, col_ocean}{Colors of land and ocean (the faces).}
+
+\item{col_land_inside, col_ocean_inside}{Colors of land and ocean on the
+inside of the faces, which are seen (mirrored) while the faces are turned
+away from the viewer. By default, darker versions of \code{col_land} and
+\code{col_ocean}.}
 
 \item{col_edges}{Color of the edges of the faces. Use \code{NA} to omit them.}
 

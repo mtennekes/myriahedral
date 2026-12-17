@@ -17,6 +17,10 @@
 #' @param tilt Tilt (in degrees) of the view at `t = 0`.
 #' @param land Land polygons, by default [mh_land].
 #' @param col_land,col_ocean Colors of land and ocean (the faces).
+#' @param col_land_inside,col_ocean_inside Colors of land and ocean on the
+#'   inside of the faces, which are seen (mirrored) while the faces are turned
+#'   away from the viewer. By default, darker versions of `col_land` and
+#'   `col_ocean`.
 #' @param col_edges Color of the edges of the faces. Use `NA` to omit them.
 #' @param col_cuts Color of the edges that are cut. By default (`NA`), these are
 #'   drawn like the other edges.
@@ -25,6 +29,7 @@
 #' @example examples/mh_plot_fold.R
 #' @export
 mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#E3D3A8", col_ocean = "#7FB2D9",
+						col_land_inside = darken(col_land), col_ocean_inside = darken(col_ocean),
 						col_edges = "grey30", col_cuts = NA, main = NULL) {
 	if (!inherits(net, "mh_net")) stop("net should be an mh_net object (see mh_net)", call. = FALSE)
 	stopifnot(length(t) == 1, t >= 0, t <= 1)
@@ -45,6 +50,8 @@ mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#E3D3A
 
 	fv = lapply(seq_len(nf), function(f) tr(V[F[f, ], ], f))
 	depth = vapply(fv, function(p) mean(p[, 3]), numeric(1))
+	# faces whose outside is turned away from the viewer show their inside
+	inside = vapply(seq_len(nf), function(f) sum((T[[f]][1:3, 1:3] %*% nrm[f, ]) * cam) < 0, logical(1))
 	all = do.call(rbind, fv)
 
 	internal = net$mesh$internal
@@ -59,12 +66,14 @@ mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#E3D3A
 	graphics::plot.window(range(all[, 1]), range(all[, 2]), asp = 1)
 	if (!is.null(main)) graphics::title(main)
 	for (f in order(depth)) {
-		graphics::polygon(fv[[f]][, 1], fv[[f]][, 2], col = col_ocean, border = col_ocean, lwd = 0.5)
+		co = if (inside[f]) col_ocean_inside else col_ocean
+		cl = if (inside[f]) col_land_inside else col_land
+		graphics::polygon(fv[[f]][, 1], fv[[f]][, 2], col = co, border = co, lwd = 0.5)
 		for (r in pieces[[f]]) {
 			X = ll2xyz(r[, 1], r[, 2])
 			X = X * (dst[f] / as.vector(X %*% nrm[f, ]))
 			p = tr(X, f)
-			graphics::polypath(p[, 1], p[, 2], col = col_land, border = NA)
+			graphics::polypath(p[, 1], p[, 2], col = cl, border = NA)
 		}
 		for (j in 1:3) {
 			a = F[f, j]; b = F[f, j %% 3 + 1]
@@ -77,6 +86,12 @@ mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#E3D3A
 		}
 	}
 	invisible()
+}
+
+# darker version of a color (factor: fraction of the brightness that is kept)
+darken = function(col, factor = 0.6) {
+	m = grDevices::col2rgb(col) * factor
+	grDevices::rgb(m[1, ], m[2, ], m[3, ], maxColorValue = 255)
 }
 
 # The polyhedron at stage t of the unfolding: per face a rigid transformation
