@@ -55,6 +55,8 @@ polyhedron (<code>t = 0</code>) and ending with the flat net (<code>t = 1</code>
 <span>  land <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  col_land <span class="op">=</span> <span class="st">"#E3D3A8"</span>,</span>
 <span>  col_ocean <span class="op">=</span> <span class="st">"#7FB2D9"</span>,</span>
+<span>  col_land_inside <span class="op">=</span> <span class="fu">darken</span><span class="op">(</span><span class="va">col_land</span><span class="op">)</span>,</span>
+<span>  col_ocean_inside <span class="op">=</span> <span class="fu">darken</span><span class="op">(</span><span class="va">col_ocean</span><span class="op">)</span>,</span>
 <span>  col_edges <span class="op">=</span> <span class="st">"grey30"</span>,</span>
 <span>  col_cuts <span class="op">=</span> <span class="cn">NA</span>,</span>
 <span>  main <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -83,6 +85,13 @@ polyhedron (<code>t = 0</code>) and ending with the flat net (<code>t = 1</code>
 
 <dt id="arg-col-land-col-ocean">col_land, col_ocean<a class="anchor" aria-label="anchor" href="#arg-col-land-col-ocean"></a></dt>
 <dd><p>Colors of land and ocean (the faces).</p></dd>
+
+
+<dt id="arg-col-land-inside-col-ocean-inside">col_land_inside, col_ocean_inside<a class="anchor" aria-label="anchor" href="#arg-col-land-inside-col-ocean-inside"></a></dt>
+<dd><p>Colors of land and ocean on the
+inside of the faces, which are seen (mirrored) while the faces are turned
+away from the viewer. By default, darker versions of <code>col_land</code> and
+<code>col_ocean</code>.</p></dd>
 
 
 <dt id="arg-col-edges">col_edges<a class="anchor" aria-label="anchor" href="#arg-col-edges"></a></dt>

@@ -16,6 +16,8 @@ mh_plot_fold(
   land = NULL,
   col_land = "#E3D3A8",
   col_ocean = "#7FB2D9",
+  col_land_inside = darken(col_land),
+  col_ocean_inside = darken(col_ocean),
   col_edges = "grey30",
   col_cuts = NA,
   main = NULL
@@ -45,6 +47,12 @@ mh_plot_fold(
 - col_land, col_ocean:
 
   Colors of land and ocean (the faces).
+
+- col_land_inside, col_ocean_inside:
+
+  Colors of land and ocean on the inside of the faces, which are seen
+  (mirrored) while the faces are turned away from the viewer. By
+  default, darker versions of `col_land` and `col_ocean`.
 
 - col_edges:
 
