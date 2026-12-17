@@ -4,11 +4,17 @@
 project_face = function(m, tf) {
 	if (!nrow(m)) return(m)
 	X = ll2xyz(m[, 1], m[, 2])
-	s = tf$d / as.vector(X %*% tf$n)
-	X = X * s
-	Y = t(tf$A %*% t(X))
-	if (!is.null(tf$b)) Y = Y + rep(tf$b, each = nrow(Y))
-	Y * R_EARTH
+	# element-wise instead of matrix products, so that equal points (e.g. the first
+	# and last point of a ring) give exactly equal results with any BLAS library
+	A = tf$A
+	s = tf$d / (X[, 1] * tf$n[1] + X[, 2] * tf$n[2] + X[, 3] * tf$n[3])
+	x = (X[, 1] * A[1, 1] + X[, 2] * A[1, 2] + X[, 3] * A[1, 3]) * s
+	y = (X[, 1] * A[2, 1] + X[, 2] * A[2, 2] + X[, 3] * A[2, 3]) * s
+	if (!is.null(tf$b)) {
+		x = x + tf$b[1]
+		y = y + tf$b[2]
+	}
+	cbind(x, y, deparse.level = 0) * R_EARTH
 }
 
 map_sfg = function(g, fun) {
@@ -22,6 +28,22 @@ map_sfg = function(g, fun) {
 		if (length(g)) g[1:2] = fun(matrix(g[1:2], nrow = 1))
 		g
 	}
+}
+
+# make sure that the rings of a (multi)polygon are closed exactly: after the
+# projection, the first and last point can differ in the last digits (the matrix
+# product of BLAS libraries may treat rows differently), which GEOS refuses
+close_rings = function(g) {
+	close = function(m) {
+		if (nrow(m) > 1) m[nrow(m), ] = m[1, ]
+		m
+	}
+	if (inherits(g, "POLYGON")) {
+		g[] = lapply(g, close)
+	} else if (inherits(g, "MULTIPOLYGON")) {
+		g[] = lapply(g, function(p) lapply(p, close))
+	}
+	g
 }
 
 # remove holes smaller than max_area (pinholes left at the tips of healed slits)
@@ -79,7 +101,7 @@ unfold_sfc = function(x, u, ft = NULL, side = "front") {
 			p = sf::st_collection_extract(sf::st_sfc(p), types[dim[fid[i]] + 1L], warn = FALSE)
 			p = if (length(p)) sf::st_combine(p)[[1]] else sf::st_geometrycollection()
 		}
-		p = map_sfg(p, function(m) project_face(m, tf[[face[i]]]))
+		p = close_rings(map_sfg(p, function(m) project_face(m, tf[[face[i]]])))
 		clip_sfg(p, if (is.null(ft)) NULL else ft$clip[[face[i]]])
 	})
 	# heal narrow slits: fill the gap between the two images of a cut edge

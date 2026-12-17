@@ -10,7 +10,9 @@ vignette: >
 ```{r, include = FALSE}
 # this vignette needs tmap with support for custom map projections (version 4.5 or later)
 has_tmap = requireNamespace("tmap", quietly = TRUE) && "tmap_crs_custom" %in% getNamespaceExports("tmap")
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, dpi = 96, eval = has_tmap)
+# sharper figures on the website (pkgdown), smaller ones in the package
+retina = if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 2 else 1
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, dpi = 96, fig.retina = retina, eval = has_tmap)
 ```
 
 ```{r, echo = FALSE, eval = !has_tmap, results = "asis"}
