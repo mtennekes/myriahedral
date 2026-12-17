@@ -6,3 +6,6 @@
 - `mh_unfold()`, `mh_outline()` and `mh_graticule()` can also place spatial objects on the polyhedron while it is unfolded, e.g. for animations.
 - In **tmap**, the unfolding can be animated with `tm_crs(mh_net(), animate = TRUE)`.
 - During the unfolding, hidden parts are removed, and the inside of the faces can be shown with the `side` argument of `mh_unfold()` and `mh_outline()`; in **tmap**, it is shown darker.
+- `mh_cuts()` shows which countries (or other polygons) are split by the cuts, and `mh_weights(protect = )` routes the cuts around them. See the vignette "Thematic world maps".
+- `mh_net(angle = )` rotates the net, e.g. to fit a landscape page.
+- New vignettes: "Thematic world maps" and "Ocean maps".

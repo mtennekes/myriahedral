@@ -139,7 +139,7 @@ In a *graticule* mesh, the faces are bounded by meridians and parallels. Combine
 
 ## Other options
 
-`center` is a point, given as longitude and latitude. The face that contains it is the first face that is laid out (step 4), and it is placed upright, with north up. The rest of the net is attached to it. So `center` determines the orientation of the map, but not the cuts: nets with different centers have the same shape, only rotated. Choose a center in the region that matters most, so that it is shown north up. `rotation` (in `mh_mesh()`) rotates the polyhedron before the earth is projected, which changes all faces and therefore the cuts. `heal` controls which slits are closed: those with a gap smaller than `heal` times the edge length (use `0` to see all slits).
+`center` is a point, given as longitude and latitude. The face that contains it is the first face that is laid out (step 4), and it is placed upright, with north up. The rest of the net is attached to it. So `center` determines the orientation of the map, but not the cuts: nets with different centers have the same shape, only rotated. Choose a center in the region that matters most, so that it is shown north up. `angle` rotates the whole net, e.g. to fit it on a landscape page. `rotation` (in `mh_mesh()`) rotates the polyhedron before the earth is projected, which changes all faces and therefore the cuts. `heal` controls which slits are closed: those with a gap smaller than `heal` times the edge length (use `0` to see all slits).
 
 ```{r heal, fig.height = 4.5}
 oldpar = par(mfrow = c(1, 2), mar = c(0, 0, 2, 0))
@@ -147,6 +147,8 @@ plot(mh_net(heal = 0), main = "heal = 0")
 plot(mh_net(heal = 0.1), main = "heal = 0.1 (default)")
 par(oldpar)
 ```
+
+How to choose these options for a world map, and how to make sure that countries are not cut, is shown in the vignette "Thematic world maps" (`vignette("world_maps")`). Maps with the oceans in the middle are shown in the vignette "Ocean maps" (`vignette("ocean_maps")`).
 
 Nets take a few seconds to compute. They are cached during the session, so the same net is not computed twice.
 

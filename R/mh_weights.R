@@ -13,6 +13,12 @@
 #'   `lon1`, `lat1`, `lon2`, and `lat2` (one row per edge) and returns the
 #'   weights.
 #'
+#' With `protect`, cuts through the given polygons (e.g. a few countries) are
+#' avoided even more: their edges get an extra weight, so the cuts are routed
+#' around them where possible. The short slits that every vertex needs still
+#' enter these polygons, but they stay narrow, so that they are usually healed.
+#' Use [mh_cuts()] to check the result.
+#'
 #' Planned (not available yet): weights for graticule meshes that result in
 #' polyconic, cylindric, and azimuthal layouts.
 #'
@@ -21,9 +27,11 @@
 #'   [mh_land].
 #' @param decay Distance (in meters) used for the distance to the coast terms.
 #' @param fun Function that computes the weights for `type = "custom"`.
+#' @param protect Polygons (an `sf` or `sfc` object) that should not be cut, if
+#'   possible. See details.
 #' @return An object of class `mh_weights`.
 #' @export
-mh_weights = function(type = "land", land = NULL, decay = 1500e3, fun = NULL) {
+mh_weights = function(type = "land", land = NULL, decay = 1500e3, fun = NULL, protect = NULL) {
 	planned = c("polyconic", "cylindric", "azimuthal", "hemispheres")
 	if (type %in% planned) stop("weights type \"", type, "\" is not implemented yet", call. = FALSE)
 	type = match.arg(type, c("land", "ocean", "custom"))
@@ -46,7 +54,14 @@ mh_weights = function(type = "land", land = NULL, decay = 1500e3, fun = NULL) {
 		label = paste(type, "intact")
 		key = paste(type, decay)
 	}
-	structure(list(fun = f, type = type, land = land, key = key, label = label), class = "mh_weights")
+	if (!is.null(protect)) {
+		f0 = f
+		prot = land_s2(protect)
+		f = function(V, D) f0(V, D) + 2 * edge_fraction(V, D, prot)
+		label = paste0(label, ", protected areas")
+		key = NULL
+	}
+	structure(list(fun = f, type = type, land = land, protect = protect, key = key, label = label), class = "mh_weights")
 }
 
 land_s2 = function(land = NULL) {

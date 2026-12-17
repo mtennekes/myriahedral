@@ -35,6 +35,10 @@
 #'   point is placed upright (north up), and the rest of the net is laid out
 #'   around it. This determines the orientation of the map, not the cuts: nets
 #'   with different centers are the same, but rotated.
+#' @param angle Rotation of the unfolded net (counterclockwise, in degrees).
+#'   By default, the center face is north up. A rotation can make better use of
+#'   the space of a (landscape) page. Unlike the `rotation` of the mesh (see
+#'   [mh_mesh()]), this does not change the cuts.
 #' @param heal Slits with a gap smaller than `heal` times the edge length are
 #'   closed. Use `0` to disable healing.
 #' @return An object of class `mh_net`.
@@ -42,17 +46,17 @@
 #'   Projections. *The Cartographic Journal*, 45(1), 32--42.
 #' @example examples/mh_net.R
 #' @export
-mh_net = function(mesh = mh_mesh(), weights = mh_weights(), center = c(20, 20), heal = 0.1) {
+mh_net = function(mesh = mh_mesh(), weights = mh_weights(), center = c(20, 20), angle = 0, heal = 0.1) {
 	if (is.character(mesh)) mesh = mh_mesh(type = mesh)
 	if (is.character(weights)) weights = mh_weights(type = weights)
 	if (!inherits(mesh, "mh_mesh")) stop("mesh should be an mh_mesh object (see mh_mesh)", call. = FALSE)
 	if (!inherits(weights, "mh_weights")) stop("weights should be an mh_weights object (see mh_weights)", call. = FALSE)
-	stopifnot(length(center) == 2, length(heal) == 1, heal >= 0)
+	stopifnot(length(center) == 2, length(angle) == 1, is.finite(angle), length(heal) == 1, heal >= 0)
 
-	key = if (is.null(weights$land) && !is.null(weights$key)) paste(mesh$key, weights$key, paste(center, collapse = ","), heal) else NULL
+	key = if (is.null(weights$land) && !is.null(weights$key)) paste(mesh$key, weights$key, paste(center, collapse = ","), angle, heal) else NULL
 	if (!is.null(key) && !is.null(.cache[[key]])) return(.cache[[key]])
 
-	net = create_net(mesh = mesh, weights = weights, center = center, heal = heal)
+	net = create_net(mesh = mesh, weights = weights, center = center, angle = angle, heal = heal)
 
 	if (!is.null(key)) assign(key, net, envir = .cache)
 	net
@@ -60,7 +64,7 @@ mh_net = function(mesh = mh_mesh(), weights = mh_weights(), center = c(20, 20), 
 
 .cache = new.env(parent = emptyenv())
 
-create_net = function(mesh, weights, center, heal) {
+create_net = function(mesh, weights, center, angle, heal) {
 	V = mesh$V; F = mesh$F
 	D = mesh_dual(F)
 
@@ -78,19 +82,20 @@ create_net = function(mesh, weights, center, heal) {
 	cc = ll2xyz(center[1], center[2])
 	cen = (V[F[, 1], ] + V[F[, 2], ] + V[F[, 3], ])
 	root = which.max(cen %*% as.vector(cc))
-	uf = unfold_tree(V, F, D, kept, root)
+	uf = unfold_tree(V, F, D, kept, root, angle)
 
 	# spherical faces as s2 polygons (used to clip spatial objects)
 	ll = xyz2ll(V)
 	faces = s2::s2_make_polygon(ll[as.vector(t(F)), 1], ll[as.vector(t(F)), 2], feature_id = rep(seq_len(nrow(F)), each = 3))
 
-	# the name (and crs) identifies the net
-	id = sprintf("%08x", as.integer(sum((which(kept) * 2654435761) %% 2147483647) %% 2147483647))
+	# the name (and crs) identifies the net: the cuts and the layout (center and angle)
+	h = sum((which(kept) * 2654435761) %% 2147483647) + sum(round(c(center, angle) * 1e6) * c(7919, 104729, 1299709))
+	id = sprintf("%08x", as.integer(h %% 2147483647))
 	name = paste0("Myriahedral (", mesh$label, ", ", weights$label, ", ", id, ")")
 
 	u = list(V = V, F = F, D = D, kept = kept, root = root, parent = uf$parent, tf = uf$tf, P = uf$P, faces = faces,
 			 precision = 1, mesh = mesh[setdiff(names(mesh), c("V", "F"))], weights = weights[setdiff(names(weights), "fun")],
-			 center = center, name = name, crs = mh_engcrs(name))
+			 center = center, angle = angle, name = name, crs = mh_engcrs(name))
 	# slits to heal: cut edges of which the two images are close (gap < heal * edge length)
 	cut_ids = which(!kept)
 	pos = function(f, v) t(mapply(function(f, v) uf$P[[f]][F[f, ] == v, ], f, v))
@@ -111,7 +116,13 @@ create_net = function(mesh, weights, center, heal) {
 	all = sf::st_sfc(c(tri, quads))
 	all = all[sf::st_dimension(all) == 2]
 	u$pinhole = 0.5 * (heal * mean(elen) * R_EARTH)^2
-	outline = fill_pinholes(sf::st_union(sf::st_set_precision(all, u$precision)), u$pinhole)
+	all = sf::st_set_precision(all, u$precision)
+	# the union can fail on (almost) degenerate heal quads: make the pieces valid first
+	outline = tryCatch(sf::st_union(all), error = function(e) {
+		all = sf::st_make_valid(all)
+		sf::st_union(all[sf::st_dimension(all) == 2])
+	})
+	outline = fill_pinholes(outline, u$pinhole)
 	sf::st_crs(outline) = u$crs
 	u$outline = outline
 
@@ -131,7 +142,7 @@ print.mh_net = function(x, ...) {
 	cat("  mesh:    ", x$mesh$label, " (", nrow(x$F), " faces)\n", sep = "")
 	cat("  weights: ", x$weights$label, "\n", sep = "")
 	cat("  cuts:    ", sum(!x$kept), " of ", length(x$kept), " edges (", length(x$heal$f1), " healed)\n", sep = "")
-	cat("  center:  ", paste(x$center, collapse = ", "), "\n", sep = "")
+	cat("  center:  ", paste(x$center, collapse = ", "), if (!is.null(x$angle) && x$angle != 0) paste0(" (angle ", x$angle, ")"), "\n", sep = "")
 	invisible(x)
 }
 

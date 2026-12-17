@@ -4,7 +4,13 @@
 \alias{mh_weights}
 \title{Edge weights of a myriahedral net}
 \usage{
-mh_weights(type = "land", land = NULL, decay = 1500000, fun = NULL)
+mh_weights(
+  type = "land",
+  land = NULL,
+  decay = 1500000,
+  fun = NULL,
+  protect = NULL
+)
 }
 \arguments{
 \item{type}{One of \code{"land"}, \code{"ocean"}, and \code{"custom"}. See details.}
@@ -15,6 +21,9 @@ mh_weights(type = "land", land = NULL, decay = 1500000, fun = NULL)
 \item{decay}{Distance (in meters) used for the distance to the coast terms.}
 
 \item{fun}{Function that computes the weights for \code{type = "custom"}.}
+
+\item{protect}{Polygons (an \code{sf} or \code{sfc} object) that should not be cut, if
+possible. See details.}
 }
 \value{
 An object of class \code{mh_weights}.
@@ -35,6 +44,12 @@ far from the coast).
 \code{lon1}, \code{lat1}, \code{lon2}, and \code{lat2} (one row per edge) and returns the
 weights.
 }
+
+With \code{protect}, cuts through the given polygons (e.g. a few countries) are
+avoided even more: their edges get an extra weight, so the cuts are routed
+around them where possible. The short slits that every vertex needs still
+enter these polygons, but they stay narrow, so that they are usually healed.
+Use \code{\link[=mh_cuts]{mh_cuts()}} to check the result.
 
 Planned (not available yet): weights for graticule meshes that result in
 polyconic, cylindric, and azimuthal layouts.

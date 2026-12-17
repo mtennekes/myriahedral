@@ -134,6 +134,11 @@ fold_frame = function(net, t, tilt) {
 	cam = normalize(cam)
 	right = normalize(cross3(north, cam))
 	up = cross3(cam, right)
+	# rotation of the net (see mh_net)
+	a = (if (is.null(net$angle)) 0 else net$angle) * pi / 180
+	r0 = right
+	right = cos(a) * r0 - sin(a) * up
+	up = sin(a) * r0 + cos(a) * up
 	list(T = T, nrm = nrm, dst = dst, right = right, up = up, cam = cam)
 }
 

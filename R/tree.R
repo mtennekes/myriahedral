@@ -21,6 +21,15 @@ edge_weights = function(V, D, keep, k = 5, decay = 1500e3) {
 	rowMeans(matrix(score, ncol = k))
 }
 
+# fraction of each mesh edge that lies inside 'area' (an s2 geography)
+edge_fraction = function(V, D, area, k = 5) {
+	t = (seq_len(k) - 0.5) / k
+	P = do.call(rbind, lapply(t, function(ti) (1 - ti) * V[D$v1, ] + ti * V[D$v2, ]))
+	ll = xyz2ll(P)
+	inside = lengths(s2::s2_intersects_matrix(s2::s2_lnglat(ll[, 1], ll[, 2]), area)) > 0
+	rowMeans(matrix(inside, ncol = k))
+}
+
 # maximum spanning tree (Kruskal) of the dual graph: edges in the tree are kept
 # (folds), the other edges are cut
 max_spanning_tree = function(n, f1, f2, w) {

@@ -9,6 +9,7 @@ mh_net(
   mesh = mh_mesh(),
   weights = mh_weights(),
   center = c(20, 20),
+  angle = 0,
   heal = 0.1
 )
 
@@ -25,6 +26,11 @@ passed on to \code{mh_weights(type = )}.}
 point is placed upright (north up), and the rest of the net is laid out
 around it. This determines the orientation of the map, not the cuts: nets
 with different centers are the same, but rotated.}
+
+\item{angle}{Rotation of the unfolded net (counterclockwise, in degrees).
+By default, the center face is north up. A rotation can make better use of
+the space of a (landscape) page. Unlike the \code{rotation} of the mesh (see
+\code{\link[=mh_mesh]{mh_mesh()}}), this does not change the cuts.}
 
 \item{heal}{Slits with a gap smaller than \code{heal} times the edge length are
 closed. Use \code{0} to disable healing.}

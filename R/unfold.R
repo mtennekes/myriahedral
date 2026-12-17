@@ -1,6 +1,6 @@
 # Step 4: unfold the tree of faces in the plane
 
-unfold_tree = function(V, F, D, keep, root) {
+unfold_tree = function(V, F, D, keep, root, angle = 0) {
 	nf = nrow(F)
 	Dk = D[keep, ]
 	adj = split(c(seq_len(nrow(Dk)), seq_len(nrow(Dk))), c(Dk$f1, Dk$f2))
@@ -13,7 +13,11 @@ unfold_tree = function(V, F, D, keep, root) {
 	east = cross3(c(0, 0, 1), n)
 	east = if (sqrt(sum(east^2)) < 1e-9) c(1, 0, 0) else normalize(east)
 	north = cross3(n, east)
-	P[[root]] = cbind(vr %*% east, vr %*% north)
+	# rotation of the net (counterclockwise)
+	a = angle * pi / 180
+	x_axis = cos(a) * east - sin(a) * north
+	y_axis = sin(a) * east + cos(a) * north
+	P[[root]] = cbind(vr %*% x_axis, vr %*% y_axis)
 
 	parent = integer(nf)
 	parent[root] = NA

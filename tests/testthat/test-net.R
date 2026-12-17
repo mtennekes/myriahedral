@@ -87,3 +87,41 @@ test_that("hidden parts are removed, and the inside can be shown", {
 	expect_equal(nrow(u), nrow(mh_land))
 	expect_true(all(sf::st_is_empty(mh_unfold(mh_land, net, side = "inside"))))
 })
+
+test_that("unfolded polygons keep all their parts while folding", {
+	skip_if_not_installed("tmap")
+	data(World, package = "tmap", envir = environment())
+	net = mh_net()
+	# the union of the pieces of a country can also contain (collapsed) lines;
+	# casting such a geometry collection would keep only its first part
+	expect_no_warning(u <- mh_unfold(World, net, t = 0.1, side = "both"))
+	expect_true(all(sf::st_geometry_type(u) == "MULTIPOLYGON"))
+})
+
+test_that("the net can be rotated", {
+	net0 = mh_net(mh_mesh(level = 2))
+	net = mh_net(mh_mesh(level = 2), angle = 90)
+	expect_false(net$name == net0$name)
+	# rotated 90 degrees counterclockwise: (x, y) -> (-y, x)
+	expect_equal(net$P[[net$root]], cbind(-net0$P[[net0$root]][, 2], net0$P[[net0$root]][, 1]))
+	b0 = sf::st_bbox(net0$outline); b = sf::st_bbox(net$outline)
+	expect_equal(unname(b["xmax"]), -unname(b0["ymin"]), tolerance = 1e-6)
+	# the folding ends with the rotated net
+	ft = fold_tf(net, 1, 50)
+	pos = vapply(seq_along(ft$tf), function(f) max(abs(t(ft$tf[[f]]$A %*% t(net$V[net$F[f, ], ]) + ft$tf[[f]]$b) - net$P[[f]])), numeric(1))
+	expect_lt(max(pos), 1e-9)
+})
+
+test_that("cuts through polygons are measured, and areas can be protected", {
+	skip_if_not_installed("tmap")
+	data(World, package = "tmap", envir = environment())
+	net = mh_net(mh_mesh(level = 3))
+	cuts = mh_cuts(World, net)
+	expect_equal(nrow(cuts), nrow(World))
+	expect_true(any(cuts$split))
+	expect_s3_class(mh_cut_lines(net), "sfc")
+	split = World[cuts$split, ]
+	net2 = mh_net(mh_mesh(level = 3), weights = mh_weights(protect = split))
+	expect_lt(sum(mh_cuts(split, net2)$split), nrow(split))
+	expect_error(mh_cuts(sf::st_centroid(sf::st_geometry(World)), net))
+})

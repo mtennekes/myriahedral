@@ -4,7 +4,7 @@ template:
 
 navbar:
   structure:
-    left: [intro, reference, news]
+    left: [intro, articles, reference, news]
     right: [search, github]
 
 reference:
@@ -18,9 +18,16 @@ reference:
   contents:
   - mh_unfold
   - mh_outline
+  - mh_cuts
 - title: Data
   contents:
   - mh_land
 - title: Package
   contents:
   - myriahedral-package
+
+articles:
+- title: Articles
+  contents:
+  - world_maps
+  - ocean_maps

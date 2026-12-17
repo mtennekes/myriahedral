@@ -134,10 +134,21 @@ unfold_sfc = function(x, u, ft = NULL, side = "front") {
 			if (!length(pi)) return(sf::st_geometrycollection())
 			# while folding, twisted heal quads can make the union fail: make the pieces valid first
 			r = tryCatch(sf::st_union(pi), error = function(e) sf::st_union(sf::st_make_valid(pi)))
+			# the union can contain lines (collapsed by the precision): keep only the polygons,
+			# since casting a geometry collection keeps only its first part
+			r = polygonal(r[[1]], min_area = 0)
+			if (is.null(r)) return(sf::st_geometrycollection())
+			return(r)
 		} else if (dim[i] == 1) {
 			pi = pi[sf::st_dimension(pi) == 1]
 			if (!length(pi)) return(sf::st_geometrycollection())
-			r = sf::st_line_merge(sf::st_cast(sf::st_union(pi), "MULTILINESTRING"))
+			r = sf::st_union(pi)
+			if (inherits(r[[1]], "GEOMETRYCOLLECTION")) {
+				r = suppressWarnings(sf::st_collection_extract(r, "LINESTRING", warn = FALSE))
+				if (!length(r)) return(sf::st_geometrycollection())
+				r = sf::st_union(r)
+			}
+			r = sf::st_line_merge(sf::st_cast(r, "MULTILINESTRING"))
 		} else {
 			r = sf::st_combine(pi)
 			if (length(pi) == 1) r = pi
