@@ -16,7 +16,7 @@ install.packages("myriahedral")
 remotes::install_github("mtennekes/myriahedral")
 ```
 
-See the vignette "Myriahedral projections" (`vignette("myriahedral")`) for how the projections work, and which families there are.
+See the article [Myriahedral projections](https://10mapz.com/myriahedral/articles/myriahedral.html) for how the projections work, and which families there are, and the articles [World maps](https://10mapz.com/myriahedral/articles/world_maps.html) and [Ocean maps](https://10mapz.com/myriahedral/articles/ocean_maps.html) for thematic maps.
 
 ## Usage
 
@@ -58,7 +58,7 @@ A net is built from two ingredients that work together:
 - the **mesh** (`mh_mesh()`): the polyhedron on which the earth is projected. Available: the Platonic solids (`"tetrahedron"`, `"octahedron"`, `"cube"`, `"icosahedron"`, `"dodecahedron"`), optionally subdivided recursively. Planned: graticule meshes, Archimedean solids, and meshes aligned with the coast lines.
 - the **weights** (`mh_weights()`): which edges of the mesh are cut. Available: `"land"` (keep the land intact), `"ocean"` (keep the oceans intact), and `"custom"` (a function of the edge coordinates). Planned: weights for graticule meshes that give polyconic, cylindric, and azimuthal layouts.
 
-`mh_net()` combines them, and unfolds the result. The families of myriahedral projections described by van Wijk (2008) are combinations of the two: e.g. a subdivided icosahedron with `"land"` weights, or a plain dodecahedron. See the vignette for an overview.
+`mh_net()` combines them, and unfolds the result. The families of myriahedral projections described by van Wijk (2008) are combinations of the two: e.g. a subdivided icosahedron with `"land"` weights, or a plain dodecahedron. See the [introduction](https://10mapz.com/myriahedral/articles/myriahedral.html) for an overview.
 
 <img src="man/figures/dodecahedron.png" alt="World map unfolded from a dodecahedron" width="49%"/> <img src="man/figures/cube.png" alt="World map unfolded from a cube" width="49%"/>
 

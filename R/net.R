@@ -16,6 +16,10 @@
 #' Within each face, the gnomonic projection is used, so area and angle
 #' distortion is small, and decreases with the number of faces.
 #'
+#' With `heal_method = "relax"`, the slits are not filled, but glued, and the
+#' net is relaxed with an as-rigid-as-possible flattening (Liu et al., 2008).
+#' This way, the land can be kept intact completely.
+#'
 #' A net can be used as `crs` in [tmap::tm_crs()] and [tmap::tm_shape()] (this
 #' requires **tmap** 4.5 or later). All layers, as well as
 #' graticules, are then unfolded with the net:
@@ -40,25 +44,39 @@
 #'   the space of a (landscape) page. Unlike the `rotation` of the mesh (see
 #'   [mh_mesh()]), this does not change the cuts.
 #' @param heal Slits with a gap smaller than `heal` times the edge length are
-#'   closed, by filling the gap. Use `0` to disable healing. The filling adds
-#'   area, so a larger value splits fewer features, but small features that are
-#'   crossed by a healed slit are inflated (see [mh_cuts()]).
+#'   closed (healed). Use `0` to disable healing. See `heal_method`.
+#' @param heal_method How slits are healed. With `"fill"`, the gap of a healed
+#'   slit is filled. This adds area, so small features that are crossed by a
+#'   healed slit are inflated (see [mh_cuts()]). With `"relax"`, the two sides
+#'   of a healed slit are glued, and the net is relaxed: the faces are deformed
+#'   a little, as little as possible, so that the net is flat again. The angle
+#'   that is missing at the vertices is spread over the surrounding faces,
+#'   instead of filled. With `"relax"`, also all cuts through the area that is
+#'   kept intact are glued: the land (for weights that keep the land intact)
+#'   and the protected areas (see [mh_weights()]), so that these areas are not
+#'   cut at all. The faces are then no longer exactly gnomonic, but area
+#'   distortion stays small (within 10% for the countries of the world).
 #' @return An object of class `mh_net`.
 #' @references van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral
 #'   Projections. *The Cartographic Journal*, 45(1), 32--42.
+#'
+#'   Liu, L., Zhang, L., Xu, Y., Gotsman, C., and Gortler, S. J. (2008). A
+#'   Local/Global Approach to Mesh Parameterization. *Computer Graphics Forum*,
+#'   27(5), 1495--1504.
 #' @example examples/mh_net.R
 #' @export
-mh_net = function(mesh = mh_mesh(), weights = mh_weights(), center = c(20, 20), angle = 0, heal = 0.1) {
+mh_net = function(mesh = mh_mesh(), weights = mh_weights(), center = c(20, 20), angle = 0, heal = 0.1, heal_method = c("fill", "relax")) {
+	heal_method = match.arg(heal_method)
 	if (is.character(mesh)) mesh = mh_mesh(type = mesh)
 	if (is.character(weights)) weights = mh_weights(type = weights)
 	if (!inherits(mesh, "mh_mesh")) stop("mesh should be an mh_mesh object (see mh_mesh)", call. = FALSE)
 	if (!inherits(weights, "mh_weights")) stop("weights should be an mh_weights object (see mh_weights)", call. = FALSE)
 	stopifnot(length(center) == 2, length(angle) == 1, is.finite(angle), length(heal) == 1, heal >= 0)
 
-	key = if (is.null(weights$land) && !is.null(weights$key)) paste(mesh$key, weights$key, paste(center, collapse = ","), angle, heal) else NULL
+	key = if (is.null(weights$land) && !is.null(weights$key)) paste(mesh$key, weights$key, paste(center, collapse = ","), angle, heal, heal_method) else NULL
 	if (!is.null(key) && !is.null(.cache[[key]])) return(.cache[[key]])
 
-	net = create_net(mesh = mesh, weights = weights, center = center, angle = angle, heal = heal)
+	net = create_net(mesh = mesh, weights = weights, center = center, angle = angle, heal = heal, heal_method = heal_method)
 
 	if (!is.null(key)) assign(key, net, envir = .cache)
 	net
@@ -66,7 +84,7 @@ mh_net = function(mesh = mh_mesh(), weights = mh_weights(), center = c(20, 20), 
 
 .cache = new.env(parent = emptyenv())
 
-create_net = function(mesh, weights, center, angle, heal) {
+create_net = function(mesh, weights, center, angle, heal, heal_method = "fill") {
 	V = mesh$V; F = mesh$F
 	D = mesh_dual(F)
 
@@ -96,22 +114,51 @@ create_net = function(mesh, weights, center, angle, heal) {
 	name = paste0("Myriahedral (", mesh$label, ", ", weights$label, ", ", id, ")")
 
 	u = list(V = V, F = F, D = D, kept = kept, root = root, parent = uf$parent, tf = uf$tf, P = uf$P, faces = faces,
-			 precision = 1, mesh = mesh[setdiff(names(mesh), c("V", "F"))], weights = weights[setdiff(names(weights), "fun")],
+			 precision = 1, mesh = mesh[setdiff(names(mesh), c("V", "F"))], weights = weights[setdiff(names(weights), c("fun", "glue"))],
 			 center = center, angle = angle, name = name, crs = mh_engcrs(name))
 	# slits to heal: cut edges of which the two images are close (gap < heal * edge length)
 	cut_ids = which(!kept)
-	pos = function(f, v) t(mapply(function(f, v) uf$P[[f]][F[f, ] == v, ], f, v))
-	a1 = pos(D$f1[cut_ids], D$v1[cut_ids]); a2 = pos(D$f2[cut_ids], D$v1[cut_ids])
-	b1 = pos(D$f1[cut_ids], D$v2[cut_ids]); b2 = pos(D$f2[cut_ids], D$v2[cut_ids])
-	gap = pmax(sqrt(rowSums((a1 - a2)^2)), sqrt(rowSums((b1 - b2)^2)))
+	pos = function(P, f, v) t(mapply(function(f, v) P[[f]][F[f, ] == v, ], f, v))
+	ends = function(P) list(a1 = pos(P, D$f1[cut_ids], D$v1[cut_ids]), a2 = pos(P, D$f2[cut_ids], D$v1[cut_ids]),
+						   b1 = pos(P, D$f1[cut_ids], D$v2[cut_ids]), b2 = pos(P, D$f2[cut_ids], D$v2[cut_ids]))
+	gap = function(e) pmax(sqrt(rowSums((e$a1 - e$a2)^2)), sqrt(rowSums((e$b1 - e$b2)^2)))
+	e = ends(uf$P)
 	elen = sqrt(rowSums((V[D$v1[cut_ids], ] - V[D$v2[cut_ids], ])^2))
-	hq = which(gap < heal * elen)
+	heal_it = gap(e) < heal * elen
+	if (heal_method == "relax" && length(cut_ids)) {
+		# also glue the cuts through the area that is kept intact
+		ga = if (is.function(weights$glue)) weights$glue() else NULL
+		if (!is.null(ga)) heal_it = heal_it | edge_fraction(V, D[cut_ids, ], ga, k = 20) > 0
+		# glue the healed slits and relax the net (see relax_net); after relaxing, other
+		# slits can be almost closed (e.g. in enclosed seas): glue these as well
+		Q = NULL
+		for (pass in 1:3) {
+			if (!any(heal_it)) break
+			Q = relax_net(F, uf$P, D, c(which(kept), cut_ids[heal_it]), root)
+			more = !heal_it & gap(ends(Q)) < heal * elen
+			if (!any(more)) break
+			heal_it = heal_it | more
+			if (pass == 3) Q = relax_net(F, uf$P, D, c(which(kept), cut_ids[heal_it]), root)
+		}
+	}
+	hq = which(heal_it)
 	hs = cut_ids[hq]
 	vv = as.vector(rbind(D$v1[hs], D$v2[hs]))
 	u$heal = list(
 		lines = s2::s2_make_line(ll[vv, 1], ll[vv, 2], feature_id = rep(seq_along(hs), each = 2)),
-		f1 = D$f1[hs], f2 = D$f2[hs], v1 = D$v1[hs], v2 = D$v2[hs])
-	quads = lapply(hq, function(i) sf::st_make_valid(sf::st_polygon(list(rbind(a1[i, ], b1[i, ], b2[i, ], a2[i, ], a1[i, ]) * R_EARTH))))
+		f1 = D$f1[hs], f2 = D$f2[hs], v1 = D$v1[hs], v2 = D$v2[hs], method = heal_method)
+	if (heal_method == "relax") {
+		# no gaps to fill
+		if (!is.null(Q)) {
+			u$relax = relax_affine(uf$P, Q)
+			u$P = uf$P = Q
+			u$tf = face_tf(V, F, Q)
+		}
+		u$heal$lines = u$heal$lines[0]
+		quads = list()
+	} else {
+		quads = lapply(hq, function(i) sf::st_make_valid(sf::st_polygon(list(rbind(e$a1[i, ], e$b1[i, ], e$b2[i, ], e$a2[i, ], e$a1[i, ]) * R_EARTH))))
+	}
 
 	# outline of the unfolded net (the whole earth)
 	tri = lapply(uf$P, function(p) sf::st_polygon(list(rbind(p, p[1, ]) * R_EARTH)))
@@ -145,7 +192,8 @@ print.mh_net = function(x, ...) {
 	cat("Myriahedral net\n")
 	cat("  mesh:    ", x$mesh$label, " (", nrow(x$F), " faces)\n", sep = "")
 	cat("  weights: ", x$weights$label, "\n", sep = "")
-	cat("  cuts:    ", sum(!x$kept), " of ", length(x$kept), " edges (", length(x$heal$f1), " healed)\n", sep = "")
+	cat("  cuts:    ", sum(!x$kept), " of ", length(x$kept), " edges (", length(x$heal$f1),
+		if (identical(x$heal$method, "relax")) " glued" else " healed", ")\n", sep = "")
 	cat("  center:  ", paste(x$center, collapse = ", "), if (!is.null(x$angle) && x$angle != 0) paste0(" (angle ", x$angle, ")"), "\n", sep = "")
 	invisible(x)
 }

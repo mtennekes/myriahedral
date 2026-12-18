@@ -61,7 +61,13 @@ mh_weights = function(type = "land", land = NULL, decay = 1500e3, fun = NULL, pr
 		label = paste0(label, ", protected areas")
 		key = NULL
 	}
-	structure(list(fun = f, type = type, land = land, protect = protect, key = key, label = label), class = "mh_weights")
+	# the area of which the cuts are glued by relaxed healing (see mh_net): the land
+	# (for weights that keep the land intact) and the protected areas
+	glue = function() {
+		g = c(if (type == "land") list(land_s2(land)), if (!is.null(protect)) list(land_s2(protect)))
+		if (!length(g)) NULL else if (length(g) == 1) g[[1]] else s2::s2_union(g[[1]], g[[2]])
+	}
+	structure(list(fun = f, glue = glue, type = type, land = land, protect = protect, key = key, label = label), class = "mh_weights")
 }
 
 land_s2 = function(land = NULL) {

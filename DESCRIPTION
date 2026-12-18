@@ -19,16 +19,13 @@ Depends:
 Imports: 
     graphics,
     grDevices,
+    Matrix,
     s2,
     sf
 Suggests: 
-    gifski,
-    knitr,
-    rmarkdown,
     testthat (>= 3.0.0),
     tmap
-VignetteBuilder: knitr
-Config/Needs/website: r-tmap/tmap, r-tmap/tmaptools
+Config/Needs/website: r-tmap/tmap, r-tmap/tmaptools, ggplot2, gifski, knitr, rmarkdown
 Config/testthat/edition: 3
 Encoding: UTF-8
 LazyData: true

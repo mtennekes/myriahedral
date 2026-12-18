@@ -134,3 +134,20 @@ test_that("healing inflates the features it crosses, and the outline is one piec
 	expect_true(all(abs(mh_cuts(mh_land, net0)$area_ratio - 1) < 0.01, na.rm = TRUE))
 	expect_length(sf::st_cast(mh_outline(net), "POLYGON"), 1)
 })
+
+test_that("relaxed healing glues the cuts through land, with small area distortion", {
+	net = mh_net(mh_mesh("icosahedron", 3), heal_method = "relax")
+	expect_s3_class(net, "mh_net")
+	expect_false(is.null(net$relax))
+	x = mh_cuts(mh_land, net)
+	expect_false(any(x$split))
+	big = x$area_ratio[as.numeric(sf::st_area(mh_land)) > 1e11]
+	expect_true(all(big > 0.85 & big < 1.15))
+	expect_length(sf::st_cast(mh_outline(net), "POLYGON"), 1)
+	# the folding ends with the relaxed net
+	ft = fold_tf(net, 1, 50)
+	f = 7
+	ll = xyz2ll(net$V[net$F[f, ], ])
+	expect_equal(project_face(ll, ft$tf[[f]]), project_face(ll, net$tf[[f]]), tolerance = 1e-6)
+	expect_s3_class(mh_unfold(mh_land, net, t = 0.5), "sfc")
+})

@@ -4,8 +4,15 @@ template:
 
 navbar:
   structure:
-    left: [intro, articles, reference, news]
+    left: [intro, world_maps, ocean_maps, reference, news]
     right: [search, github]
+  components:
+    world_maps:
+      text: World maps
+      href: articles/world_maps.html
+    ocean_maps:
+      text: Ocean maps
+      href: articles/ocean_maps.html
 
 reference:
 - title: Map projection

@@ -11,3 +11,5 @@
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
+^vignettes$
+^man/figures/(cube|dodecahedron|land_intact|ocean_intact)\.png$

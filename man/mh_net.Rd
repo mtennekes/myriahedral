@@ -10,7 +10,8 @@ mh_net(
   weights = mh_weights(),
   center = c(20, 20),
   angle = 0,
-  heal = 0.1
+  heal = 0.1,
+  heal_method = c("fill", "relax")
 )
 
 \method{plot}{mh_net}(x, col_land = "#F5EAC8", col_ocean = "#4A84B8", ...)
@@ -33,9 +34,19 @@ the space of a (landscape) page. Unlike the \code{rotation} of the mesh (see
 \code{\link[=mh_mesh]{mh_mesh()}}), this does not change the cuts.}
 
 \item{heal}{Slits with a gap smaller than \code{heal} times the edge length are
-closed, by filling the gap. Use \code{0} to disable healing. The filling adds
-area, so a larger value splits fewer features, but small features that are
-crossed by a healed slit are inflated (see \code{\link[=mh_cuts]{mh_cuts()}}).}
+closed (healed). Use \code{0} to disable healing. See \code{heal_method}.}
+
+\item{heal_method}{How slits are healed. With \code{"fill"}, the gap of a healed
+slit is filled. This adds area, so small features that are crossed by a
+healed slit are inflated (see \code{\link[=mh_cuts]{mh_cuts()}}). With \code{"relax"}, the two sides
+of a healed slit are glued, and the net is relaxed: the faces are deformed
+a little, as little as possible, so that the net is flat again. The angle
+that is missing at the vertices is spread over the surrounding faces,
+instead of filled. With \code{"relax"}, also all cuts through the area that is
+kept intact are glued: the land (for weights that keep the land intact)
+and the protected areas (see \code{\link[=mh_weights]{mh_weights()}}), so that these areas are not
+cut at all. The faces are then no longer exactly gnomonic, but area
+distortion stays small (within 10\% for the countries of the world).}
 
 \item{x}{An \code{mh_net} object.}
 
@@ -63,6 +74,10 @@ are unfolded.
 
 Within each face, the gnomonic projection is used, so area and angle
 distortion is small, and decreases with the number of faces.
+
+With \code{heal_method = "relax"}, the slits are not filled, but glued, and the
+net is relaxed with an as-rigid-as-possible flattening (Liu et al., 2008).
+This way, the land can be kept intact completely.
 
 A net can be used as \code{crs} in \code{\link[tmap:tm_crs]{tmap::tm_crs()}} and \code{\link[tmap:tm_shape]{tmap::tm_shape()}} (this
 requires \strong{tmap} 4.5 or later). All layers, as well as
@@ -102,4 +117,8 @@ if (requireNamespace("tmap", quietly = TRUE) && exists("as_tmap_crs", asNamespac
 \references{
 van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral
 Projections. \emph{The Cartographic Journal}, 45(1), 32--42.
+
+Liu, L., Zhang, L., Xu, Y., Gotsman, C., and Gortler, S. J. (2008). A
+Local/Global Approach to Mesh Parameterization. \emph{Computer Graphics Forum},
+27(5), 1495--1504.
 }
