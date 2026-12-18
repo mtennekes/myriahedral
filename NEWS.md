@@ -7,6 +7,6 @@
 - In **tmap**, the unfolding can be animated with `tm_crs(mh_net(), animate = TRUE)`.
 - During the unfolding, hidden parts are removed, and the inside of the faces can be shown with the `side` argument of `mh_unfold()` and `mh_outline()`; in **tmap**, it is shown darker.
 - `mh_cuts()` shows which countries (or other polygons) are split by the cuts or inflated by healing, and `mh_weights(protect = )` routes the cuts around them. See the article "Thematic world maps" on the package website.
-- `mh_net(heal_method = "relax")` glues the slits instead of filling them, and also the cuts through the land, so that the land is not cut at all. See `?mh_net`.
+- By default, `mh_net()` glues the slits and the cuts through the land, and relaxes the net, so that the land is not cut at all; `heal_method = "fill"` keeps the faces rigid. See `?mh_net`.
 - `mh_net(angle = )` rotates the net, e.g. to fit a landscape page.
 - New articles on the package website: "Thematic world maps" and "Ocean maps".

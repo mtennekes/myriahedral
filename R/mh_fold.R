@@ -10,7 +10,9 @@
 #' turns toward the center face, so that the flat net is seen from above, with
 #' the center face north up. With `t = 0`, use `tilt = 0` to view the
 #' polyhedron from the center face, and `tilt = 180` to view it from the
-#' opposite side. Spatial objects are not healed, so all slits are visible.
+#' opposite side. The gaps of filled slits (`heal_method = "fill"`) are not
+#' drawn, so these slits remain visible. In a relaxed net (the default), the faces are deformed
+#' gradually, so that the glued slits close at the end of the unfolding.
 #'
 #' @param net A myriahedral net, see [mh_net()].
 #' @param t Stage of the unfolding: from `0` (the polyhedron) to `1` (the net).

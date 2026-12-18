@@ -56,7 +56,9 @@ The polyhedron is viewed from a direction that is tilted from the center face
 turns toward the center face, so that the flat net is seen from above, with
 the center face north up. With \code{t = 0}, use \code{tilt = 0} to view the
 polyhedron from the center face, and \code{tilt = 180} to view it from the
-opposite side. Spatial objects are not healed, so all slits are visible.
+opposite side. The gaps of filled slits (\code{heal_method = "fill"}) are not
+drawn, so these slits remain visible. In a relaxed net (the default), the faces are deformed
+gradually, so that the glued slits close at the end of the unfolding.
 }
 \examples{
 net = mh_net(mh_mesh("cube", level = 0), center = c(0, 0))

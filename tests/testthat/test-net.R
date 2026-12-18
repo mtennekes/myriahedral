@@ -72,7 +72,8 @@ test_that("folding ends with the unfolded net", {
 })
 
 test_that("hidden parts are removed, and the inside can be shown", {
-	net = mh_net(mh_mesh(level = 2))
+	# rigid faces: the front and the inside add up exactly
+	net = mh_net(mh_mesh(level = 2), heal_method = "fill")
 	# at t = 0, the polyhedron is convex: the inside is not visible
 	ft = fold_tf(net, 0, 50)
 	expect_false(any(ft$visible & ft$inside))
@@ -86,6 +87,10 @@ test_that("hidden parts are removed, and the inside can be shown", {
 	u = mh_unfold(mh_land, net, t = 0.3, side = "both")
 	expect_equal(nrow(u), nrow(mh_land))
 	expect_true(all(sf::st_is_empty(mh_unfold(mh_land, net, side = "inside"))))
+	# relaxed faces: they can overlap a little while folding
+	net = mh_net(mh_mesh(level = 2))
+	a = vapply(c("front", "inside", "both"), function(s) as.numeric(sum(sf::st_area(mh_outline(net, t = 0.3, side = s)))), numeric(1))
+	expect_equal(a[["front"]] + a[["inside"]], a[["both"]], tolerance = 1e-2)
 })
 
 test_that("unfolded polygons keep all their parts while folding", {
@@ -115,19 +120,20 @@ test_that("the net can be rotated", {
 test_that("cuts through polygons are measured, and areas can be protected", {
 	skip_if_not_installed("tmap")
 	data(World, package = "tmap", envir = environment())
-	net = mh_net(mh_mesh(level = 3))
+	# rigid net with little healing, so that countries are split
+	net = mh_net(mh_mesh(level = 3), heal = 0.1, heal_method = "fill")
 	cuts = mh_cuts(World, net)
 	expect_equal(nrow(cuts), nrow(World))
 	expect_true(any(cuts$split))
 	expect_s3_class(mh_cut_lines(net), "sfc")
 	split = World[cuts$split, ]
-	net2 = mh_net(mh_mesh(level = 3), weights = mh_weights(protect = split))
+	net2 = mh_net(mh_mesh(level = 3), weights = mh_weights(protect = split), heal = 0.1, heal_method = "fill")
 	expect_lt(sum(mh_cuts(split, net2)$split), nrow(split))
 	expect_error(mh_cuts(sf::st_centroid(sf::st_geometry(World)), net))
 })
 
 test_that("healing inflates the features it crosses, and the outline is one piece", {
-	net = mh_net(mh_mesh("icosahedron", 3), heal = 0.5)
+	net = mh_net(mh_mesh("icosahedron", 3), heal = 0.5, heal_method = "fill")
 	x = mh_cuts(mh_land, net)
 	expect_true(all(x$area_ratio > 0.99, na.rm = TRUE))
 	net0 = mh_net(mh_mesh("icosahedron", 3), heal = 0)
@@ -136,7 +142,7 @@ test_that("healing inflates the features it crosses, and the outline is one piec
 })
 
 test_that("relaxed healing glues the cuts through land, with small area distortion", {
-	net = mh_net(mh_mesh("icosahedron", 3), heal_method = "relax")
+	net = mh_net(mh_mesh("icosahedron", 3))
 	expect_s3_class(net, "mh_net")
 	expect_false(is.null(net$relax))
 	x = mh_cuts(mh_land, net)
@@ -150,4 +156,6 @@ test_that("relaxed healing glues the cuts through land, with small area distorti
 	ll = xyz2ll(net$V[net$F[f, ], ])
 	expect_equal(project_face(ll, ft$tf[[f]]), project_face(ll, net$tf[[f]]), tolerance = 1e-6)
 	expect_s3_class(mh_unfold(mh_land, net, t = 0.5), "sfc")
+	# heal = 0: the rigid net
+	expect_null(mh_net(mh_mesh("icosahedron", 3), heal = 0)$relax)
 })

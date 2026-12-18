@@ -10,15 +10,18 @@
 #' edges with high weights are kept (folded), the others are cut. Cuts cannot be
 #' avoided completely: every vertex of the mesh needs a cut, so short slits
 #' remain, also in the area to keep intact. Slits that are almost closed (gap
-#' smaller than `heal` times the edge length) are healed when spatial objects
-#' are unfolded.
+#' smaller than `heal` times the edge length) are healed.
 #'
 #' Within each face, the gnomonic projection is used, so area and angle
 #' distortion is small, and decreases with the number of faces.
 #'
-#' With `heal_method = "relax"`, the slits are not filled, but glued, and the
-#' net is relaxed with an as-rigid-as-possible flattening (Liu et al., 2008).
-#' This way, the land can be kept intact completely.
+#' By default (`heal_method = "relax"`), the slits are glued, and the net is
+#' relaxed with an as-rigid-as-possible flattening (Liu et al., 2008). Also all
+#' cuts through the area that is kept intact are glued, so that this area is
+#' not cut at all. The faces are then deformed slightly. This applies to every
+#' net, whatever its mesh and weights; use `heal = 0` for the rigid net, with
+#' exactly gnomonic faces. Relaxed nets can also be animated: the deformation
+#' grows during the unfolding.
 #'
 #' A net can be used as `crs` in [tmap::tm_crs()] and [tmap::tm_shape()] (this
 #' requires **tmap** 4.5 or later). All layers, as well as
@@ -44,18 +47,20 @@
 #'   the space of a (landscape) page. Unlike the `rotation` of the mesh (see
 #'   [mh_mesh()]), this does not change the cuts.
 #' @param heal Slits with a gap smaller than `heal` times the edge length are
-#'   closed (healed). Use `0` to disable healing. See `heal_method`.
-#' @param heal_method How slits are healed. With `"fill"`, the gap of a healed
-#'   slit is filled. This adds area, so small features that are crossed by a
-#'   healed slit are inflated (see [mh_cuts()]). With `"relax"`, the two sides
-#'   of a healed slit are glued, and the net is relaxed: the faces are deformed
-#'   a little, as little as possible, so that the net is flat again. The angle
-#'   that is missing at the vertices is spread over the surrounding faces,
-#'   instead of filled. With `"relax"`, also all cuts through the area that is
-#'   kept intact are glued: the land (for weights that keep the land intact)
-#'   and the protected areas (see [mh_weights()]), so that these areas are not
-#'   cut at all. The faces are then no longer exactly gnomonic, but area
-#'   distortion stays small (within 10% for the countries of the world).
+#'   closed (healed). Use `0` to disable healing, also the gluing of the cuts
+#'   through the area that is kept intact. See `heal_method`.
+#' @param heal_method How slits are healed. With `"relax"` (the default), the
+#'   two sides of a healed slit are glued, and the net is relaxed: the faces are
+#'   deformed a little, as little as possible, so that the net is flat again.
+#'   The angle that is missing at the vertices is spread over the surrounding
+#'   faces, instead of filled. Also all cuts through the area that is kept
+#'   intact are glued: the land (for `mh_weights("land")`) and the protected
+#'   areas (see [mh_weights()]), so that these areas are not cut at all. The
+#'   faces are then no longer exactly gnomonic, but area distortion stays small
+#'   (within 10% for the countries of the world). With `"fill"`, the faces stay
+#'   rigid, and the gap of a healed slit is filled when spatial objects are
+#'   unfolded. This adds area, so small features that are crossed by a healed
+#'   slit are inflated (see [mh_cuts()]).
 #' @return An object of class `mh_net`.
 #' @references van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral
 #'   Projections. *The Cartographic Journal*, 45(1), 32--42.
@@ -65,7 +70,7 @@
 #'   27(5), 1495--1504.
 #' @example examples/mh_net.R
 #' @export
-mh_net = function(mesh = mh_mesh(), weights = mh_weights(), center = c(20, 20), angle = 0, heal = 0.1, heal_method = c("fill", "relax")) {
+mh_net = function(mesh = mh_mesh(), weights = mh_weights(), center = c(20, 20), angle = 0, heal = 0.3, heal_method = c("relax", "fill")) {
 	heal_method = match.arg(heal_method)
 	if (is.character(mesh)) mesh = mh_mesh(type = mesh)
 	if (is.character(weights)) weights = mh_weights(type = weights)
@@ -84,7 +89,7 @@ mh_net = function(mesh = mh_mesh(), weights = mh_weights(), center = c(20, 20), 
 
 .cache = new.env(parent = emptyenv())
 
-create_net = function(mesh, weights, center, angle, heal, heal_method = "fill") {
+create_net = function(mesh, weights, center, angle, heal, heal_method = "relax") {
 	V = mesh$V; F = mesh$F
 	D = mesh_dual(F)
 
@@ -125,13 +130,13 @@ create_net = function(mesh, weights, center, angle, heal, heal_method = "fill") 
 	e = ends(uf$P)
 	elen = sqrt(rowSums((V[D$v1[cut_ids], ] - V[D$v2[cut_ids], ])^2))
 	heal_it = gap(e) < heal * elen
-	if (heal_method == "relax" && length(cut_ids)) {
+	Q = NULL
+	if (heal_method == "relax" && heal > 0 && length(cut_ids)) {
 		# also glue the cuts through the area that is kept intact
 		ga = if (is.function(weights$glue)) weights$glue() else NULL
 		if (!is.null(ga)) heal_it = heal_it | edge_fraction(V, D[cut_ids, ], ga, k = 20) > 0
 		# glue the healed slits and relax the net (see relax_net); after relaxing, other
 		# slits can be almost closed (e.g. in enclosed seas): glue these as well
-		Q = NULL
 		for (pass in 1:3) {
 			if (!any(heal_it)) break
 			Q = relax_net(F, uf$P, D, c(which(kept), cut_ids[heal_it]), root)

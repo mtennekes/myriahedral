@@ -21,10 +21,10 @@ In most world maps, the land is in the middle, and the oceans are cut into piece
 
 ## The net
 
-With `mh_weights("ocean")`, the cuts run through the land. As in maps of the land, `heal = 0.5` with `heal_method = "relax"` closes most of the slits, in this case the slits that run from the coasts into the oceans, without adding area (see the article "Thematic world maps"). The `center` is in the Western Pacific, and a small `angle` makes the map fit a landscape page:
+With `mh_weights("ocean")`, the cuts run through the land. A larger `heal = 0.5` closes most of the slits, in this case the slits that run from the coasts into the oceans, without adding area (see the article "Thematic world maps"). The `center` is in the Western Pacific, and a small `angle` makes the map fit a landscape page:
 
 ```{r net}
-net = mh_net(weights = "ocean", center = c(120, -10), angle = 7, heal = 0.5, heal_method = "relax")
+net = mh_net(weights = "ocean", center = c(120, -10), angle = 7, heal = 0.5)
 tm_shape(World) +
 	tm_polygons(fill = "#F5EAC8", col = NULL) +
 	tm_crs(net) +
@@ -109,4 +109,4 @@ tm_shape(World_rivers) +
 			  outer.margins = 0, inner.margins = 0)
 ```
 
-To check how far the cuts run through the land, use `mh_cuts()` with polygons on land, e.g. the countries, as in the article "Thematic world maps". In an ocean map, most countries are cut. A few countries of interest can be kept intact with `mh_weights(protect = )`: with `heal_method = "relax"`, the cuts through them are glued.
+To check how far the cuts run through the land, use `mh_cuts()` with polygons on land, e.g. the countries, as in the article "Thematic world maps". In an ocean map, most countries are cut. A few countries of interest can be kept intact with `mh_weights(protect = )`: the cuts through them are glued.
