@@ -269,6 +269,24 @@ tm_shape(World) +
 
 ![](world_maps_files/figure-html/life_exp-1.png)
 
+The same map, animated: with `tm_crs(net, animate = TRUE)`, the globe is
+unfolded into the net. The relaxed net is unfolded as well: the faces
+are deformed gradually, so that the glued cuts close at the end. Here,
+40 frames are played forward and backward:
+
+``` r
+
+tm_shape(World) +
+    tm_polygons(fill = "life_exp", fill.scale = tm_scale_intervals(values = "brewer.yl_gn_bu"),
+                fill.legend = tm_legend("Life expectancy", position = tm_pos_in("left", "bottom"))) +
+    tm_crs(net, animate = TRUE) +
+    tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
+              space.color = "white", frame = FALSE, outer.margins = 0, inner.margins = 0) +
+    tm_animate_fast(nframes = 40, fps = 12, play = "pingpong", dpr = 1)
+```
+
+![](world_maps_files/figure-html/life_exp_anim-1.gif)
+
 The largest cities of the world:
 
 ``` r
