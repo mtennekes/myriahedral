@@ -120,7 +120,9 @@ drawn like the other edges.</p></dd>
 turns toward the center face, so that the flat net is seen from above, with
 the center face north up. With <code>t = 0</code>, use <code>tilt = 0</code> to view the
 polyhedron from the center face, and <code>tilt = 180</code> to view it from the
-opposite side. Spatial objects are not healed, so all slits are visible.</p>
+opposite side. The gaps of filled slits (<code>heal_method = "fill"</code>) are not
+drawn, so these slits remain visible. In a relaxed net (the default), the faces are deformed
+gradually, so that the glued slits close at the end of the unfolding.</p>
     </div>
 
     <div class="section level2">

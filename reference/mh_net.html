@@ -58,8 +58,8 @@ directly as <code>crs</code> in <strong>tmap</strong> (see details).</p>
 <span>  weights <span class="op">=</span> <span class="fu"><a href="mh_weights.html">mh_weights</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">20</span>, <span class="fl">20</span><span class="op">)</span>,</span>
 <span>  angle <span class="op">=</span> <span class="fl">0</span>,</span>
-<span>  heal <span class="op">=</span> <span class="fl">0.1</span>,</span>
-<span>  heal_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fill"</span>, <span class="st">"relax"</span><span class="op">)</span></span>
+<span>  heal <span class="op">=</span> <span class="fl">0.3</span>,</span>
+<span>  heal_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"relax"</span>, <span class="st">"fill"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'mh_net'</span></span>
@@ -96,21 +96,23 @@ the space of a (landscape) page. Unlike the <code>rotation</code> of the mesh (s
 
 <dt id="arg-heal">heal<a class="anchor" aria-label="anchor" href="#arg-heal"></a></dt>
 <dd><p>Slits with a gap smaller than <code>heal</code> times the edge length are
-closed (healed). Use <code>0</code> to disable healing. See <code>heal_method</code>.</p></dd>
+closed (healed). Use <code>0</code> to disable healing, also the gluing of the cuts
+through the area that is kept intact. See <code>heal_method</code>.</p></dd>
 
 
 <dt id="arg-heal-method">heal_method<a class="anchor" aria-label="anchor" href="#arg-heal-method"></a></dt>
-<dd><p>How slits are healed. With <code>"fill"</code>, the gap of a healed
-slit is filled. This adds area, so small features that are crossed by a
-healed slit are inflated (see <code><a href="mh_cuts.html">mh_cuts()</a></code>). With <code>"relax"</code>, the two sides
-of a healed slit are glued, and the net is relaxed: the faces are deformed
-a little, as little as possible, so that the net is flat again. The angle
-that is missing at the vertices is spread over the surrounding faces,
-instead of filled. With <code>"relax"</code>, also all cuts through the area that is
-kept intact are glued: the land (for weights that keep the land intact)
-and the protected areas (see <code><a href="mh_weights.html">mh_weights()</a></code>), so that these areas are not
-cut at all. The faces are then no longer exactly gnomonic, but area
-distortion stays small (within 10% for the countries of the world).</p></dd>
+<dd><p>How slits are healed. With <code>"relax"</code> (the default), the
+two sides of a healed slit are glued, and the net is relaxed: the faces are
+deformed a little, as little as possible, so that the net is flat again.
+The angle that is missing at the vertices is spread over the surrounding
+faces, instead of filled. Also all cuts through the area that is kept
+intact are glued: the land (for <code>mh_weights("land")</code>) and the protected
+areas (see <code><a href="mh_weights.html">mh_weights()</a></code>), so that these areas are not cut at all. The
+faces are then no longer exactly gnomonic, but area distortion stays small
+(within 10% for the countries of the world). With <code>"fill"</code>, the faces stay
+rigid, and the gap of a healed slit is filled when spatial objects are
+unfolded. This adds area, so small features that are crossed by a healed
+slit are inflated (see <code><a href="mh_cuts.html">mh_cuts()</a></code>).</p></dd>
 
 
 <dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
@@ -135,13 +137,16 @@ distortion stays small (within 10% for the countries of the world).</p></dd>
 edges with high weights are kept (folded), the others are cut. Cuts cannot be
 avoided completely: every vertex of the mesh needs a cut, so short slits
 remain, also in the area to keep intact. Slits that are almost closed (gap
-smaller than <code>heal</code> times the edge length) are healed when spatial objects
-are unfolded.</p>
+smaller than <code>heal</code> times the edge length) are healed.</p>
 <p>Within each face, the gnomonic projection is used, so area and angle
 distortion is small, and decreases with the number of faces.</p>
-<p>With <code>heal_method = "relax"</code>, the slits are not filled, but glued, and the
-net is relaxed with an as-rigid-as-possible flattening (Liu et al., 2008).
-This way, the land can be kept intact completely.</p>
+<p>By default (<code>heal_method = "relax"</code>), the slits are glued, and the net is
+relaxed with an as-rigid-as-possible flattening (Liu et al., 2008). Also all
+cuts through the area that is kept intact are glued, so that this area is
+not cut at all. The faces are then deformed slightly. This applies to every
+net, whatever its mesh and weights; use <code>heal = 0</code> for the rigid net, with
+exactly gnomonic faces. Relaxed nets can also be animated: the deformation
+grows during the unfolding.</p>
 <p>A net can be used as <code>crs</code> in <code><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tmap::tm_crs()</a></code> and <code><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tmap::tm_shape()</a></code> (this
 requires <strong>tmap</strong> 4.5 or later). All layers, as well as
 graticules, are then unfolded with the net:</p>
@@ -167,7 +172,7 @@ Local/Global Approach to Mesh Parameterization. <em>Computer Graphics Forum</em>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Myriahedral net</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   mesh:    icosahedron level 4 (5120 faces)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   weights: land intact</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   cuts:    2561 of 7680 edges (1961 healed)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cuts:    2561 of 7680 edges (2276 glued)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   center:  20, 20</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="mh_net-1.png" alt="" width="700" height="433"></span>

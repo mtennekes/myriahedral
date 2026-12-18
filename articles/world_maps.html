@@ -142,9 +142,11 @@ Pacific, the Americas are on the other side:</p>
 <p><code><a href="../reference/mh_cuts.html">mh_cuts()</a></code> measures how far the <em>open</em> cuts run
 through each country. Cuts that are healed (see below) are closed in the
 map, so they do not count. A country is <em>split</em> when an open cut
-runs through it for more than 10 km.</p>
+runs through it for more than 10 km. To show where the cuts are, we
+first use a net with little healing (<code>heal = 0.1</code>,
+filled):</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span>, heal <span class="op">=</span> <span class="fl">0.1</span>, heal_method <span class="op">=</span> <span class="st">"fill"</span><span class="op">)</span></span>
 <span><span class="va">World</span><span class="op">$</span><span class="va">split</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">World</span>, <span class="va">net</span><span class="op">)</span><span class="op">$</span><span class="va">split</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"intact"</span>, <span class="st">"split"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">World</span><span class="op">$</span><span class="va">name</span><span class="op">[</span><span class="va">World</span><span class="op">$</span><span class="va">split</span> <span class="op">==</span> <span class="st">"split"</span><span class="op">]</span></span>
 <span><span class="co">#&gt;  [1] "Azerbaijan" "Bangladesh" "Brazil"     "Bulgaria"   "Canada"    </span></span>
@@ -177,29 +179,31 @@ coast into the land. Most of them are almost closed: they are
 vertices, deep inside large countries such as Russia, China, Canada and
 Kazakhstan, are wider, and remain open.</li>
 </ol>
-<p>Rotating the mesh moves the cuts. We tried 30 random rotations: the
-number of split countries ranged from 15 to 29. Finer meshes (level 5)
-and other polyhedra gave similar or higher numbers. So the rotation
-matters, but no rotation keeps all countries intact, because the
-enclosed seas always have to be reached.</p>
+<p>Rotating the mesh moves the cuts. With this net, we tried 30 random
+rotations: the number of split countries ranged from 15 to 29. Finer
+meshes (level 5) and other polyhedra gave similar or higher numbers. So
+the rotation matters, but no rotation keeps all countries intact,
+because the enclosed seas always have to be reached.</p>
 </div>
 <div class="section level2">
 <h2 id="healing">Healing<a class="anchor" aria-label="anchor" href="#healing"></a>
 </h2>
 <p>A slit is healed when its gap is smaller than <code>heal</code> times
-the edge length (by default <code>0.1</code>). There are two methods to
-heal a slit (<code>heal_method</code>).</p>
+the edge length (by default <code>0.3</code>). There are two methods to
+heal a slit (<code>heal_method</code>): filling and relaxing (the
+default).</p>
 <div class="section level3">
 <h3 id="filling">Filling<a class="anchor" aria-label="anchor" href="#filling"></a>
 </h3>
-<p>By default, the gap is filled, so that the land on both sides is
-connected again. But the filling adds area that does not exist on the
-globe. Without healing, the projection is nearly equal-area: every
-country keeps its area within 0.2%. With healing, a country that is
-crossed by a healed slit becomes larger. For large countries this is
-negligible, but a small country can be inflated considerably.
-<code><a href="../reference/mh_cuts.html">mh_cuts()</a></code> also returns the <code>area_ratio</code>: the
-area in the map divided by the area on the globe.</p>
+<p>With <code>heal_method = "fill"</code>, the gap is filled, so that
+the land on both sides is connected again. But the filling adds area
+that does not exist on the globe. Without healing, the projection is
+nearly equal-area: every country keeps its area within 0.2%. With
+healing, a country that is crossed by a healed slit becomes larger. For
+large countries this is negligible, but a small country can be inflated
+considerably. <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code> also returns the
+<code>area_ratio</code>: the area in the map divided by the area on the
+globe.</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">heal_stats</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">heal</span>, <span class="va">heal_method</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">heal</span>, <span class="kw">function</span><span class="op">(</span><span class="va">h</span><span class="op">)</span> <span class="op">{</span></span>
@@ -222,11 +226,11 @@ because a wide slit through the Bab-el-Mandeb is filled.</p>
 <div class="section level3">
 <h3 id="relaxing">Relaxing<a class="anchor" aria-label="anchor" href="#relaxing"></a>
 </h3>
-<p>With <code>heal_method = "relax"</code>, the two sides of a healed
-slit are glued instead, and the net is <em>relaxed</em>: the faces are
-deformed slightly, as little as possible, until the net is flat again.
-The angle that is missing at the vertices is not filled in one place,
-but spread over the surrounding faces.</p>
+<p>With <code>heal_method = "relax"</code> (the default), the two sides
+of a healed slit are glued instead, and the net is <em>relaxed</em>: the
+faces are deformed slightly, as little as possible, until the net is
+flat again. The angle that is missing at the vertices is not filled in
+one place, but spread over the surrounding faces.</p>
 <p>Since this costs only a little distortion, much more can be glued:
 all cuts through the land are glued, whatever their width, so also the
 cuts across the straits toward the enclosed seas. On a sphere, the angle
@@ -235,14 +239,13 @@ Mediterranean, this is only about 3.5 degrees in total, which is easily
 spread over the surrounding land. The cuts that remain open run through
 the oceans only.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">heal_stats</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.1</span>, <span class="fl">0.3</span><span class="op">)</span>, <span class="st">"relax"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu">heal_stats</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.1</span>, <span class="fl">0.3</span><span class="op">)</span>, <span class="st">"relax"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   heal split off_5pct min_ratio max_ratio</span></span>
-<span><span class="co">#&gt; 1  0.0     1        2      0.95      1.10</span></span>
-<span><span class="co">#&gt; 2  0.1     1       12      0.95      1.08</span></span>
-<span><span class="co">#&gt; 3  0.3     0       19      0.94      1.08</span></span></code></pre></div>
+<span><span class="co">#&gt; 1  0.1     1       12      0.95      1.08</span></span>
+<span><span class="co">#&gt; 2  0.3     0       19      0.94      1.08</span></span></code></pre></div>
 <p>With <code>heal = 0.3</code>, no country is split, and the area of
 every country is within 10% of its true area, most of them within 5%.
-This is the net that we recommend for thematic world maps.</p>
+This is the default.</p>
 <p>The difference, zoomed in on the region from the Mediterranean to the
 Arabian Sea. The dark lines are the edges of the net: the cuts that are
 open.</p>
@@ -258,8 +261,8 @@ open.</p>
 <span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>frame <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tmap_arrange.html" class="external-link">tmap_arrange</a></span><span class="op">(</span></span>
-<span>    <span class="fu">map_region</span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span>, heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="st">"heal = 0.5, filled"</span><span class="op">)</span>,</span>
-<span>    <span class="fu">map_region</span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span>, heal <span class="op">=</span> <span class="fl">0.3</span>, heal_method <span class="op">=</span> <span class="st">"relax"</span><span class="op">)</span>, <span class="st">"heal = 0.3, relaxed"</span><span class="op">)</span>,</span>
+<span>    <span class="fu">map_region</span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span>, heal <span class="op">=</span> <span class="fl">0.5</span>, heal_method <span class="op">=</span> <span class="st">"fill"</span><span class="op">)</span>, <span class="st">"heal = 0.5, filled"</span><span class="op">)</span>,</span>
+<span>    <span class="fu">map_region</span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>, <span class="st">"heal = 0.3, relaxed (default)"</span><span class="op">)</span>,</span>
 <span>    ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <p><img src="world_maps_files/figure-html/compare-1.png" class="r-plt" alt="" width="672"></p>
 <p>The relaxed net is no longer exactly gnomonic within each face, but
@@ -270,11 +273,11 @@ visible kinks.</p>
 <div class="section level2">
 <h2 id="thematic-maps">Thematic maps<a class="anchor" aria-label="anchor" href="#thematic-maps"></a>
 </h2>
-<p>For the thematic maps, we use the relaxed net with the center in
-Europe. The maps are as wide as the page; their height follows from the
-shape of the net:</p>
+<p>For the thematic maps, we use the default (relaxed) net with the
+center in Europe. The maps are as wide as the page; their height follows
+from the shape of the net:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span>, heal <span class="op">=</span> <span class="fl">0.3</span>, heal_method <span class="op">=</span> <span class="st">"relax"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">b</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_outline</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">asp</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="op">(</span><span class="va">b</span><span class="op">[</span><span class="st">"ymax"</span><span class="op">]</span> <span class="op">-</span> <span class="va">b</span><span class="op">[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">b</span><span class="op">[</span><span class="st">"xmax"</span><span class="op">]</span> <span class="op">-</span> <span class="va">b</span><span class="op">[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">asp</span></span>
@@ -286,7 +289,7 @@ left.</p>
 <p>A choropleth of life expectancy:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"life_exp"</span>, fill.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_intervals.html" class="external-link">tm_scale_intervals</a></span><span class="op">(</span>values <span class="op">=</span> <span class="st">"brewer.rd_yl_gn"</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"life_exp"</span>, fill.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_intervals.html" class="external-link">tm_scale_intervals</a></span><span class="op">(</span>values <span class="op">=</span> <span class="st">"brewer.yl_gn_bu"</span><span class="op">)</span>,</span>
 <span>                fill.legend <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_legend.html" class="external-link">tm_legend</a></span><span class="op">(</span><span class="st">"Life expectancy"</span>, position <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_in</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"bottom"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"grey60"</span>, bg.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>,</span>
@@ -309,8 +312,8 @@ left.</p>
 </h2>
 <p>With <code>mh_weights(protect = )</code>, the edges inside the given
 polygons get an extra weight, so the cuts are routed around them where
-possible. With <code>heal_method = "relax"</code>, the cuts through
-protected areas are glued as well. This is useful when the land is not
+possible. The cuts through protected areas are glued as well (unless
+<code>heal_method = "fill"</code>). This is useful when the land is not
 kept intact, as in ocean maps (see the article “Ocean maps”): protect a
 country, and it is not cut. Check the result with
 <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code>.</p>
@@ -319,9 +322,8 @@ country, and it is not cut. Check the result with
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
 </h2>
 <ul>
-<li>For thematic world maps, use the default mesh and weights, with
-<code>heal = 0.3</code> and <code>heal_method = "relax"</code>. Then no
-country is split, and areas are within 10%.</li>
+<li>For thematic world maps, the defaults work well: no country is
+split, and areas are within 10%.</li>
 <li>Use <code>center</code> to choose the region that is shown north up,
 and <code>angle</code> to fit the map on the page.</li>
 <li>Use the shape of the net to set the size of the figure, and place

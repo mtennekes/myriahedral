@@ -78,14 +78,13 @@ how to make such a map with <strong>tmap</strong> (see the article
 <h2 id="the-net">The net<a class="anchor" aria-label="anchor" href="#the-net"></a>
 </h2>
 <p>With <code>mh_weights("ocean")</code>, the cuts run through the land.
-As in maps of the land, <code>heal = 0.5</code> with
-<code>heal_method = "relax"</code> closes most of the slits, in this
-case the slits that run from the coasts into the oceans, without adding
-area (see the article “Thematic world maps”). The <code>center</code> is
-in the Western Pacific, and a small <code>angle</code> makes the map fit
-a landscape page:</p>
+A larger <code>heal = 0.5</code> closes most of the slits, in this case
+the slits that run from the coasts into the oceans, without adding area
+(see the article “Thematic world maps”). The <code>center</code> is in
+the Western Pacific, and a small <code>angle</code> makes the map fit a
+landscape page:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="st">"ocean"</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="op">-</span><span class="fl">10</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">7</span>, heal <span class="op">=</span> <span class="fl">0.5</span>, heal_method <span class="op">=</span> <span class="st">"relax"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="st">"ocean"</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="op">-</span><span class="fl">10</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">7</span>, heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#F5EAC8"</span>, col <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="op">+</span></span>
@@ -180,8 +179,8 @@ rivers flow into the oceans:</p>
 <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code> with polygons on land, e.g. the countries, as in
 the article “Thematic world maps”. In an ocean map, most countries are
 cut. A few countries of interest can be kept intact with
-<code>mh_weights(protect = )</code>: with
-<code>heal_method = "relax"</code>, the cuts through them are glued.</p>
+<code>mh_weights(protect = )</code>: the cuts through them are
+glued.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

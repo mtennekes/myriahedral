@@ -92,10 +92,12 @@ tmap_arrange(
 measures how far the *open* cuts run through each country. Cuts that are
 healed (see below) are closed in the map, so they do not count. A
 country is *split* when an open cut runs through it for more than 10 km.
+To show where the cuts are, we first use a net with little healing
+(`heal = 0.1`, filled):
 
 ``` r
 
-net = mh_net(center = c(10, 50), angle = 20)
+net = mh_net(center = c(10, 50), angle = 20, heal = 0.1, heal_method = "fill")
 World$split = factor(mh_cuts(World, net)$split, levels = c(FALSE, TRUE), labels = c("intact", "split"))
 World$name[World$split == "split"]
 #>  [1] "Azerbaijan" "Bangladesh" "Brazil"     "Bulgaria"   "Canada"    
@@ -132,25 +134,25 @@ placed in the oceans as much as possible.
     large countries such as Russia, China, Canada and Kazakhstan, are
     wider, and remain open.
 
-Rotating the mesh moves the cuts. We tried 30 random rotations: the
-number of split countries ranged from 15 to 29. Finer meshes (level 5)
-and other polyhedra gave similar or higher numbers. So the rotation
-matters, but no rotation keeps all countries intact, because the
-enclosed seas always have to be reached.
+Rotating the mesh moves the cuts. With this net, we tried 30 random
+rotations: the number of split countries ranged from 15 to 29. Finer
+meshes (level 5) and other polyhedra gave similar or higher numbers. So
+the rotation matters, but no rotation keeps all countries intact,
+because the enclosed seas always have to be reached.
 
 ## Healing
 
 A slit is healed when its gap is smaller than `heal` times the edge
-length (by default `0.1`). There are two methods to heal a slit
-(`heal_method`).
+length (by default `0.3`). There are two methods to heal a slit
+(`heal_method`): filling and relaxing (the default).
 
 ### Filling
 
-By default, the gap is filled, so that the land on both sides is
-connected again. But the filling adds area that does not exist on the
-globe. Without healing, the projection is nearly equal-area: every
-country keeps its area within 0.2%. With healing, a country that is
-crossed by a healed slit becomes larger. For large countries this is
+With `heal_method = "fill"`, the gap is filled, so that the land on both
+sides is connected again. But the filling adds area that does not exist
+on the globe. Without healing, the projection is nearly equal-area:
+every country keeps its area within 0.2%. With healing, a country that
+is crossed by a healed slit becomes larger. For large countries this is
 negligible, but a small country can be inflated considerably.
 [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md) also
 returns the `area_ratio`: the area in the map divided by the area on the
@@ -180,11 +182,11 @@ the Bab-el-Mandeb is filled.
 
 ### Relaxing
 
-With `heal_method = "relax"`, the two sides of a healed slit are glued
-instead, and the net is *relaxed*: the faces are deformed slightly, as
-little as possible, until the net is flat again. The angle that is
-missing at the vertices is not filled in one place, but spread over the
-surrounding faces.
+With `heal_method = "relax"` (the default), the two sides of a healed
+slit are glued instead, and the net is *relaxed*: the faces are deformed
+slightly, as little as possible, until the net is flat again. The angle
+that is missing at the vertices is not filled in one place, but spread
+over the surrounding faces.
 
 Since this costs only a little distortion, much more can be glued: all
 cuts through the land are glued, whatever their width, so also the cuts
@@ -196,16 +198,15 @@ the oceans only.
 
 ``` r
 
-heal_stats(c(0, 0.1, 0.3), "relax")
+heal_stats(c(0.1, 0.3), "relax")
 #>   heal split off_5pct min_ratio max_ratio
-#> 1  0.0     1        2      0.95      1.10
-#> 2  0.1     1       12      0.95      1.08
-#> 3  0.3     0       19      0.94      1.08
+#> 1  0.1     1       12      0.95      1.08
+#> 2  0.3     0       19      0.94      1.08
 ```
 
 With `heal = 0.3`, no country is split, and the area of every country is
-within 10% of its true area, most of them within 5%. This is the net
-that we recommend for thematic world maps.
+within 10% of its true area, most of them within 5%. This is the
+default.
 
 The difference, zoomed in on the region from the Mediterranean to the
 Arabian Sea. The dark lines are the edges of the net: the cuts that are
@@ -224,8 +225,8 @@ map_region = function(net, title) {
         tm_layout(frame = FALSE)
 }
 tmap_arrange(
-    map_region(mh_net(center = c(10, 50), angle = 20, heal = 0.5), "heal = 0.5, filled"),
-    map_region(mh_net(center = c(10, 50), angle = 20, heal = 0.3, heal_method = "relax"), "heal = 0.3, relaxed"),
+    map_region(mh_net(center = c(10, 50), angle = 20, heal = 0.5, heal_method = "fill"), "heal = 0.5, filled"),
+    map_region(mh_net(center = c(10, 50), angle = 20), "heal = 0.3, relaxed (default)"),
     ncol = 2)
 ```
 
@@ -237,13 +238,13 @@ kinks.
 
 ## Thematic maps
 
-For the thematic maps, we use the relaxed net with the center in Europe.
-The maps are as wide as the page; their height follows from the shape of
-the net:
+For the thematic maps, we use the default (relaxed) net with the center
+in Europe. The maps are as wide as the page; their height follows from
+the shape of the net:
 
 ``` r
 
-net = mh_net(center = c(10, 50), angle = 20, heal = 0.3, heal_method = "relax")
+net = mh_net(center = c(10, 50), angle = 20)
 b = sf::st_bbox(mh_outline(net))
 asp = unname((b["ymax"] - b["ymin"]) / (b["xmax"] - b["xmin"]))
 asp
@@ -259,7 +260,7 @@ A choropleth of life expectancy:
 ``` r
 
 tm_shape(World) +
-    tm_polygons(fill = "life_exp", fill.scale = tm_scale_intervals(values = "brewer.rd_yl_gn"),
+    tm_polygons(fill = "life_exp", fill.scale = tm_scale_intervals(values = "brewer.yl_gn_bu"),
                 fill.legend = tm_legend("Life expectancy", position = tm_pos_in("left", "bottom"))) +
     tm_crs(net) +
     tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
@@ -287,17 +288,16 @@ tm_shape(metro) +
 ## Protecting areas
 
 With `mh_weights(protect = )`, the edges inside the given polygons get
-an extra weight, so the cuts are routed around them where possible. With
-`heal_method = "relax"`, the cuts through protected areas are glued as
-well. This is useful when the land is not kept intact, as in ocean maps
-(see the article “Ocean maps”): protect a country, and it is not cut.
-Check the result with
+an extra weight, so the cuts are routed around them where possible. The
+cuts through protected areas are glued as well (unless
+`heal_method = "fill"`). This is useful when the land is not kept
+intact, as in ocean maps (see the article “Ocean maps”): protect a
+country, and it is not cut. Check the result with
 [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md).
 
 ## Summary
 
-- For thematic world maps, use the default mesh and weights, with
-  `heal = 0.3` and `heal_method = "relax"`. Then no country is split,
+- For thematic world maps, the defaults work well: no country is split,
   and areas are within 10%.
 - Use `center` to choose the region that is shown north up, and `angle`
   to fit the map on the page.

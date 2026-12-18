@@ -18,8 +18,8 @@ mh_net(
   weights = mh_weights(),
   center = c(20, 20),
   angle = 0,
-  heal = 0.1,
-  heal_method = c("fill", "relax")
+  heal = 0.3,
+  heal_method = c("relax", "fill")
 )
 
 # S3 method for class 'mh_net'
@@ -59,25 +59,26 @@ plot(x, col_land = "#F5EAC8", col_ocean = "#4A84B8", ...)
 - heal:
 
   Slits with a gap smaller than `heal` times the edge length are closed
-  (healed). Use `0` to disable healing. See `heal_method`.
+  (healed). Use `0` to disable healing, also the gluing of the cuts
+  through the area that is kept intact. See `heal_method`.
 
 - heal_method:
 
-  How slits are healed. With `"fill"`, the gap of a healed slit is
-  filled. This adds area, so small features that are crossed by a healed
-  slit are inflated (see
-  [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)).
-  With `"relax"`, the two sides of a healed slit are glued, and the net
-  is relaxed: the faces are deformed a little, as little as possible, so
-  that the net is flat again. The angle that is missing at the vertices
-  is spread over the surrounding faces, instead of filled. With
-  `"relax"`, also all cuts through the area that is kept intact are
-  glued: the land (for weights that keep the land intact) and the
+  How slits are healed. With `"relax"` (the default), the two sides of a
+  healed slit are glued, and the net is relaxed: the faces are deformed
+  a little, as little as possible, so that the net is flat again. The
+  angle that is missing at the vertices is spread over the surrounding
+  faces, instead of filled. Also all cuts through the area that is kept
+  intact are glued: the land (for `mh_weights("land")`) and the
   protected areas (see
   [`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md)),
   so that these areas are not cut at all. The faces are then no longer
   exactly gnomonic, but area distortion stays small (within 10% for the
-  countries of the world).
+  countries of the world). With `"fill"`, the faces stay rigid, and the
+  gap of a healed slit is filled when spatial objects are unfolded. This
+  adds area, so small features that are crossed by a healed slit are
+  inflated (see
+  [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)).
 
 - x:
 
@@ -102,15 +103,19 @@ The edges that are cut are chosen with a maximum spanning tree on the
 faces: edges with high weights are kept (folded), the others are cut.
 Cuts cannot be avoided completely: every vertex of the mesh needs a cut,
 so short slits remain, also in the area to keep intact. Slits that are
-almost closed (gap smaller than `heal` times the edge length) are healed
-when spatial objects are unfolded.
+almost closed (gap smaller than `heal` times the edge length) are
+healed.
 
 Within each face, the gnomonic projection is used, so area and angle
 distortion is small, and decreases with the number of faces.
 
-With `heal_method = "relax"`, the slits are not filled, but glued, and
-the net is relaxed with an as-rigid-as-possible flattening (Liu et al.,
-2008). This way, the land can be kept intact completely.
+By default (`heal_method = "relax"`), the slits are glued, and the net
+is relaxed with an as-rigid-as-possible flattening (Liu et al., 2008).
+Also all cuts through the area that is kept intact are glued, so that
+this area is not cut at all. The faces are then deformed slightly. This
+applies to every net, whatever its mesh and weights; use `heal = 0` for
+the rigid net, with exactly gnomonic faces. Relaxed nets can also be
+animated: the deformation grows during the unfolding.
 
 A net can be used as `crs` in
 [`tmap::tm_crs()`](https://r-tmap.github.io/tmap/reference/tm_crs.html)
@@ -144,7 +149,7 @@ net
 #> Myriahedral net
 #>   mesh:    icosahedron level 4 (5120 faces)
 #>   weights: land intact
-#>   cuts:    2561 of 7680 edges (1961 healed)
+#>   cuts:    2561 of 7680 edges (2276 glued)
 #>   center:  20, 20
 plot(net)
 

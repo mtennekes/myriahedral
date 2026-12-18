@@ -46,8 +46,7 @@
 <li>During the unfolding, hidden parts are removed, and the inside of the faces can be shown with the <code>side</code> argument of <code><a href="../reference/mh_unfold.html">mh_unfold()</a></code> and <code><a href="../reference/mh_outline.html">mh_outline()</a></code>; in <strong>tmap</strong>, it is shown darker.</li>
 <li>
 <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code> shows which countries (or other polygons) are split by the cuts or inflated by healing, and <code>mh_weights(protect = )</code> routes the cuts around them. See the article “Thematic world maps” on the package website.</li>
-<li>
-<code>mh_net(heal_method = "relax")</code> glues the slits instead of filling them, and also the cuts through the land, so that the land is not cut at all. See <code><a href="../reference/mh_net.html">?mh_net</a></code>.</li>
+<li>By default, <code><a href="../reference/mh_net.html">mh_net()</a></code> glues the slits and the cuts through the land, and relaxes the net, so that the land is not cut at all; <code>heal_method = "fill"</code> keeps the faces rigid. See <code><a href="../reference/mh_net.html">?mh_net</a></code>.</li>
 <li>
 <code>mh_net(angle = )</code> rotates the net, e.g. to fit a landscape page.</li>
 <li>New articles on the package website: “Thematic world maps” and “Ocean maps”.</li>

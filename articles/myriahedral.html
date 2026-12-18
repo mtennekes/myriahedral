@@ -121,8 +121,8 @@ parent in the tree, by rotating it around their shared edge.</p>
 are unavoidable also in the parts that should be kept intact. These
 <em>slits</em> are very narrow: the faces around a vertex almost fill a
 full circle. Slits that are almost closed are therefore closed again
-(<em>healed</em>): either the gap is filled, or the two sides are glued
-and the faces around it are deformed slightly (<em>relaxed</em>).</p>
+(<em>healed</em>): by default, the two sides are glued and the faces
+around them are deformed slightly (<em>relaxed</em>).</p>
 <div class="section level3">
 <h3 id="the-mesh-on-the-earth">The mesh on the earth<a class="anchor" aria-label="anchor" href="#the-mesh-on-the-earth"></a>
 </h3>
@@ -311,16 +311,16 @@ on a landscape page. <code>rotation</code> (in <code><a href="../reference/mh_me
 rotates the polyhedron before the earth is projected, which changes all
 faces and therefore the cuts. <code>heal</code> controls which slits are
 closed: those with a gap smaller than <code>heal</code> times the edge
-length (use <code>0</code> to see all slits). With
-<code>heal_method = "fill"</code> (the default), the gaps are filled;
-with <code>heal_method = "relax"</code>, the slits are glued, and the
-net is relaxed. With <code>"relax"</code>, all cuts through the land are
-glued as well, so that the land is not cut at all.</p>
+length (use <code>0</code> to see all slits). By default
+(<code>heal_method = "relax"</code>), the slits are glued, and the net
+is relaxed. All cuts through the land are glued as well, so that the
+land is not cut at all. With <code>heal_method = "fill"</code>, the
+faces stay rigid, and the gaps are filled instead.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">oldpar</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0.1 (default)"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="fl">0.3</span>, heal_method <span class="op">=</span> <span class="st">"relax"</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0.3, relaxed"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal_method <span class="op">=</span> <span class="st">"fill"</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0.3, filled"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0.3, relaxed (default)"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="myriahedral_files/figure-html/heal-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
@@ -407,7 +407,7 @@ cannot (yet) plot data in a local coordinate reference system, remove it
 with <code>sf::st_set_crs(x, NA)</code>:</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
-<span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span>, heal <span class="op">=</span> <span class="fl">0.3</span>, heal_method <span class="op">=</span> <span class="st">"relax"</span><span class="op">)</span></span>
+<span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span><span class="op">)</span></span>
 <span><span class="va">world</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_set_crs</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_unfold.html">mh_unfold</a></span><span class="op">(</span><span class="va">World</span>, <span class="va">net</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="va">outline</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_set_crs</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_outline</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="va">grat</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_set_crs</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_graticule</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span>

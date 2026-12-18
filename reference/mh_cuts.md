@@ -75,11 +75,7 @@ if (requireNamespace("tmap", quietly = TRUE)) {
   cuts = mh_cuts(World, net)
   World$name[cuts$split]
 }
-#>  [1] "Azerbaijan" "Bangladesh" "Brazil"     "Bulgaria"   "Canada"    
-#>  [6] "Chile"      "China"      "Djibouti"   "Eritrea"    "Ethiopia"  
-#> [11] "Germany"    "India"      "Italy"      "Kazakhstan" "Morocco"   
-#> [16] "Pakistan"   "Russia"     "Somalia"    "Spain"      "Tanzania"  
-#> [21] "Turkey"     "Vietnam"    "Yemen"     
+#> character(0)
 
 plot(mh_land, col = "#F5EAC8", border = NA)
 plot(mh_cut_lines(net), col = "#C0392B", add = TRUE)

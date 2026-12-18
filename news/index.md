@@ -31,9 +31,11 @@
   inflated by healing, and `mh_weights(protect = )` routes the cuts
   around them. See the article “Thematic world maps” on the package
   website.
-- `mh_net(heal_method = "relax")` glues the slits instead of filling
-  them, and also the cuts through the land, so that the land is not cut
-  at all. See
+- By default,
+  [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md) glues
+  the slits and the cuts through the land, and relaxes the net, so that
+  the land is not cut at all; `heal_method = "fill"` keeps the faces
+  rigid. See
   [`?mh_net`](https://10mapz.com/myriahedral/reference/mh_net.md).
 - `mh_net(angle = )` rotates the net, e.g. to fit a landscape page.
 - New articles on the package website: “Thematic world maps” and “Ocean

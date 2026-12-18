@@ -67,9 +67,9 @@ around their shared edge.
 Since the cut edges must reach every vertex of the mesh, short cuts are
 unavoidable also in the parts that should be kept intact. These *slits*
 are very narrow: the faces around a vertex almost fill a full circle.
-Slits that are almost closed are therefore closed again (*healed*):
-either the gap is filled, or the two sides are glued and the faces
-around it are deformed slightly (*relaxed*).
+Slits that are almost closed are therefore closed again (*healed*): by
+default, the two sides are glued and the faces around them are deformed
+slightly (*relaxed*).
 
 ### The mesh on the earth
 
@@ -269,17 +269,17 @@ center in the region that matters most, so that it is shown north up.
 rotates the polyhedron before the earth is projected, which changes all
 faces and therefore the cuts. `heal` controls which slits are closed:
 those with a gap smaller than `heal` times the edge length (use `0` to
-see all slits). With `heal_method = "fill"` (the default), the gaps are
-filled; with `heal_method = "relax"`, the slits are glued, and the net
-is relaxed. With `"relax"`, all cuts through the land are glued as well,
-so that the land is not cut at all.
+see all slits). By default (`heal_method = "relax"`), the slits are
+glued, and the net is relaxed. All cuts through the land are glued as
+well, so that the land is not cut at all. With `heal_method = "fill"`,
+the faces stay rigid, and the gaps are filled instead.
 
 ``` r
 
 oldpar = par(mfrow = c(1, 3), mar = c(0, 0, 2, 0))
 plot(mh_net(heal = 0), main = "heal = 0")
-plot(mh_net(heal = 0.1), main = "heal = 0.1 (default)")
-plot(mh_net(heal = 0.3, heal_method = "relax"), main = "heal = 0.3, relaxed")
+plot(mh_net(heal_method = "fill"), main = "heal = 0.3, filled")
+plot(mh_net(), main = "heal = 0.3, relaxed (default)")
 ```
 
 ![](myriahedral_files/figure-html/heal-1.png)
@@ -396,7 +396,7 @@ system, remove it with `sf::st_set_crs(x, NA)`:
 ``` r
 
 library(ggplot2)
-net = mh_net(center = c(10, 50), angle = 20, heal = 0.3, heal_method = "relax")
+net = mh_net(center = c(10, 50), angle = 20)
 world = sf::st_set_crs(mh_unfold(World, net), NA)
 outline = sf::st_set_crs(mh_outline(net), NA)
 grat = sf::st_set_crs(mh_graticule(net), NA)
