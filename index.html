@@ -37,7 +37,8 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/myriahedral.html">Get started</a></li>
-<li class="nav-item"><a class="nav-link" href="articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/world_maps.html">World maps</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/ocean_maps.html">Ocean maps</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
@@ -70,7 +71,7 @@
 <span><span class="co"># development version</span></span>
 <span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"mtennekes/myriahedral"</span><span class="op">)</span></span></code></pre></div>
-<p>See the vignette “Myriahedral projections” (<code><a href="articles/myriahedral.html">vignette("myriahedral")</a></code>) for how the projections work, and which families there are.</p>
+<p>See the article <a href="https://10mapz.com/myriahedral/articles/myriahedral.html">Myriahedral projections</a> for how the projections work, and which families there are, and the articles <a href="https://10mapz.com/myriahedral/articles/world_maps.html">World maps</a> and <a href="https://10mapz.com/myriahedral/articles/ocean_maps.html">Ocean maps</a> for thematic maps.</p>
 </div>
 <div class="section level2">
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
@@ -107,7 +108,7 @@
 <li>the <strong>mesh</strong> (<code><a href="reference/mh_mesh.html">mh_mesh()</a></code>): the polyhedron on which the earth is projected. Available: the Platonic solids (<code>"tetrahedron"</code>, <code>"octahedron"</code>, <code>"cube"</code>, <code>"icosahedron"</code>, <code>"dodecahedron"</code>), optionally subdivided recursively. Planned: graticule meshes, Archimedean solids, and meshes aligned with the coast lines.</li>
 <li>the <strong>weights</strong> (<code><a href="reference/mh_weights.html">mh_weights()</a></code>): which edges of the mesh are cut. Available: <code>"land"</code> (keep the land intact), <code>"ocean"</code> (keep the oceans intact), and <code>"custom"</code> (a function of the edge coordinates). Planned: weights for graticule meshes that give polyconic, cylindric, and azimuthal layouts.</li>
 </ul>
-<p><code><a href="reference/mh_net.html">mh_net()</a></code> combines them, and unfolds the result. The families of myriahedral projections described by van Wijk (2008) are combinations of the two: e.g. a subdivided icosahedron with <code>"land"</code> weights, or a plain dodecahedron. See the vignette for an overview.</p>
+<p><code><a href="reference/mh_net.html">mh_net()</a></code> combines them, and unfolds the result. The families of myriahedral projections described by van Wijk (2008) are combinations of the two: e.g. a subdivided icosahedron with <code>"land"</code> weights, or a plain dodecahedron. See the <a href="https://10mapz.com/myriahedral/articles/myriahedral.html">introduction</a> for an overview.</p>
 <p><img src="reference/figures/dodecahedron.png" alt="World map unfolded from a dodecahedron" width="49%"><img src="reference/figures/cube.png" alt="World map unfolded from a cube" width="49%"></p>
 </div>
 <div class="section level2">

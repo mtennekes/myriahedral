@@ -58,7 +58,7 @@ This can be used to compare nets, e.g. with different rotations of the
 mesh (see
 [`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md)), and
 to choose a net in which the features of interest are not split. See the
-vignette "Thematic world maps" for an example.
+article "Thematic world maps" on the package website for an example.
 
 Features that consist of several parts, such as countries with islands
 or overseas territories, can also be torn apart along cuts through the

@@ -9,23 +9,26 @@ data(World, metro, World_rivers)
 
 In most world maps, the land is in the middle, and the oceans are cut
 into pieces at the edges of the map. A myriahedral projection can do the
-opposite: keep the oceans intact, and cut the land. This vignette shows
-how to make such a map (see the vignette “Thematic world maps” for maps
-of the land).
+opposite: keep the oceans intact, and cut the land. This article shows
+how to make such a map with **tmap** (see the article “Thematic world
+maps” for maps of the land).
 
 ## The net
 
 With `mh_weights("ocean")`, the cuts run through the land. As in maps of
-the land, a `heal` value of `0.5` closes most of the slits: in this case
-the slits that run from the coasts into the oceans. The filling adds a
-little area to the oceans near these slits (see the vignette “Thematic
-world maps”), which is negligible at this scale. The `center` is in the
-Western Pacific, and a small `angle` makes the map fit a landscape page:
+the land, `heal = 0.5` with `heal_method = "relax"` closes most of the
+slits, in this case the slits that run from the coasts into the oceans,
+without adding area (see the article “Thematic world maps”). The
+`center` is in the Western Pacific, and a small `angle` makes the map
+fit a landscape page:
 
 ``` r
 
-net = mh_net(weights = "ocean", center = c(120, -10), angle = 7, heal = 0.5)
-plot(net)
+net = mh_net(weights = "ocean", center = c(120, -10), angle = 7, heal = 0.5, heal_method = "relax")
+tm_shape(World) +
+    tm_polygons(fill = "#F5EAC8", col = NULL) +
+    tm_crs(net) +
+    tm_layout(earth_boundary = TRUE, earth_boundary.color = "#4A84B8", bg.color = "#4A84B8", frame = FALSE)
 ```
 
 ![](ocean_maps_files/figure-html/net-1.png)
@@ -80,25 +83,33 @@ oceans = sf::st_as_sf(data.frame(
 
 ## The map
 
+The map is as wide as the page, with its height following from the shape
+of the net, and the legends in empty spaces inside the map (see the
+article “Thematic world maps”):
+
+``` r
+
+b = sf::st_bbox(mh_outline(net))
+asp = unname((b["ymax"] - b["ymin"]) / (b["xmax"] - b["xmin"]))
+```
+
 ``` r
 
 tm_shape(ocean) +
     tm_polygons(fill = "distance", col = NULL,
                 fill.scale = tm_scale_continuous(values = "brewer.blues"),
-                fill.legend = tm_legend("Distance to the coast (km)")) +
+                fill.legend = tm_legend("Distance to the coast (km)", position = tm_pos_in("left", "top"),
+                                       orientation = "landscape", width = 22)) +
 tm_shape(World) +
     tm_polygons(fill = "#F5EAC8", col = "grey75", lwd = 0.5) +
 tm_shape(coastal) +
     tm_bubbles(size = "pop2020", fill = "#C0392B", col = "white",
-               size.legend = tm_legend("Coastal cities (2020)")) +
+               size.legend = tm_legend("Coastal cities (2020)", position = tm_pos_in("center", "bottom"), orientation = "landscape")) +
 tm_shape(oceans) +
     tm_text("name", size = 0.8, col = "grey20", fontface = "italic") +
     tm_crs(net) +
     tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey75", frame = FALSE,
-              legend.position = tm_pos_out("right", "center"))
-#> [plot mode] legend/component: Some components or legends are too "high" and are
-#> therefore rescaled.
-#> ℹ Set the tmap option `component.autoscale = FALSE` to disable rescaling.
+              outer.margins = 0, inner.margins = 0)
 ```
 
 ![](ocean_maps_files/figure-html/map-1.png)
@@ -122,13 +133,15 @@ tm_shape(World) +
 tm_shape(World_rivers) +
     tm_lines(col = "#4A84B8", lwd = 0.6) +
     tm_crs(net) +
-    tm_layout(earth_boundary = TRUE, earth_boundary.color = "#DCEAF5", bg.color = "#DCEAF5", frame = FALSE)
+    tm_layout(earth_boundary = TRUE, earth_boundary.color = "#DCEAF5", bg.color = "#DCEAF5", frame = FALSE,
+              outer.margins = 0, inner.margins = 0)
 ```
 
 ![](ocean_maps_files/figure-html/rivers-1.png)
 
 To check how far the cuts run through the land, use
 [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md) with
-polygons on land, e.g. the countries, as in the vignette “Thematic world
-maps”. In an ocean map, most countries are cut, so this is only useful
-for a few countries of interest.
+polygons on land, e.g. the countries, as in the article “Thematic world
+maps”. In an ocean map, most countries are cut. A few countries of
+interest can be kept intact with `mh_weights(protect = )`: with
+`heal_method = "relax"`, the cuts through them are glued.

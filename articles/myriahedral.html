@@ -34,7 +34,8 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="../articles/myriahedral.html">Get started</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/index.html">Articles</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/world_maps.html">World maps</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/ocean_maps.html">Ocean maps</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
@@ -120,7 +121,8 @@ parent in the tree, by rotating it around their shared edge.</p>
 are unavoidable also in the parts that should be kept intact. These
 <em>slits</em> are very narrow: the faces around a vertex almost fill a
 full circle. Slits that are almost closed are therefore closed again
-(<em>healed</em>) when spatial data are unfolded.</p>
+(<em>healed</em>): either the gap is filled, or the two sides are glued
+and the faces around it are deformed slightly (<em>relaxed</em>).</p>
 <div class="section level3">
 <h3 id="the-mesh-on-the-earth">The mesh on the earth<a class="anchor" aria-label="anchor" href="#the-mesh-on-the-earth"></a>
 </h3>
@@ -309,19 +311,23 @@ on a landscape page. <code>rotation</code> (in <code><a href="../reference/mh_me
 rotates the polyhedron before the earth is projected, which changes all
 faces and therefore the cuts. <code>heal</code> controls which slits are
 closed: those with a gap smaller than <code>heal</code> times the edge
-length (use <code>0</code> to see all slits).</p>
+length (use <code>0</code> to see all slits). With
+<code>heal_method = "fill"</code> (the default), the gaps are filled;
+with <code>heal_method = "relax"</code>, the slits are glued, and the
+net is relaxed. With <code>"relax"</code>, all cuts through the land are
+glued as well, so that the land is not cut at all.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">oldpar</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">oldpar</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="fl">0</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0.1 (default)"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0.1 (default)"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>heal <span class="op">=</span> <span class="fl">0.3</span>, heal_method <span class="op">=</span> <span class="st">"relax"</span><span class="op">)</span>, main <span class="op">=</span> <span class="st">"heal = 0.3, relaxed"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="myriahedral_files/figure-html/heal-1.png" class="r-plt" alt="" width="672"></p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">oldpar</span><span class="op">)</span></span></code></pre></div>
 <p>How to choose these options for a world map, and how to make sure
-that countries are not cut, is shown in the vignette “Thematic world
-maps” (<code><a href="../articles/world_maps.html">vignette("world_maps")</a></code>). Maps with the oceans in the
-middle are shown in the vignette “Ocean maps”
-(<code><a href="../articles/ocean_maps.html">vignette("ocean_maps")</a></code>).</p>
+that countries are not cut, is shown in the article <a href="world_maps.html">Thematic world maps</a>. Maps with the oceans in
+the middle are shown in the article <a href="ocean_maps.html">Ocean
+maps</a>.</p>
 <p>Nets take a few seconds to compute. They are cached during the
 session, so the same net is not computed twice.</p>
 </div>
@@ -372,11 +378,13 @@ map projection directly. All layers, as well as graticules, are
 unfolded:</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-tmap/tmap" class="external-link">tmap</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span><span class="st">"continent"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_grid.html" class="external-link">tm_graticules</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, bg.color <span class="op">=</span> <span class="st">"lightblue"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="myriahedral_files/figure-html/tmap-1.png" class="r-plt" alt="" width="672"></p>
 <p>With <code>animate = TRUE</code>, the unfolding is animated. The
 animation is configured with <code><a href="https://r-tmap.github.io/tmap/reference/tm_animate.html" class="external-link">tm_animate()</a></code> or
 <code><a href="https://r-tmap.github.io/tmap/reference/tm_animate.html" class="external-link">tm_animate_fast()</a></code>. The inside of the faces is darkened,
@@ -393,9 +401,25 @@ which can be changed with the <code>earth_back.color</code> and
 <div class="section level3">
 <h3 id="ggplot2">ggplot2<a class="anchor" aria-label="anchor" href="#ggplot2"></a>
 </h3>
-<p><strong>ggplot2</strong> cannot (yet) plot data in a local coordinate
-reference system. Remove it first,
-e.g. <code>geom_sf(data = sf::st_set_crs(x, NA))</code>.</p>
+<p>In <strong>ggplot2</strong> (and other packages), unfold the data
+first with <code><a href="../reference/mh_unfold.html">mh_unfold()</a></code>. Since <strong>ggplot2</strong>
+cannot (yet) plot data in a local coordinate reference system, remove it
+with <code>sf::st_set_crs(x, NA)</code>:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span>, heal <span class="op">=</span> <span class="fl">0.3</span>, heal_method <span class="op">=</span> <span class="st">"relax"</span><span class="op">)</span></span>
+<span><span class="va">world</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_set_crs</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_unfold.html">mh_unfold</a></span><span class="op">(</span><span class="va">World</span>, <span class="va">net</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span>
+<span><span class="va">outline</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_set_crs</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_outline</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span>
+<span><span class="va">grat</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">st_set_crs</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_graticule</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span>, <span class="cn">NA</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">outline</span>, fill <span class="op">=</span> <span class="st">"#DCEAF5"</span>, colour <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">grat</span>, colour <span class="op">=</span> <span class="st">"white"</span>, linewidth <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsf.html" class="external-link">geom_sf</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="va">life_exp</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">world</span>, colour <span class="op">=</span> <span class="st">"grey40"</span>, linewidth <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_brewer.html" class="external-link">scale_fill_distiller</a></span><span class="op">(</span><span class="st">"Life expectancy"</span>, palette <span class="op">=</span> <span class="st">"RdYlGn"</span>, direction <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggtheme.html" class="external-link">theme_void</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"inside"</span>, legend.position.inside <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.08</span>, <span class="fl">0.2</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="myriahedral_files/figure-html/ggplot2-1.png" class="r-plt" alt="" width="672"></p>
 </div>
 </div>
 <div class="section level2">

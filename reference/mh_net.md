@@ -18,7 +18,8 @@ mh_net(
   weights = mh_weights(),
   center = c(20, 20),
   angle = 0,
-  heal = 0.1
+  heal = 0.1,
+  heal_method = c("fill", "relax")
 )
 
 # S3 method for class 'mh_net'
@@ -57,11 +58,26 @@ plot(x, col_land = "#F5EAC8", col_ocean = "#4A84B8", ...)
 
 - heal:
 
-  Slits with a gap smaller than `heal` times the edge length are closed,
-  by filling the gap. Use `0` to disable healing. The filling adds area,
-  so a larger value splits fewer features, but small features that are
-  crossed by a healed slit are inflated (see
+  Slits with a gap smaller than `heal` times the edge length are closed
+  (healed). Use `0` to disable healing. See `heal_method`.
+
+- heal_method:
+
+  How slits are healed. With `"fill"`, the gap of a healed slit is
+  filled. This adds area, so small features that are crossed by a healed
+  slit are inflated (see
   [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)).
+  With `"relax"`, the two sides of a healed slit are glued, and the net
+  is relaxed: the faces are deformed a little, as little as possible, so
+  that the net is flat again. The angle that is missing at the vertices
+  is spread over the surrounding faces, instead of filled. With
+  `"relax"`, also all cuts through the area that is kept intact are
+  glued: the land (for weights that keep the land intact) and the
+  protected areas (see
+  [`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md)),
+  so that these areas are not cut at all. The faces are then no longer
+  exactly gnomonic, but area distortion stays small (within 10% for the
+  countries of the world).
 
 - x:
 
@@ -92,6 +108,10 @@ when spatial objects are unfolded.
 Within each face, the gnomonic projection is used, so area and angle
 distortion is small, and decreases with the number of faces.
 
+With `heal_method = "relax"`, the slits are not filled, but glued, and
+the net is relaxed with an as-rigid-as-possible flattening (Liu et al.,
+2008). This way, the land can be kept intact completely.
+
 A net can be used as `crs` in
 [`tmap::tm_crs()`](https://r-tmap.github.io/tmap/reference/tm_crs.html)
 and
@@ -110,6 +130,10 @@ used), so calling `mh_net()` repeatedly with the same arguments is fast.
 
 van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral Projections.
 *The Cartographic Journal*, 45(1), 32–42.
+
+Liu, L., Zhang, L., Xu, Y., Gotsman, C., and Gortler, S. J. (2008). A
+Local/Global Approach to Mesh Parameterization. *Computer Graphics
+Forum*, 27(5), 1495–1504.
 
 ## Examples
 

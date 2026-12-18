@@ -67,8 +67,9 @@ around their shared edge.
 Since the cut edges must reach every vertex of the mesh, short cuts are
 unavoidable also in the parts that should be kept intact. These *slits*
 are very narrow: the faces around a vertex almost fill a full circle.
-Slits that are almost closed are therefore closed again (*healed*) when
-spatial data are unfolded.
+Slits that are almost closed are therefore closed again (*healed*):
+either the gap is filled, or the two sides are glued and the faces
+around it are deformed slightly (*relaxed*).
 
 ### The mesh on the earth
 
@@ -268,13 +269,17 @@ center in the region that matters most, so that it is shown north up.
 rotates the polyhedron before the earth is projected, which changes all
 faces and therefore the cuts. `heal` controls which slits are closed:
 those with a gap smaller than `heal` times the edge length (use `0` to
-see all slits).
+see all slits). With `heal_method = "fill"` (the default), the gaps are
+filled; with `heal_method = "relax"`, the slits are glued, and the net
+is relaxed. With `"relax"`, all cuts through the land are glued as well,
+so that the land is not cut at all.
 
 ``` r
 
-oldpar = par(mfrow = c(1, 2), mar = c(0, 0, 2, 0))
+oldpar = par(mfrow = c(1, 3), mar = c(0, 0, 2, 0))
 plot(mh_net(heal = 0), main = "heal = 0")
 plot(mh_net(heal = 0.1), main = "heal = 0.1 (default)")
+plot(mh_net(heal = 0.3, heal_method = "relax"), main = "heal = 0.3, relaxed")
 ```
 
 ![](myriahedral_files/figure-html/heal-1.png)
@@ -285,11 +290,10 @@ par(oldpar)
 ```
 
 How to choose these options for a world map, and how to make sure that
-countries are not cut, is shown in the vignette “Thematic world maps”
-([`vignette("world_maps")`](https://10mapz.com/myriahedral/articles/world_maps.md)).
-Maps with the oceans in the middle are shown in the vignette “Ocean
-maps”
-([`vignette("ocean_maps")`](https://10mapz.com/myriahedral/articles/ocean_maps.md)).
+countries are not cut, is shown in the article [Thematic world
+maps](https://10mapz.com/myriahedral/articles/world_maps.md). Maps with
+the oceans in the middle are shown in the article [Ocean
+maps](https://10mapz.com/myriahedral/articles/ocean_maps.md).
 
 Nets take a few seconds to compute. They are cached during the session,
 so the same net is not computed twice.
@@ -353,12 +357,15 @@ directly. All layers, as well as graticules, are unfolded:
 ``` r
 
 library(tmap)
+data(World)
 tm_shape(World) +
     tm_polygons("continent") +
     tm_graticules() +
     tm_crs(mh_net()) +
     tm_layout(earth_boundary = TRUE, bg.color = "lightblue")
 ```
+
+![](myriahedral_files/figure-html/tmap-1.png)
 
 With `animate = TRUE`, the unfolding is animated. The animation is
 configured with
@@ -381,8 +388,29 @@ tm_shape(World) +
 
 ### ggplot2
 
-**ggplot2** cannot (yet) plot data in a local coordinate reference
-system. Remove it first, e.g. `geom_sf(data = sf::st_set_crs(x, NA))`.
+In **ggplot2** (and other packages), unfold the data first with
+[`mh_unfold()`](https://10mapz.com/myriahedral/reference/mh_unfold.md).
+Since **ggplot2** cannot (yet) plot data in a local coordinate reference
+system, remove it with `sf::st_set_crs(x, NA)`:
+
+``` r
+
+library(ggplot2)
+net = mh_net(center = c(10, 50), angle = 20, heal = 0.3, heal_method = "relax")
+world = sf::st_set_crs(mh_unfold(World, net), NA)
+outline = sf::st_set_crs(mh_outline(net), NA)
+grat = sf::st_set_crs(mh_graticule(net), NA)
+
+ggplot() +
+    geom_sf(data = outline, fill = "#DCEAF5", colour = "grey60") +
+    geom_sf(data = grat, colour = "white", linewidth = 0.2) +
+    geom_sf(aes(fill = life_exp), data = world, colour = "grey40", linewidth = 0.1) +
+    scale_fill_distiller("Life expectancy", palette = "RdYlGn", direction = 1) +
+    theme_void() +
+    theme(legend.position = "inside", legend.position.inside = c(0.08, 0.2))
+```
+
+![](myriahedral_files/figure-html/ggplot2-1.png)
 
 ## Reference
 

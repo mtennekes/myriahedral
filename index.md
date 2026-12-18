@@ -25,9 +25,13 @@ install.packages("myriahedral")
 remotes::install_github("mtennekes/myriahedral")
 ```
 
-See the vignette “Myriahedral projections”
-([`vignette("myriahedral")`](https://10mapz.com/myriahedral/articles/myriahedral.md))
-for how the projections work, and which families there are.
+See the article [Myriahedral
+projections](https://10mapz.com/myriahedral/articles/myriahedral.html)
+for how the projections work, and which families there are, and the
+articles [World
+maps](https://10mapz.com/myriahedral/articles/world_maps.html) and
+[Ocean maps](https://10mapz.com/myriahedral/articles/ocean_maps.html)
+for thematic maps.
 
 ## Usage
 
@@ -97,7 +101,9 @@ A net is built from two ingredients that work together:
 combines them, and unfolds the result. The families of myriahedral
 projections described by van Wijk (2008) are combinations of the two:
 e.g. a subdivided icosahedron with `"land"` weights, or a plain
-dodecahedron. See the vignette for an overview.
+dodecahedron. See the
+[introduction](https://10mapz.com/myriahedral/articles/myriahedral.html)
+for an overview.
 
 ![World map unfolded from a
 dodecahedron](reference/figures/dodecahedron.png)![World map unfolded

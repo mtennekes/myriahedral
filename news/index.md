@@ -4,7 +4,7 @@
 
 - First release: myriahedral nets from Platonic solids, optionally
   subdivided, with weights that keep the land or the oceans intact. See
-  the vignette “Myriahedral projections”.
+  the article “Myriahedral projections” on the package website.
 - Spatial objects are unfolded with
   [`mh_unfold()`](https://10mapz.com/myriahedral/reference/mh_unfold.md),
   and nets can be used as map projection in **tmap** (version 4.5 or
@@ -29,6 +29,12 @@
 - [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)
   shows which countries (or other polygons) are split by the cuts or
   inflated by healing, and `mh_weights(protect = )` routes the cuts
-  around them. See the vignette “Thematic world maps”.
+  around them. See the article “Thematic world maps” on the package
+  website.
+- `mh_net(heal_method = "relax")` glues the slits instead of filling
+  them, and also the cuts through the land, so that the land is not cut
+  at all. See
+  [`?mh_net`](https://10mapz.com/myriahedral/reference/mh_net.md).
 - `mh_net(angle = )` rotates the net, e.g. to fit a landscape page.
-- New vignettes: “Thematic world maps” and “Ocean maps”.
+- New articles on the package website: “Thematic world maps” and “Ocean
+  maps”.
