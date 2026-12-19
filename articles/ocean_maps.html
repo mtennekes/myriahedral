@@ -175,6 +175,73 @@ rivers flow into the oceans:</p>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>, bg.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>              outer.margins <span class="op">=</span> <span class="fl">0</span>, inner.margins <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ocean_maps_files/figure-html/rivers-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="whale-tracks">Whale tracks<a class="anchor" aria-label="anchor" href="#whale-tracks"></a>
+</h2>
+<p>Satellite tags show how whales travel through the oceans. The file
+<code>whales.rds</code> (next to this article in the package repository)
+contains tracks from three studies in the <a href="https://datarepository.movebank.org" class="external-link">Movebank Data Repository</a>,
+all public domain (CC0):</p>
+<ul>
+<li>blue whales in the Eastern North Pacific, 1993–2008 (<a href="https://doi.org/10.5441/001/1.5ph88fk2" class="external-link">Mate et al.,
+2019</a>);</li>
+<li>humpback whales of Australia’s east coast, 2008–2011 (<a href="https://doi.org/10.5441/001/1.294" class="external-link">Andrews-Goff et al.,
+2023</a>);</li>
+<li>Antarctic blue whales in the east Antarctic sector of the Southern
+Ocean, 2013 (<a href="https://doi.org/10.5441/001/1.vr276ns3" class="external-link">Andrews-Goff et al.,
+2022</a>).</li>
+</ul>
+<p>The script <code>data-raw/whales.R</code> downloads the data and
+reduces them to one location per whale per day, after removing the less
+accurate locations. A track is split where a whale has not been located
+for more than 5 days.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">whales</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"whales.rds"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">whales</span><span class="op">$</span><span class="va">species</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;     Blue whale Humpback whale </span></span>
+<span><span class="co">#&gt;            287             51</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">map_whales</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">net</span>, <span class="va">legend_pos</span> <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_in</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"top"</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
+<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#F5EAC8"</span>, col <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">whales</span><span class="op">)</span> <span class="op">+</span></span>
+<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_lines.html" class="external-link">tm_lines</a></span><span class="op">(</span>col <span class="op">=</span> <span class="st">"species"</span>, lwd <span class="op">=</span> <span class="fl">1.2</span>,</span>
+<span>                 col.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_categorical.html" class="external-link">tm_scale_categorical</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1B3A6B"</span>, <span class="st">"#D95F02"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                 col.legend <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_legend.html" class="external-link">tm_legend</a></span><span class="op">(</span><span class="st">"Whale tracks"</span>, position <span class="op">=</span> <span class="va">legend_pos</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="op">+</span></span>
+<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>, bg.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>                  outer.margins <span class="op">=</span> <span class="fl">0</span>, inner.margins <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu">map_whales</span><span class="op">(</span><span class="va">net</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ocean_maps_files/figure-html/whales_map-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The blue whales feed off California in summer and autumn, and migrate
+south to the Gulf of California and the Costa Rica Dome, an upwelling
+area in the open ocean. The humpback whales migrate between their
+breeding grounds along the coast of Queensland and their feeding grounds
+near Antarctica.</p>
+<p>Although the oceans are kept intact, the cuts that run from the land
+into the oceans can still cross the tracks. <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code>
+measures this, for an area of 150 km around the tracks:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">zone</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sfc.html" class="external-link">st_as_sfc</a></span><span class="op">(</span><span class="fu">s2</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/s2/reference/s2_boundary.html" class="external-link">s2_buffer_cells</a></span><span class="op">(</span><span class="fu">s2</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/s2/reference/s2_boundary.html" class="external-link">s2_union_agg</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">whales</span><span class="op">)</span><span class="op">)</span>, <span class="fl">150e3</span>, max_cells <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">zone</span>, <span class="va">net</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   cut_length split area_ratio</span></span>
+<span><span class="co">#&gt; 1   3411.243  TRUE   1.004203</span></span></code></pre></div>
+<p>With <code>mh_weights(protect = zone)</code>, the cuts avoid this
+area. This changes the cuts, and therefore the shape of the net;
+<code>angle</code> is chosen again to fit the page:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">net2</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="fu"><a href="../reference/mh_weights.html">mh_weights</a></span><span class="op">(</span><span class="st">"ocean"</span>, protect <span class="op">=</span> <span class="va">zone</span><span class="op">)</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="op">-</span><span class="fl">10</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">130</span>, heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">zone</span>, <span class="va">net2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   cut_length split area_ratio</span></span>
+<span><span class="co">#&gt; 1          0 FALSE   1.002346</span></span>
+<span><span class="va">b2</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_outline</a></span><span class="op">(</span><span class="va">net2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">asp2</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="op">(</span><span class="va">b2</span><span class="op">[</span><span class="st">"ymax"</span><span class="op">]</span> <span class="op">-</span> <span class="va">b2</span><span class="op">[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">b2</span><span class="op">[</span><span class="st">"xmax"</span><span class="op">]</span> <span class="op">-</span> <span class="va">b2</span><span class="op">[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">map_whales</span><span class="op">(</span><span class="va">net2</span>, <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_in</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"bottom"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ocean_maps_files/figure-html/whales_map2-1.png" class="r-plt" alt="" width="100%"></p>
 <p>To check how far the cuts run through the land, use
 <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code> with polygons on land, e.g. the countries, as in
 the article “Thematic world maps”. In an ocean map, most countries are

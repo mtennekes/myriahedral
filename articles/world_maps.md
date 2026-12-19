@@ -260,7 +260,7 @@ A choropleth of life expectancy:
 ``` r
 
 tm_shape(World) +
-    tm_polygons(fill = "life_exp", fill.scale = tm_scale_intervals(values = "brewer.yl_gn_bu"),
+    tm_polygons(fill = "life_exp", fill.scale = tm_scale_intervals(values = "-cols4all.bu_br_div"),
                 fill.legend = tm_legend("Life expectancy", position = tm_pos_in("left", "bottom"))) +
     tm_crs(net) +
     tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
@@ -271,21 +271,37 @@ tm_shape(World) +
 
 The same map, animated: with `tm_crs(net, animate = TRUE)`, the globe is
 unfolded into the net. The relaxed net is unfolded as well: the faces
-are deformed gradually, so that the glued cuts close at the end. Here,
-40 frames are played forward and backward:
+are deformed gradually, so that the glued cuts close at the end. During
+the unfolding, the cuts are open, so the countries are cut as well. To
+avoid drawing their borders along the cuts, the countries are filled
+without borders, and the borders are drawn as lines on top:
 
 ``` r
 
-tm_shape(World) +
-    tm_polygons(fill = "life_exp", fill.scale = tm_scale_intervals(values = "brewer.yl_gn_bu"),
+borders = sf::st_cast(sf::st_geometry(World), "MULTILINESTRING")
+anim = tm_shape(World) +
+    tm_polygons(fill = "life_exp", col = NULL, fill.scale = tm_scale_intervals(values = "-cols4all.bu_br_div"),
                 fill.legend = tm_legend("Life expectancy", position = tm_pos_in("left", "bottom"))) +
+tm_shape(borders) +
+    tm_lines(col = "grey30", lwd = 0.5) +
     tm_crs(net, animate = TRUE) +
-    tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
+    tm_layout(earth_boundary = TRUE, earth_boundary.color = "#DCEAF5", bg.color = "#DCEAF5",
               space.color = "white", frame = FALSE, outer.margins = 0, inner.margins = 0) +
-    tm_animate_fast(nframes = 40, fps = 12, play = "pingpong", dpr = 1)
+    tm_animate_fast(nframes = 60, fps = 24, play = "pingpong")
 ```
 
-![](world_maps_files/figure-html/life_exp_anim-1.gif)
+Printing `anim` shows the animation as a GIF. For a sharper and smaller
+file, save it as a video (this requires the **av** package):
+
+``` r
+
+tmap_animation(anim, filename = "life_exp.mp4", width = 1600, height = round(1600 * asp), dpi = 150)
+```
+
+    #> Creating frames
+    #> 
+    #> Creating animation
+    #> Animation saved to /tmp/RtmpxPQjsp/file22164b84daae.mp4
 
 The largest cities of the world:
 
