@@ -89,6 +89,12 @@ test_that("hidden parts are removed, and the inside can be shown", {
 	expect_true(all(sf::st_is_empty(mh_unfold(mh_land, net, side = "inside"))))
 	# relaxed faces: they can overlap a little while folding
 	net = mh_net(mh_mesh(level = 2))
+	# but the faces stay connected along the folds
+	ft = fold_tf(net, 0.5, 50)
+	k = which(net$kept)
+	pos = function(f, v) project_face(xyz2ll(net$V[v, , drop = FALSE]), ft$tf[[f]])
+	gap = vapply(k, function(i) max(abs(pos(net$D$f1[i], net$D$v1[i]) - pos(net$D$f2[i], net$D$v1[i]))), numeric(1))
+	expect_lt(max(gap), 1e-3)
 	a = vapply(c("front", "inside", "both"), function(s) as.numeric(sum(sf::st_area(mh_outline(net, t = 0.3, side = s)))), numeric(1))
 	expect_equal(a[["front"]] + a[["inside"]], a[["both"]], tolerance = 1e-2)
 })

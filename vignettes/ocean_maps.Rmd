@@ -109,4 +109,56 @@ tm_shape(World_rivers) +
 			  outer.margins = 0, inner.margins = 0)
 ```
 
+## Whale tracks
+
+Satellite tags show how whales travel through the oceans. The file `whales.rds` (next to this article in the package repository) contains tracks from three studies in the [Movebank Data Repository](https://datarepository.movebank.org), all public domain (CC0):
+
+- blue whales in the Eastern North Pacific, 1993--2008 ([Mate et al., 2019](https://doi.org/10.5441/001/1.5ph88fk2));
+- humpback whales of Australia's east coast, 2008--2011 ([Andrews-Goff et al., 2023](https://doi.org/10.5441/001/1.294));
+- Antarctic blue whales in the east Antarctic sector of the Southern Ocean, 2013 ([Andrews-Goff et al., 2022](https://doi.org/10.5441/001/1.vr276ns3)).
+
+The script `data-raw/whales.R` downloads the data and reduces them to one location per whale per day, after removing the less accurate locations. A track is split where a whale has not been located for more than 5 days.
+
+```{r whales}
+whales = readRDS("whales.rds")
+table(whales$species)
+```
+
+```{r whales_map, fig.width = 9, fig.height = 9 * asp, out.width = "100%"}
+map_whales = function(net, legend_pos = tm_pos_in("left", "top")) {
+	tm_shape(World) +
+		tm_polygons(fill = "#F5EAC8", col = NULL) +
+	tm_shape(whales) +
+		tm_lines(col = "species", lwd = 1.2,
+				 col.scale = tm_scale_categorical(values = c("#1B3A6B", "#D95F02")),
+				 col.legend = tm_legend("Whale tracks", position = legend_pos)) +
+		tm_crs(net) +
+		tm_layout(earth_boundary = TRUE, earth_boundary.color = "#DCEAF5", bg.color = "#DCEAF5", frame = FALSE,
+				  outer.margins = 0, inner.margins = 0)
+}
+map_whales(net)
+```
+
+The blue whales feed off California in summer and autumn, and migrate south to the Gulf of California and the Costa Rica Dome, an upwelling area in the open ocean. The humpback whales migrate between their breeding grounds along the coast of Queensland and their feeding grounds near Antarctica.
+
+Although the oceans are kept intact, the cuts that run from the land into the oceans can still cross the tracks. `mh_cuts()` measures this, for an area of 150 km around the tracks:
+
+```{r whales_cuts}
+zone = sf::st_as_sfc(s2::s2_buffer_cells(s2::s2_union_agg(sf::st_geometry(whales)), 150e3, max_cells = 2000))
+mh_cuts(zone, net)
+```
+
+With `mh_weights(protect = zone)`, the cuts avoid this area. This changes the cuts, and therefore the shape of the net; `angle` is chosen again to fit the page:
+
+```{r whales_protect}
+net2 = mh_net(weights = mh_weights("ocean", protect = zone), center = c(120, -10), angle = 130, heal = 0.5)
+mh_cuts(zone, net2)
+b2 = sf::st_bbox(mh_outline(net2))
+asp2 = unname((b2["ymax"] - b2["ymin"]) / (b2["xmax"] - b2["xmin"]))
+```
+
+```{r whales_map2, fig.width = 9, fig.height = 9 * asp2, out.width = "100%"}
+map_whales(net2, tm_pos_in("left", "bottom"))
+```
+
 To check how far the cuts run through the land, use `mh_cuts()` with polygons on land, e.g. the countries, as in the article "Thematic world maps". In an ocean map, most countries are cut. A few countries of interest can be kept intact with `mh_weights(protect = )`: the cuts through them are glued.

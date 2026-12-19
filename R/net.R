@@ -155,7 +155,7 @@ create_net = function(mesh, weights, center, angle, heal, heal_method = "relax")
 	if (heal_method == "relax") {
 		# no gaps to fill
 		if (!is.null(Q)) {
-			u$relax = relax_affine(uf$P, Q)
+			u$relax = relax_disp(V, F, uf$P, Q)
 			u$P = uf$P = Q
 			u$tf = face_tf(V, F, Q)
 		}

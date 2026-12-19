@@ -44,7 +44,7 @@ mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#F5EAC
 
 	tr = function(X, f) {
 		Y = cbind(X, 1) %*% t(T[[f]])
-		relax_xy(cbind(Y[, 1:3, drop = FALSE] %*% right, Y[, 1:3, drop = FALSE] %*% up, Y[, 1:3, drop = FALSE] %*% cam), net, f, t)
+		relax_xy(cbind(Y[, 1:3, drop = FALSE] %*% right, Y[, 1:3, drop = FALSE] %*% up, Y[, 1:3, drop = FALSE] %*% cam), X, net, f, t)
 	}
 
 	# land pieces per face, on the face planes
@@ -91,20 +91,21 @@ mh_plot_fold = function(net, t = 0.5, tilt = 50, land = NULL, col_land = "#F5EAC
 }
 
 # relaxed nets (see relax_net): the deformation of face f at stage t of the
-# unfolding, as 2d affine transformation (M, c) in view coordinates; it grows
-# from none (t = 0) to the full deformation (t = 1). NULL if there is none.
+# unfolding, as linear map L (2 x 3) from a point p on the face plane (before the
+# unfolding) to its displacement in view coordinates (L %*% p). It grows from none
+# (t = 0) to the full deformation (t = 1). NULL if there is none.
 relax_at = function(net, f, t) {
 	if (is.null(net$relax)) return(NULL)
 	r = net$relax[[f]]
-	s = t^2
-	list(M = diag(2) + s * (r$M - diag(2)), c = s * r$c)
+	t^2 * r$D %*% r$B
 }
 
-# apply the deformation of face f at stage t to the view coordinates xy (and z)
-relax_xy = function(xy, net, f, t) {
-	rc = relax_at(net, f, t)
-	if (is.null(rc)) return(xy)
-	xy[, 1:2] = xy[, 1:2, drop = FALSE] %*% t(rc$M) + rep(rc$c, each = nrow(xy))
+# apply the deformation of face f at stage t to the view coordinates xy (and z) of
+# the points X on the face plane
+relax_xy = function(xy, X, net, f, t) {
+	L = relax_at(net, f, t)
+	if (is.null(L)) return(xy)
+	xy[, 1:2] = xy[, 1:2, drop = FALSE] + X %*% t(L)
 	xy
 }
 
@@ -177,11 +178,8 @@ fold_tf = function(net, t, tilt) {
 	tf = lapply(seq_len(nf), function(f) {
 		Tf = fr$T[[f]]
 		tf = list(A = Q %*% Tf[1:3, 1:3], b = as.vector(Q %*% Tf[1:3, 4]), n = fr$nrm[f, ], d = fr$dst[f])
-		rc = relax_at(net, f, t)
-		if (!is.null(rc)) {
-			tf$A = rc$M %*% tf$A
-			tf$b = as.vector(rc$M %*% tf$b) + rc$c
-		}
+		L = relax_at(net, f, t)
+		if (!is.null(L)) tf$A = tf$A + L
 		tf
 	})
 	inside = vapply(seq_len(nf), function(f) sum((fr$T[[f]][1:3, 1:3] %*% fr$nrm[f, ]) * fr$cam) < 0, logical(1))
@@ -189,7 +187,7 @@ fold_tf = function(net, t, tilt) {
 	Cm = cbind(fr$right, fr$up, fr$cam)
 	tri = lapply(seq_len(nf), function(f) {
 		X = fr$T[[f]] %*% rbind(t(V[F[f, ], ]), 1)
-		relax_xy(t(X[1:3, ]) %*% Cm, net, f, t)
+		relax_xy(t(X[1:3, ]) %*% Cm, V[F[f, ], ], net, f, t)
 	})
 	ring = function(p) list(rbind(p, p[1, ])[, 1:2] * R_EARTH)
 	polys = lapply(tri, function(p) sf::st_polygon(ring(p)))

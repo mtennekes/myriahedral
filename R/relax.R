@@ -79,12 +79,12 @@ components = function(n, a, b) {
 	match(lab, unique(lab))
 }
 
-# per face: the 2d affine transformation (M, c) from the rigid face P to the relaxed face Q
-relax_affine = function(P, Q) {
-	lapply(seq_along(P), function(f) {
-		coef = solve(cbind(P[[f]], 1), Q[[f]]) # 3 x 2
-		list(M = t(coef[1:2, ]), c = coef[3, ])
-	})
+# per face: the displacement of the corners from the rigid face P to the relaxed face Q (D, 2 x 3),
+# and the matrix B that gives the barycentric coordinates of a point on the face plane (B %*% p).
+# The displacement of a point p on the face is D %*% B %*% p. Corners that are shared by faces have
+# the same displacement, so during the unfolding (see relax_at), the faces stay connected.
+relax_disp = function(V, F, P, Q) {
+	lapply(seq_along(P), function(f) list(D = t(Q[[f]] - P[[f]]), B = solve(t(V[F[f, ], ]))))
 }
 
 # face transformations (see unfold_tree): 2d = A %*% (p * d / (n . p))
