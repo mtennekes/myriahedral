@@ -260,7 +260,7 @@ A choropleth of life expectancy:
 ``` r
 
 tm_shape(World) +
-    tm_polygons(fill = "life_exp", fill.scale = tm_scale_intervals(values = "-cols4all.bu_br_div"),
+    tm_polygons(fill = "life_exp", fill.scale = tm_scale_intervals(values = "cols4all.pu_gn_div"),
                 fill.legend = tm_legend("Life expectancy", position = tm_pos_in("left", "bottom"))) +
     tm_crs(net) +
     tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
@@ -271,22 +271,32 @@ tm_shape(World) +
 
 The same map, animated: with `tm_crs(net, animate = TRUE)`, the globe is
 unfolded into the net. The relaxed net is unfolded as well: the faces
-are deformed gradually, so that the glued cuts close at the end. During
-the unfolding, the cuts are open, so the countries are cut as well. To
-avoid drawing their borders along the cuts, the countries are filled
-without borders, and the borders are drawn as lines on top:
+are deformed gradually, so that the glued cuts close at the end.
+
+During the unfolding, the cuts are open, and the faces and countries are
+cut into pieces. To keep the animation calm, the seams between these
+pieces are hidden: the ocean is drawn as a layer of polygons covering
+the whole earth (instead of the boundary of the net,
+`earth_boundary = FALSE`), and both the ocean and the countries are
+drawn with borders in their own fill color. The country borders are
+drawn as lines on top, so that they are not drawn along the cuts:
 
 ``` r
 
+earth = sf::st_make_grid(sf::st_as_sfc(sf::st_bbox(c(xmin = -180, ymin = -90, xmax = 180, ymax = 90), crs = 4326)),
+                         cellsize = 30)
 borders = sf::st_cast(sf::st_geometry(World), "MULTILINESTRING")
-anim = tm_shape(World) +
-    tm_polygons(fill = "life_exp", col = NULL, fill.scale = tm_scale_intervals(values = "-cols4all.bu_br_div"),
-                fill.legend = tm_legend("Life expectancy", position = tm_pos_in("left", "bottom"))) +
+pal = tm_scale_intervals(values = "cols4all.pu_gn_div")
+anim = tm_shape(earth) +
+    tm_polygons(fill = "#DCEAF5", col = "#DCEAF5") +
+tm_shape(World) +
+    tm_polygons(fill = "life_exp", col = "life_exp", fill.scale = pal, col.scale = pal,
+                fill.legend = tm_legend("Life expectancy", position = tm_pos_in("left", "bottom")),
+                col.legend = tm_legend_combine("fill")) +
 tm_shape(borders) +
     tm_lines(col = "grey30", lwd = 0.5) +
     tm_crs(net, animate = TRUE) +
-    tm_layout(earth_boundary = TRUE, earth_boundary.color = "#DCEAF5", bg.color = "#DCEAF5",
-              space.color = "white", frame = FALSE, outer.margins = 0, inner.margins = 0) +
+    tm_layout(earth_boundary = FALSE, bg.color = "white", frame = FALSE, outer.margins = 0, inner.margins = 0) +
     tm_animate_fast(nframes = 60, fps = 24, play = "pingpong")
 ```
 
@@ -301,7 +311,7 @@ tmap_animation(anim, filename = "life_exp.mp4", width = 1600, height = round(160
     #> Creating frames
     #> 
     #> Creating animation
-    #> Animation saved to /tmp/RtmpxPQjsp/file22164b84daae.mp4
+    #> Animation saved to /tmp/Rtmp1eacfg/file21e547e777d8.mp4
 
 The largest cities of the world:
 
