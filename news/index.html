@@ -17,6 +17,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/myriahedral.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/world_maps.html">World maps</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/choropleth_nets.html">Choropleth nets</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/ocean_maps.html">Ocean maps</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -49,7 +50,11 @@
 <li>By default, <code><a href="../reference/mh_net.html">mh_net()</a></code> glues the slits and the cuts through the land, and relaxes the net, so that the land is not cut at all; <code>heal_method = "fill"</code> keeps the faces rigid. See <code><a href="../reference/mh_net.html">?mh_net</a></code>.</li>
 <li>
 <code>mh_net(angle = )</code> rotates the net, e.g. to fit a landscape page.</li>
-<li>New articles on the package website: “Thematic world maps” and “Ocean maps”.</li>
+<li>
+<code><a href="../reference/mh_net_world.html">mh_net_world()</a></code> creates nets for world choropleths, with space for a legend in a corner. See the article “Nets for choropleths” on the package website.</li>
+<li>
+<code><a href="../reference/mh_cuts.html">mh_cuts()</a></code> also returns the angle distortion of each country. See <code><a href="../reference/mh_cuts.html">?mh_cuts</a></code>.</li>
+<li>New articles on the package website: “Thematic world maps”, “Nets for choropleths” and “Ocean maps”.</li>
 </ul></div>
   </main></div>
 

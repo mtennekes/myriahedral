@@ -201,8 +201,8 @@ measures this, for an area of 150 km around the tracks:
 
 zone = sf::st_as_sfc(s2::s2_buffer_cells(s2::s2_union_agg(sf::st_geometry(whales)), 150e3, max_cells = 2000))
 mh_cuts(zone, net)
-#>   cut_length split area_ratio
-#> 1   3411.243  TRUE   1.004203
+#>   cut_length split area_ratio angle_dist
+#> 1   3411.243  TRUE   1.004203   1.959815
 ```
 
 With `mh_weights(protect = zone)`, the cuts avoid this area. This
@@ -213,8 +213,8 @@ again to fit the page:
 
 net2 = mh_net(weights = mh_weights("ocean", protect = zone), center = c(120, -10), angle = 130, heal = 0.5)
 mh_cuts(zone, net2)
-#>   cut_length split area_ratio
-#> 1          0 FALSE   1.002346
+#>   cut_length split area_ratio angle_dist
+#> 1          0 FALSE   1.002346   4.147004
 b2 = sf::st_bbox(mh_outline(net2))
 asp2 = unname((b2["ymax"] - b2["ymin"]) / (b2["xmax"] - b2["xmin"]))
 ```

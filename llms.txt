@@ -122,6 +122,8 @@ van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral Projections.
 - [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md)
   [`plot(`*`<mh_net>`*`)`](https://10mapz.com/myriahedral/reference/mh_net.md)
   : Create a myriahedral net
+- [`mh_net_world()`](https://10mapz.com/myriahedral/reference/mh_net_world.md)
+  : Nets for world maps of countries
 - [`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md) :
   Mesh of a myriahedral net
 - [`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md)
@@ -157,4 +159,6 @@ van Wijk, J. J. (2008). Unfolding the Earth: Myriahedral Projections.
 
 - [Thematic world
   maps](https://10mapz.com/myriahedral/articles/world_maps.md):
+- [Nets for
+  choropleths](https://10mapz.com/myriahedral/articles/choropleth_nets.md):
 - [Ocean maps](https://10mapz.com/myriahedral/articles/ocean_maps.md):

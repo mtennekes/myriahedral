@@ -39,9 +39,10 @@ mh_cut_lines(net)
 
 `mh_cuts()`: a data frame with one row per feature and the columns
 `cut_length` (the length of the open cuts through the feature, in km),
-`split` (`cut_length > tolerance`), and `area_ratio` (the area in the
-unfolded map divided by the area on the sphere). `mh_cut_lines()`: an
-`sfc` object with the open cuts (multilinestring, in WGS84).
+`split` (`cut_length > tolerance`), `area_ratio` (the area in the
+unfolded map divided by the area on the sphere), and `angle_dist` (the
+mean angular deformation, in degrees). `mh_cut_lines()`: an `sfc` object
+with the open cuts (multilinestring, in WGS84).
 
 ## Details
 
@@ -51,6 +52,13 @@ that is crossed by a healed slit can be inflated considerably.
 Therefore, `area_ratio` gives the area of each feature in the unfolded
 map relative to its area on the sphere. Without healing, this ratio is
 close to 1 for all features, since the projection is nearly equal-area.
+
+Relaxed healing deforms the faces, so it changes the areas as well as
+the shapes. The change in shape is given by `angle_dist`: the maximum
+angular deformation (Tissot), averaged over the area of the feature. It
+is 0 when all angles are preserved. The distortion of the gnomonic
+projection within the faces, which is very small for fine meshes, is not
+taken into account.
 
 `mh_cut_lines()` returns the open cuts themselves, on the sphere.
 

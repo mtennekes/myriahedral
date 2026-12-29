@@ -238,17 +238,22 @@ kinks.
 
 ## Thematic maps
 
-For the thematic maps, we use the default (relaxed) net with the center
-in Europe. The maps are as wide as the page; their height follows from
-the shape of the net:
+For the thematic maps, we use
+[`mh_net_world()`](https://10mapz.com/myriahedral/reference/mh_net_world.md):
+a net that is optimized for maps of countries. The mesh is finer, and
+Europe and Africa are cut apart in the Mediterranean Sea, so that the
+areas of the countries are more accurate. The net is rotated such that
+there is space for the legend in a corner. See the article “Nets for
+choropleths” for the options. The maps are as wide as the page; their
+height follows from the shape of the net:
 
 ``` r
 
-net = mh_net(center = c(10, 50), angle = 20)
+net = mh_net_world()
 b = sf::st_bbox(mh_outline(net))
 asp = unname((b["ymax"] - b["ymin"]) / (b["xmax"] - b["xmin"]))
 asp
-#> [1] 0.6539556
+#> [1] 0.6401925
 ```
 
 This ratio is used for the size of the figures
@@ -269,9 +274,13 @@ tm_shape(World) +
 
 ![](world_maps_files/figure-html/life_exp-1.png)
 
-The same map, animated: with `tm_crs(net, animate = TRUE)`, the globe is
-unfolded into the net. The relaxed net is unfolded as well: the faces
-are deformed gradually, so that the glued cuts close at the end.
+A similar map, animated: with `tm_crs(net, animate = TRUE)`, the globe
+is unfolded into the net. Since the net of
+[`mh_net_world()`](https://10mapz.com/myriahedral/reference/mh_net_world.md)
+has many faces, animating it takes long. Therefore, we use
+[`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md) here.
+The relaxed net is unfolded as well: the faces are deformed gradually,
+so that the glued cuts close at the end.
 
 During the unfolding, the cuts are open, and the faces and countries are
 cut into pieces. To keep the animation calm, the seams between these
@@ -283,6 +292,7 @@ drawn as lines on top, so that they are not drawn along the cuts:
 
 ``` r
 
+net_anim = mh_net(center = c(10, 50), angle = 20)
 earth = sf::st_make_grid(sf::st_as_sfc(sf::st_bbox(c(xmin = -180, ymin = -90, xmax = 180, ymax = 90), crs = 4326)),
                          cellsize = 30)
 borders = sf::st_cast(sf::st_geometry(World), "MULTILINESTRING")
@@ -295,7 +305,7 @@ tm_shape(World) +
                 col.legend = tm_legend_combine("fill")) +
 tm_shape(borders) +
     tm_lines(col = "grey30", lwd = 0.5) +
-    tm_crs(net, animate = TRUE) +
+    tm_crs(net_anim, animate = TRUE) +
     tm_layout(earth_boundary = FALSE, bg.color = "white", frame = FALSE, outer.margins = 0, inner.margins = 0) +
     tm_animate_fast(nframes = 60, fps = 24, play = "pingpong")
 ```
@@ -311,7 +321,7 @@ tmap_animation(anim, filename = "life_exp.mp4", width = 1600, height = round(160
     #> Creating frames
     #> 
     #> Creating animation
-    #> Animation saved to /tmp/Rtmp1eacfg/file21e547e777d8.mp4
+    #> Animation saved to /tmp/RtmpAC6drm/file221e19e02bee.mp4
 
 The largest cities of the world:
 
@@ -341,11 +351,15 @@ country, and it is not cut. Check the result with
 
 ## Summary
 
-- For thematic world maps, the defaults work well: no country is split,
-  and areas are within 10%.
+- The defaults of
+  [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md) work
+  well: no country is split, and areas are within 10%.
 - Use `center` to choose the region that is shown north up, and `angle`
   to fit the map on the page.
 - Use the shape of the net to set the size of the figure, and place the
   legend in an empty corner.
 - Check which countries are split, and how much their area is off, with
   [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md).
+- For choropleths, use
+  [`mh_net_world()`](https://10mapz.com/myriahedral/reference/mh_net_world.md).
+  See the article “Nets for choropleths”.

@@ -1,6 +1,7 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://10mapz.com/myriahedral/404.html</loc></url>
 <url><loc>https://10mapz.com/myriahedral/LICENSE-text.html</loc></url>
+<url><loc>https://10mapz.com/myriahedral/articles/choropleth_nets.html</loc></url>
 <url><loc>https://10mapz.com/myriahedral/articles/index.html</loc></url>
 <url><loc>https://10mapz.com/myriahedral/articles/myriahedral.html</loc></url>
 <url><loc>https://10mapz.com/myriahedral/articles/ocean_maps.html</loc></url>
@@ -13,6 +14,7 @@
 <url><loc>https://10mapz.com/myriahedral/reference/mh_land.html</loc></url>
 <url><loc>https://10mapz.com/myriahedral/reference/mh_mesh.html</loc></url>
 <url><loc>https://10mapz.com/myriahedral/reference/mh_net.html</loc></url>
+<url><loc>https://10mapz.com/myriahedral/reference/mh_net_world.html</loc></url>
 <url><loc>https://10mapz.com/myriahedral/reference/mh_outline.html</loc></url>
 <url><loc>https://10mapz.com/myriahedral/reference/mh_plot_fold.html</loc></url>
 <url><loc>https://10mapz.com/myriahedral/reference/mh_unfold.html</loc></url>

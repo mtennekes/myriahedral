@@ -5,6 +5,8 @@
 - [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md)
   [`plot(`*`<mh_net>`*`)`](https://10mapz.com/myriahedral/reference/mh_net.md)
   : Create a myriahedral net
+- [`mh_net_world()`](https://10mapz.com/myriahedral/reference/mh_net_world.md)
+  : Nets for world maps of countries
 - [`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md) :
   Mesh of a myriahedral net
 - [`mh_weights()`](https://10mapz.com/myriahedral/reference/mh_weights.md)

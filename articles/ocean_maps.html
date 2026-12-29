@@ -35,6 +35,7 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/myriahedral.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/world_maps.html">World maps</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/choropleth_nets.html">Choropleth nets</a></li>
 <li class="active nav-item"><a class="nav-link" href="../articles/ocean_maps.html">Ocean maps</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -227,16 +228,16 @@ measures this, for an area of 150 km around the tracks:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">zone</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sfc.html" class="external-link">st_as_sfc</a></span><span class="op">(</span><span class="fu">s2</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/s2/reference/s2_boundary.html" class="external-link">s2_buffer_cells</a></span><span class="op">(</span><span class="fu">s2</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/s2/reference/s2_boundary.html" class="external-link">s2_union_agg</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_geometry.html" class="external-link">st_geometry</a></span><span class="op">(</span><span class="va">whales</span><span class="op">)</span><span class="op">)</span>, <span class="fl">150e3</span>, max_cells <span class="op">=</span> <span class="fl">2000</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">zone</span>, <span class="va">net</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   cut_length split area_ratio</span></span>
-<span><span class="co">#&gt; 1   3411.243  TRUE   1.004203</span></span></code></pre></div>
+<span><span class="co">#&gt;   cut_length split area_ratio angle_dist</span></span>
+<span><span class="co">#&gt; 1   3411.243  TRUE   1.004203   1.959815</span></span></code></pre></div>
 <p>With <code>mh_weights(protect = zone)</code>, the cuts avoid this
 area. This changes the cuts, and therefore the shape of the net;
 <code>angle</code> is chosen again to fit the page:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">net2</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="fu"><a href="../reference/mh_weights.html">mh_weights</a></span><span class="op">(</span><span class="st">"ocean"</span>, protect <span class="op">=</span> <span class="va">zone</span><span class="op">)</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="op">-</span><span class="fl">10</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">130</span>, heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">zone</span>, <span class="va">net2</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   cut_length split area_ratio</span></span>
-<span><span class="co">#&gt; 1          0 FALSE   1.002346</span></span>
+<span><span class="co">#&gt;   cut_length split area_ratio angle_dist</span></span>
+<span><span class="co">#&gt; 1          0 FALSE   1.002346   4.147004</span></span>
 <span><span class="va">b2</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_outline</a></span><span class="op">(</span><span class="va">net2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">asp2</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="op">(</span><span class="va">b2</span><span class="op">[</span><span class="st">"ymax"</span><span class="op">]</span> <span class="op">-</span> <span class="va">b2</span><span class="op">[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">b2</span><span class="op">[</span><span class="st">"xmax"</span><span class="op">]</span> <span class="op">-</span> <span class="va">b2</span><span class="op">[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
