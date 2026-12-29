@@ -4,12 +4,15 @@ template:
 
 navbar:
   structure:
-    left: [intro, world_maps, ocean_maps, reference, news]
+    left: [intro, world_maps, choropleth_nets, ocean_maps, reference, news]
     right: [search, github]
   components:
     world_maps:
       text: World maps
       href: articles/world_maps.html
+    choropleth_nets:
+      text: Choropleth nets
+      href: articles/choropleth_nets.html
     ocean_maps:
       text: Ocean maps
       href: articles/ocean_maps.html
@@ -18,6 +21,7 @@ reference:
 - title: Map projection
   contents:
   - mh_net
+  - mh_net_world
   - mh_mesh
   - mh_weights
   - mh_plot_fold
@@ -37,4 +41,5 @@ articles:
 - title: Articles
   contents:
   - world_maps
+  - choropleth_nets
   - ocean_maps

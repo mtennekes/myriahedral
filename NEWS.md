@@ -9,4 +9,6 @@
 - `mh_cuts()` shows which countries (or other polygons) are split by the cuts or inflated by healing, and `mh_weights(protect = )` routes the cuts around them. See the article "Thematic world maps" on the package website.
 - By default, `mh_net()` glues the slits and the cuts through the land, and relaxes the net, so that the land is not cut at all; `heal_method = "fill"` keeps the faces rigid. See `?mh_net`.
 - `mh_net(angle = )` rotates the net, e.g. to fit a landscape page.
-- New articles on the package website: "Thematic world maps" and "Ocean maps".
+- `mh_net_world()` creates nets for world choropleths, with space for a legend in a corner. See the article "Nets for choropleths" on the package website.
+- `mh_cuts()` also returns the angle distortion of each country. See `?mh_cuts`.
+- New articles on the package website: "Thematic world maps", "Nets for choropleths" and "Ocean maps".

@@ -144,6 +144,8 @@ test_that("healing inflates the features it crosses, and the outline is one piec
 	expect_true(all(x$area_ratio > 0.99, na.rm = TRUE))
 	net0 = mh_net(mh_mesh("icosahedron", 3), heal = 0)
 	expect_true(all(abs(mh_cuts(mh_land, net0)$area_ratio - 1) < 0.01, na.rm = TRUE))
+	# the faces are rigid: no angle distortion
+	expect_true(all(mh_cuts(mh_land, net0)$angle_dist < 1e-4, na.rm = TRUE))
 	expect_length(sf::st_cast(mh_outline(net), "POLYGON"), 1)
 })
 
@@ -155,6 +157,7 @@ test_that("relaxed healing glues the cuts through land, with small area distorti
 	expect_false(any(x$split))
 	big = x$area_ratio[as.numeric(sf::st_area(mh_land)) > 1e11]
 	expect_true(all(big > 0.85 & big < 1.15))
+	expect_true(all(x$angle_dist > 0 & x$angle_dist < 30, na.rm = TRUE))
 	expect_length(sf::st_cast(mh_outline(net), "POLYGON"), 1)
 	# the folding ends with the relaxed net
 	ft = fold_tf(net, 1, 50)
@@ -164,4 +167,67 @@ test_that("relaxed healing glues the cuts through land, with small area distorti
 	expect_s3_class(mh_unfold(mh_land, net, t = 0.5), "sfc")
 	# heal = 0: the rigid net
 	expect_null(mh_net(mh_mesh("icosahedron", 3), heal = 0)$relax)
+})
+
+test_that("bridges and gaps in the land polygons change the cuts", {
+	poly = function(...) {
+		m = matrix(c(...), ncol = 2, byrow = TRUE)
+		sf::st_sfc(sf::st_polygon(list(rbind(m, m[1, ]))), crs = 4326)
+	}
+	u = function(x) s2::s2_union_agg(s2::as_s2_geography(x))
+	land = s2::s2_difference(u(mh_land), u(poly(-171, 63, -166.5, 63, -166.5, 69, -171, 69)))
+	# pieces of land that are simplified to points or lines should not give an error
+	land = s2::s2_union(land, u(poly(-36, -6, -8, 5, -12, 12, -36, 2)))
+	land = s2::s2_rebuild(land, options = s2::s2_options(dimensions = "polygon"))
+	net = mh_net(mh_mesh(level = 3), mh_weights(land = sf::st_as_sfc(land)))
+	pts = sf::st_sfc(sf::st_point(c(-50, -10)), sf::st_point(c(20, 5)), crs = 4326)
+	ratio = function(net) {
+		xy = sf::st_coordinates(mh_unfold(pts, net))
+		sqrt(sum((xy[1, ] - xy[2, ])^2)) / as.numeric(sf::st_distance(pts)[1, 2])
+	}
+	expect_lt(ratio(net), 1.1)
+	expect_gt(ratio(mh_net(mh_mesh(level = 3))), 1.5)
+})
+
+test_that("rotating a net does not change anything else", {
+	pts = sf::st_sfc(sf::st_point(c(10, 50)), sf::st_point(c(-60, -10)), sf::st_point(c(134, -25)), crs = 4326)
+	xy = function(net, ...) sf::st_coordinates(mh_unfold(pts, net, ...))
+	for (method in c("relax", "fill")) {
+		net = mh_net(mh_mesh(level = 2), heal_method = method)
+		net2 = mh_net(mh_mesh(level = 2), heal_method = method, angle = 90)
+		expect_false(net$crs == net2$crs)
+		expect_equal(unname(xy(net2)), unname(cbind(-xy(net)[, 2], xy(net)[, 1])), tolerance = 1e-6)
+		b = sf::st_bbox(mh_outline(net))
+		b2 = sf::st_bbox(mh_outline(net2))
+		expect_equal(b2[["xmax"]] - b2[["xmin"]], b[["ymax"]] - b[["ymin"]], tolerance = 1e-6)
+		# the unfolding still ends with the unfolded net
+		p = xyz2ll(net2$V[net2$F[5, ], ])
+		expect_equal(project_face(p, fold_tf(net2, 1, 50)$tf[[5]]), project_face(p, net2$tf[[5]]), tolerance = 1e-6)
+	}
+})
+
+test_that("world nets do not split countries, and have space for a legend", {
+	skip_on_cran()
+	skip_if_not_installed("tmap")
+	data(World, package = "tmap", envir = environment())
+	World = World[World$continent != "Antarctica", ]
+	net = mh_net_world()
+	x = mh_cuts(World, net)
+	expect_false(any(x$split))
+	expect_lt(max(abs(x$area_ratio - 1)), 0.08)
+	expect_lt(abs(x$area_ratio[World$name == "Spain"] - 1), 0.01)
+	for (page in c("landscape", "portrait")) for (legend in c("bottomleft", "topleft", "topright", "bottomright")) {
+		o = mh_outline(mh_net_world(legend = legend, page = page))
+		b = sf::st_bbox(o)
+		w = b[["xmax"]] - b[["xmin"]]
+		h = b[["ymax"]] - b[["ymin"]]
+		expect_equal(w > h, page == "landscape")
+		lh = 0.34 * sqrt(w * h)
+		x0 = if (grepl("left", legend)) b[["xmin"]] else b[["xmax"]] - 0.62 * lh
+		y0 = if (grepl("bottom", legend)) b[["ymin"]] else b[["ymax"]] - lh
+		box = sf::st_as_sfc(sf::st_bbox(c(xmin = x0, ymin = y0, xmax = x0 + 0.62 * lh, ymax = y0 + lh), crs = sf::st_crs(o)))
+		expect_length(sf::st_intersects(box, o)[[1]], 0)
+	}
+	expect_equal(mh_net_world(angle = 20)$angle, 20)
+	expect_error(mh_net_world("mars"))
 })

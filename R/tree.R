@@ -11,7 +11,9 @@ edge_weights = function(V, D, keep, k = 5, decay = 1500e3) {
 	inside = lengths(s2::s2_intersects_matrix(pts, keep)) > 0
 
 	# distance to the boundary of 'keep' (e.g. the coast line)
-	keep_border = s2::s2_boundary(s2::s2_simplify(keep, tolerance = 20e3))
+	# (small islands can collapse to points or lines when simplified: keep the polygons only)
+	simple = s2::s2_rebuild(s2::s2_simplify(keep, tolerance = 20e3), options = s2::s2_options(dimensions = "polygon"))
+	keep_border = s2::s2_boundary(simple)
 	dst = s2::s2_distance(pts, keep_border)
 
 	# inside: the deeper inside, the less likely to be cut (so that the

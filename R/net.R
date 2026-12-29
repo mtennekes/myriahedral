@@ -78,18 +78,52 @@ mh_net = function(mesh = mh_mesh(), weights = mh_weights(), center = c(20, 20), 
 	if (!inherits(weights, "mh_weights")) stop("weights should be an mh_weights object (see mh_weights)", call. = FALSE)
 	stopifnot(length(center) == 2, length(angle) == 1, is.finite(angle), length(heal) == 1, heal >= 0)
 
-	key = if (is.null(weights$land) && !is.null(weights$key)) paste(mesh$key, weights$key, paste(center, collapse = ","), angle, heal, heal_method) else NULL
-	if (!is.null(key) && !is.null(.cache[[key]])) return(.cache[[key]])
+	key = if (is.null(weights$land) && !is.null(weights$key)) paste(mesh$key, weights$key, paste(center, collapse = ","), heal, heal_method) else NULL
+	net = if (!is.null(key)) .cache[[key]] else NULL
+	if (is.null(net)) {
+		net = create_net(mesh = mesh, weights = weights, center = center, heal = heal, heal_method = heal_method)
+		if (!is.null(key)) assign(key, net, envir = .cache)
+	}
+	rotate_net(net, angle)
+}
 
-	net = create_net(mesh = mesh, weights = weights, center = center, angle = angle, heal = heal, heal_method = heal_method)
+rotation_2d = function(angle) {
+	a = angle * pi / 180
+	matrix(c(cos(a), sin(a), -sin(a), cos(a)), 2)
+}
 
-	if (!is.null(key)) assign(key, net, envir = .cache)
+# rotate an unfolded net (counterclockwise) to the given angle
+rotate_net = function(net, angle) {
+	if (angle == net$angle) return(net)
+	R = rotation_2d(angle - net$angle)
+	net$P = lapply(net$P, function(p) p %*% t(R))
+	net$tf = lapply(net$tf, function(tf) {
+		tf$A = R %*% tf$A
+		tf
+	})
+	if (!is.null(net$relax)) net$relax = lapply(net$relax, function(r) {
+		r$D = R %*% r$D
+		r
+	})
+	net$angle = angle
+	net$name = net_name(net)
+	net$crs = mh_engcrs(net$name)
+	outline = sf::st_set_crs(net$outline, NA) * t(R)
+	net$outline = sf::st_set_crs(outline, net$crs)
 	net
+}
+
+# the name (and crs) identifies the net: the cuts and the layout (center and angle)
+net_name = function(net) {
+	h = sum((which(net$kept) * 2654435761) %% 2147483647) + sum(round(c(net$center, net$angle) * 1e6) * c(7919, 104729, 1299709))
+	id = sprintf("%08x", as.integer(h %% 2147483647))
+	paste0("Myriahedral (", net$mesh$label, ", ", net$weights$label, ", ", id, ")")
 }
 
 .cache = new.env(parent = emptyenv())
 
-create_net = function(mesh, weights, center, angle, heal, heal_method = "relax") {
+# the net with angle 0 (see rotate_net)
+create_net = function(mesh, weights, center, heal, heal_method = "relax") {
 	V = mesh$V; F = mesh$F
 	D = mesh_dual(F)
 
@@ -107,20 +141,17 @@ create_net = function(mesh, weights, center, angle, heal, heal_method = "relax")
 	cc = ll2xyz(center[1], center[2])
 	cen = (V[F[, 1], ] + V[F[, 2], ] + V[F[, 3], ])
 	root = which.max(cen %*% as.vector(cc))
-	uf = unfold_tree(V, F, D, kept, root, angle)
+	uf = unfold_tree(V, F, D, kept, root)
 
 	# spherical faces as s2 polygons (used to clip spatial objects)
 	ll = xyz2ll(V)
 	faces = s2::s2_make_polygon(ll[as.vector(t(F)), 1], ll[as.vector(t(F)), 2], feature_id = rep(seq_len(nrow(F)), each = 3))
 
-	# the name (and crs) identifies the net: the cuts and the layout (center and angle)
-	h = sum((which(kept) * 2654435761) %% 2147483647) + sum(round(c(center, angle) * 1e6) * c(7919, 104729, 1299709))
-	id = sprintf("%08x", as.integer(h %% 2147483647))
-	name = paste0("Myriahedral (", mesh$label, ", ", weights$label, ", ", id, ")")
-
 	u = list(V = V, F = F, D = D, kept = kept, root = root, parent = uf$parent, tf = uf$tf, P = uf$P, faces = faces,
 			 precision = 1, mesh = mesh[setdiff(names(mesh), c("V", "F"))], weights = weights[setdiff(names(weights), c("fun", "glue"))],
-			 center = center, angle = angle, name = name, crs = mh_engcrs(name))
+			 center = center, angle = 0)
+	u$name = net_name(u)
+	u$crs = mh_engcrs(u$name)
 	# slits to heal: cut edges of which the two images are close (gap < heal * edge length)
 	cut_ids = which(!kept)
 	pos = function(P, f, v) t(mapply(function(f, v) P[[f]][F[f, ] == v, ], f, v))
