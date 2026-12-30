@@ -1,0 +1,224 @@
+---
+title: "Which way is up?"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Which way is up?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, dpi = 96, fig.retina = 2)
+```
+
+```{r setup, message = FALSE}
+library(myriahedral)
+library(tmap)
+data(World)
+# without Antarctica and the French Southern Territories
+World = World[!World$iso_a3 %in% c("ATA", "ATF"), ]
+```
+
+A myriahedral map can be rotated freely, and north points in a different direction on each continent. Is that a problem? This article looks at how maps were oriented in the past, and then selects five world maps that show what is possible.
+
+## North was not always up
+
+Today, north is at the top of almost every map. In the past, it depended on where and why a map was made:
+
+| Where and when | At the top | Example |
+|:---|:---|:---|
+| China, 2nd century BC | South | [Silk map from Mawangdui](https://babelstone.co.uk/China/MawangduiMaps.html), from a tomb of 168 BC |
+| Alexandria, 2nd century | Probably north | [Ptolemy's world map](https://en.wikipedia.org/wiki/South-up_map_orientation), known from later copies |
+| Islamic world, Middle Ages | Often south | [World map of al-Idrisi](https://blogs.loc.gov/loc/2021/08/the-islamic-world-map-of-1154/), 1154 |
+| Europe, Middle Ages | Often east | [Ebstorf map](https://en.wikipedia.org/wiki/Ebstorf_Map) and [Hereford map](https://en.wikipedia.org/wiki/Hereford_Mappa_Mundi) |
+| Japan, until the 19th century | Often no single direction | [Maps to be viewed from all sides](https://en.wikipedia.org/wiki/Japanese_maps), lying on the floor |
+| Colonial North America, 17th century | Sometimes west | [Virginia by John Smith](https://encyclopediavirginia.org/entries/smith-map/), 1612 |
+| Australia, 1979 | South | [McArthur's Universal Corrective Map](https://en.wikipedia.org/wiki/South-up_map_orientation) |
+
+These are examples, not strict rules: medieval world maps exist with each of the four directions at the top. The direction often had a meaning. On the map of al-Idrisi, Mecca is near the top. The map of John Smith shows the coast as seen from a ship that arrives from the Atlantic. And McArthur placed Australia at the top in response to the jokes about "Down Under".
+
+In Europe, north became the standard from the late 15th century onwards. The compass and the rediscovery of Ptolemy are often mentioned as reasons, but [it is still debated](https://warontherocks.com/mid-afternoon-map-why-north-is-up-and-who-really-knows/). So north up is a convention, not a property of the earth.
+
+## Two choices: the layout and the rotation
+
+Two things determine what a map of `mh_net_world()` looks like.
+
+**The layout** determines where the earth is cut open. The map is one piece of paper, so America has to be attached to the rest of the world somewhere. The red lines show where:
+
+```{r layouts_fun, echo = FALSE}
+pts = function(...) sf::st_linestring(matrix(c(...), ncol = 2, byrow = TRUE))
+dense = function(x) sf::st_segmentize(sf::st_sfc(x, crs = 4326), 100000)
+links = list(
+	bering = dense(pts(-160, 65, -179.9, 66.5)),
+	africa = dense(pts(-37, -6, -11, 7)),
+	pacific = c(dense(pts(147, -5, 179.9, -2)), dense(pts(-179.9, -2, -80, -1))))
+pal_continent = c("#8DA0CB", "#66A61E", "#E6AB02", "#E78AC3", "#A6761D", "#1B9E77")
+map_layout = function(layout, title) {
+	tm_shape(World[!grepl("Seven seas", World$continent), ]) +
+		tm_polygons(fill = "continent", col = "white", lwd = 0.2, fill.legend = tm_legend_hide(),
+					fill.scale = tm_scale_categorical(values = pal_continent, levels.drop = TRUE)) +
+	tm_shape(sf::st_sf(geometry = links[[layout]])) +
+		tm_lines(col = "#D7191C", lwd = 4) +
+		tm_crs(mh_net_world(layout)) +
+		tm_title(title, size = 1, position = tm_pos_out("center", "top")) +
+		tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
+				  space.color = "white", frame = FALSE, inner.margins = 0)
+}
+```
+
+```{r layouts, echo = FALSE, fig.width = 10, fig.height = 3.2, out.width = "100%"}
+tmap_arrange(
+	map_layout("bering", "\"bering\": Alaska - Russia"),
+	map_layout("africa", "\"africa\": Brazil - West Africa"),
+	map_layout("pacific", "\"pacific\": Ecuador - New Guinea"), ncol = 3)
+```
+
+The names of the layouts refer to this connection (`"bering"`, for the Bering Strait), or to what ends up in the middle (`"africa"` and `"pacific"`). The shapes of the continents are almost the same; they are only arranged differently. There are two more layouts, see the article "Nets for choropleths".
+
+**The rotation** turns the whole map, like a sheet of paper on a table. It changes neither the cuts nor the shapes. By default, `mh_net_world()` chooses the angle for which the land is large and the legend fits in the corner of your choice.
+
+### Does the corner of the legend matter?
+
+These are the angles for a map of the land:
+
+```{r angles, echo = FALSE}
+corners = c("topleft", "topright", "bottomleft", "bottomright")
+angles = expand.grid(page = c("landscape", "portrait"), layout = c("bering", "africa", "pacific"), stringsAsFactors = FALSE)
+m = t(mapply(function(layout, page) {
+	vapply(corners, function(corner) mh_net_world(layout, legend = corner, page = page, land_only = TRUE)$angle, numeric(1))
+}, angles$layout, angles$page))
+knitr::kable(data.frame(Layout = angles$layout, Page = angles$page, m, row.names = NULL))
+```
+
+- In the layout `"bering"`, the land has the shape of a T. There is space on both sides of the stem, so for a landscape page it does not matter whether the legend is on the left or on the right. For a portrait page, it hardly matters.
+- The land in the other layouts has a different shape. There, left or right does matter for a landscape page.
+- Opposite corners always differ by 180 degrees: it is the same map, upside down.
+
+## Five maps
+
+We selected five maps with these criteria: the land fills the page well, there is space for a legend, and each map tells something different about orientation. The arrows point to the north.
+
+```{r maps_fun, echo = FALSE}
+mid = rbind(Europe = c(15, 50), Asia = c(95, 35), Africa = c(20, 5), `North America` = c(-100, 45),
+			`South America` = c(-58, -12), Australia = c(134, -25))
+# arrows to the north, drawn in a local projection around the middle of each continent
+arrow = matrix(c(-1, -8, 1, -8, 1, 2, 3.5, 2, 0, 8, -3.5, 2, -1, 2, -1, -8), ncol = 2, byrow = TRUE) * 100000
+arrows = do.call(c, lapply(seq_len(nrow(mid)), function(i) {
+	crs = sprintf("+proj=aeqd +lon_0=%f +lat_0=%f", mid[i, 1], mid[i, 2])
+	sf::st_transform(sf::st_sfc(sf::st_polygon(list(arrow)), crs = crs), 4326)
+}))
+arrows = sf::st_sf(geometry = arrows)
+
+nets = list(
+	mh_net_world(land_only = TRUE),
+	mh_net_world(page = "portrait", legend = "topleft", land_only = TRUE),
+	mh_net_world(page = "portrait", legend = "bottomright", land_only = TRUE),
+	mh_net_world("africa", land_only = TRUE),
+	mh_net_world("pacific", land_only = TRUE))
+pos = list(c("left", "bottom"), c("left", "top"), c("right", "bottom"), c("right", "bottom"), c("left", "bottom"))
+asp = vapply(nets, function(net) {
+	b = sf::st_bbox(mh_unfold(World, net))
+	(b[["ymax"]] - b[["ymin"]]) / (b[["xmax"]] - b[["xmin"]])
+}, numeric(1))
+
+map_up = function(i) {
+	tm_shape(World) +
+		tm_polygons(fill = "life_exp", lwd = 0.5, fill.scale = tm_scale_intervals(values = "cols4all.pu_gn_div"),
+					fill.legend = tm_legend("Life expectancy", position = tm_pos_in(pos[[i]][1], pos[[i]][2]))) +
+	tm_shape(arrows) +
+		tm_polygons(fill = "black", col = "white", lwd = 1) +
+		tm_crs(nets[[i]]) +
+		tm_layout(frame = FALSE, outer.margins = 0, inner.margins = 0.01)
+}
+```
+
+### 1. The signature map
+
+```{r map1_code, eval = FALSE}
+mh_net_world(land_only = TRUE)
+```
+
+```{r map1, echo = FALSE, fig.width = 10, fig.height = 10 * asp[1], out.width = "100%"}
+map_up(1)
+```
+
+The default. The continents, except Australia, are connected via land, or nearly so. In Asia, east is up, as on many medieval maps.
+
+### 2. Asia and Australia upright
+
+```{r map2_code, eval = FALSE}
+mh_net_world(page = "portrait", legend = "topleft", land_only = TRUE)
+```
+
+```{r map2, echo = FALSE, fig.width = 7, fig.height = 7 * asp[2], out.width = "70%"}
+map_up(2)
+```
+
+The same net as map 1, rotated for a portrait page. North is up in Asia and Australia, and America is on top, more or less upside down.
+
+### 3. The other way around
+
+```{r map3_code, eval = FALSE}
+mh_net_world(page = "portrait", legend = "bottomright", land_only = TRUE)
+```
+
+```{r map3, echo = FALSE, fig.width = 7, fig.height = 7 * asp[3], out.width = "70%"}
+map_up(3)
+```
+
+Map 2, upside down. Australia is at the top with south up, as on McArthur's map, and in Asia, south is up as well. America is now closer to upright.
+
+### 4. The familiar map
+
+```{r map4_code, eval = FALSE}
+mh_net_world("africa", land_only = TRUE)
+```
+
+```{r map4, echo = FALSE, fig.width = 10, fig.height = 10 * asp[4], out.width = "100%"}
+map_up(4)
+```
+
+America is now attached to Africa instead of Russia. This map resembles a conventional world map: north is (almost) up in Europe, Africa and America. Asia and Australia are tilted.
+
+### 5. The Pacific in the middle
+
+```{r map5_code, eval = FALSE}
+mh_net_world("pacific", land_only = TRUE)
+```
+
+```{r map5, echo = FALSE, fig.width = 10, fig.height = 10 * asp[5], out.width = "100%"}
+map_up(5)
+```
+
+America is now attached to New Guinea, and placed on the right. North is (almost) up in Asia, Australia and America, while Europe and Africa are tilted. The price is the empty space of the Pacific Ocean.
+
+### Which direction is up?
+
+The direction that is up in the middle of each continent:
+
+```{r up, echo = FALSE}
+compass = c("N", "NE", "E", "SE", "S", "SW", "W", "NW")
+up = t(vapply(nets, function(net) {
+	xy = function(lon, lat) {
+		p = sf::st_as_sf(data.frame(lon, lat), coords = 1:2, crs = 4326)
+		sf::st_coordinates(mh_unfold(p, net))
+	}
+	d = xy(mid[, 1], mid[, 2] + 1) - xy(mid[, 1], mid[, 2])
+	bearing = -atan2(d[, 1], d[, 2]) * 180 / pi
+	compass[round(bearing / 45) %% 8 + 1]
+}, character(nrow(mid))))
+colnames(up) = rownames(mid)
+knitr::kable(data.frame(Map = c("1. Signature", "2. Asia and Australia upright", "3. The other way around", "4. Familiar", "5. Pacific"),
+						up, check.names = FALSE))
+```
+
+Maps 1, 2 and 3 are one and the same net. Only the rotation differs.
+
+The layouts `"americas"` and `"north_atlantic"` are not in this selection. With the first, the land is very wide, with much empty space. With the second, all continents are tilted.
+
+## Summary
+
+- North up is a convention. Many historic maps had another direction at the top.
+- Choose a layout for what should be in the middle, and a rotation for the page and the legend.
+- Use map 1 if you need one map, and maps 2 and 3 side by side to show that there is no fixed "up".
+- Use map 4 for readers who expect a conventional world map.

@@ -4,7 +4,7 @@ template:
 
 navbar:
   structure:
-    left: [intro, world_maps, choropleth_nets, ocean_maps, reference, news]
+    left: [intro, world_maps, choropleth_nets, which_way_up, ocean_maps, reference, news]
     right: [search, github]
   components:
     world_maps:
@@ -13,6 +13,9 @@ navbar:
     choropleth_nets:
       text: Choropleth nets
       href: articles/choropleth_nets.html
+    which_way_up:
+      text: Which way is up?
+      href: articles/which_way_up.html
     ocean_maps:
       text: Ocean maps
       href: articles/ocean_maps.html
@@ -42,4 +45,5 @@ articles:
   contents:
   - world_maps
   - choropleth_nets
+  - which_way_up
   - ocean_maps

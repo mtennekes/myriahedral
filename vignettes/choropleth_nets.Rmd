@@ -87,7 +87,7 @@ With `page = "portrait"`:
 do.call(tmap_arrange, c(lapply(corners, map_corner, page = "portrait"), ncol = 2))
 ```
 
-Every corner is possible, for both page orientations. To choose the rotation yourself, use `angle`.
+Every corner is possible, for both page orientations. To choose the rotation yourself, use `angle`. See the article "Which way is up?" for more about orientation.
 
 ## The layout
 

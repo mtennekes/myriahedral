@@ -12,4 +12,4 @@
 - `mh_net_world()` creates nets for world choropleths, with space for a legend in a corner. See the article "Nets for choropleths" on the package website.
 - `mh_net_world(land_only = TRUE)` makes the land larger, for maps without the ocean. See `?mh_net_world`.
 - `mh_cuts()` also returns the angle distortion of each country. See `?mh_cuts`.
-- New articles on the package website: "Thematic world maps", "Nets for choropleths" and "Ocean maps".
+- New articles on the package website: "Thematic world maps", "Nets for choropleths", "Which way is up?" and "Ocean maps".
