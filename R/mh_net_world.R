@@ -26,6 +26,13 @@
 #' therefore be in any direction. By default, the corner is used for which the
 #' continents in the middle are more or less upright.
 #'
+#' With `land_only = TRUE`, only the land has to fit on the page, instead of the
+#' whole net. Antarctica and the French Southern Territories (remote islands
+#' without a permanent population) are not taken into account. The land is then
+#' much larger, provided that the map is drawn without the ocean and without these
+#' two areas. The net is only rotated differently: the cuts and the shapes of the
+#' countries are the same.
+#'
 #' Use [mh_cuts()] to check the distortion of the countries. See the article "Nets
 #' for choropleths" on the package website for examples.
 #'
@@ -33,21 +40,23 @@
 #'   `"africa"`, `"americas"`, `"pacific"`, and `"north_atlantic"`. See details.
 #' @param legend Corner that is kept empty for the legend: `"bottomleft"`,
 #'   `"topleft"`, `"topright"`, or `"bottomright"`. By default, it depends on the
-#'   layout (`"bottomleft"` for `"bering"`).
+#'   layout (`"bottomleft"` for `"bering"`) and on `land_only`.
 #' @param page Orientation of the map: `"landscape"` or `"portrait"`.
 #' @param angle Rotation of the net (counterclockwise, in degrees), see
-#'   [mh_net()]. If specified, `legend` and `page` are ignored.
+#'   [mh_net()]. If specified, `legend`, `page` and `land_only` are ignored.
 #' @param heal See [mh_net()]. With higher values, there are fewer narrow slits in
 #'   the oceans, but the areas of the countries are less accurate.
+#' @param land_only Should the net be rotated for a map of the land only, so
+#'   without the ocean? See details.
 #' @return An object of class `mh_net`.
 #' @example examples/mh_net_world.R
 #' @export
 mh_net_world = function(layout = c("bering", "africa", "americas", "pacific", "north_atlantic"), legend = NULL,
-						page = c("landscape", "portrait"), angle = NULL, heal = 0.1) {
+						page = c("landscape", "portrait"), angle = NULL, heal = 0.1, land_only = FALSE) {
 	layout = match.arg(layout)
 	page = match.arg(page)
 	w = world_layout(layout)
-	if (is.null(legend)) legend = w$legend
+	if (is.null(legend)) legend = if (land_only && !is.null(w$legend_land)) w$legend_land else w$legend
 	legend = match.arg(legend, c("bottomleft", "topleft", "topright", "bottomright"))
 
 	weights = mh_weights(land = w$land)
@@ -57,7 +66,10 @@ mh_net_world = function(layout = c("bering", "africa", "americas", "pacific", "n
 	weights$label = paste0("land intact, layout ", layout)
 
 	net = mh_net(mh_mesh(level = 5, rotation = c(130.45, 76.84, -32.13)), weights, center = w$center, heal = heal)
-	if (is.null(angle)) angle = legend_angle(net, legend, page)
+	if (is.null(angle)) {
+		shape = if (land_only) mh_unfold(main_land(), net) else net$outline
+		angle = legend_angle(shape, legend, page, angle0 = net$angle)
+	}
 	rotate_net(net, angle)
 }
 
@@ -88,7 +100,7 @@ world_layout = function(layout) {
 	w = switch(layout,
 		bering = list(bridges = NULL, center = c(10, 50), legend = "bottomleft"),
 		africa = list(bridges = atlantic, center = c(15, 5), legend = "bottomright"),
-		americas = list(bridges = c(atlantic, south_pacific, indonesia), center = c(-80, 10), legend = "bottomright"),
+		americas = list(bridges = c(atlantic, south_pacific, indonesia), center = c(-80, 10), legend = "bottomright", legend_land = "topleft"),
 		pacific = list(bridges = c(equator_pacific, indonesia_australia), center = c(150, -10), legend = "bottomleft"),
 		north_atlantic = list(bridges = north_atlantic, center = c(-20, 55), legend = "topleft"))
 	bridges = if (is.null(w$bridges)) sardinia else c(w$bridges, sardinia)
@@ -99,13 +111,25 @@ world_layout = function(layout) {
 	w
 }
 
-# the angle for which the bounding box of the net is smallest, given that a legend
-# fits in the corner. ratio: width / height of the legend; size: its minimum height,
-# relative to the square root of the area of the bounding box
-legend_angle = function(net, corner, page, ratio = 0.62, size = 0.35) {
-	xy = sf::st_coordinates(net$outline)[, 1:2]
+# the land without Antarctica and the French Southern Territories (Kerguelen)
+main_land = function() {
+	x = sf::st_cast(myriahedral::mh_land, "POLYGON")
+	remote = vapply(x, function(p) {
+		lon = range(p[[1]][, 1])
+		lat = max(p[[1]][, 2])
+		lat < -60 || (lat < -45 && lon[1] > 60 && lon[2] < 80)
+	}, logical(1))
+	x[!remote]
+}
+
+# the angle for which the bounding box of the shape (an unfolded sfc, of a net with
+# angle0) is smallest, given that a legend fits in the corner. ratio: width / height
+# of the legend; size: its minimum height, relative to the square root of the area of
+# the bounding box
+legend_angle = function(shape, corner, page, angle0 = 0, ratio = 0.62, size = 0.35) {
+	xy = sf::st_coordinates(shape)[, 1:2]
 	res = vapply(0:359, function(angle) {
-		p = xy %*% t(rotation_2d(angle - net$angle))
+		p = xy %*% t(rotation_2d(angle - angle0))
 		x = p[, 1] - min(p[, 1])
 		y = p[, 2] - min(p[, 2])
 		w = max(x)

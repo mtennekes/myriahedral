@@ -10,5 +10,6 @@
 - By default, `mh_net()` glues the slits and the cuts through the land, and relaxes the net, so that the land is not cut at all; `heal_method = "fill"` keeps the faces rigid. See `?mh_net`.
 - `mh_net(angle = )` rotates the net, e.g. to fit a landscape page.
 - `mh_net_world()` creates nets for world choropleths, with space for a legend in a corner. See the article "Nets for choropleths" on the package website.
+- `mh_net_world(land_only = TRUE)` makes the land larger, for maps without the ocean. See `?mh_net_world`.
 - `mh_cuts()` also returns the angle distortion of each country. See `?mh_cuts`.
 - New articles on the package website: "Thematic world maps", "Nets for choropleths" and "Ocean maps".

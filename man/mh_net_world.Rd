@@ -9,7 +9,8 @@ mh_net_world(
   legend = NULL,
   page = c("landscape", "portrait"),
   angle = NULL,
-  heal = 0.1
+  heal = 0.1,
+  land_only = FALSE
 )
 }
 \arguments{
@@ -18,15 +19,18 @@ mh_net_world(
 
 \item{legend}{Corner that is kept empty for the legend: \code{"bottomleft"},
 \code{"topleft"}, \code{"topright"}, or \code{"bottomright"}. By default, it depends on the
-layout (\code{"bottomleft"} for \code{"bering"}).}
+layout (\code{"bottomleft"} for \code{"bering"}) and on \code{land_only}.}
 
 \item{page}{Orientation of the map: \code{"landscape"} or \code{"portrait"}.}
 
 \item{angle}{Rotation of the net (counterclockwise, in degrees), see
-\code{\link[=mh_net]{mh_net()}}. If specified, \code{legend} and \code{page} are ignored.}
+\code{\link[=mh_net]{mh_net()}}. If specified, \code{legend}, \code{page} and \code{land_only} are ignored.}
 
 \item{heal}{See \code{\link[=mh_net]{mh_net()}}. With higher values, there are fewer narrow slits in
 the oceans, but the areas of the countries are less accurate.}
+
+\item{land_only}{Should the net be rotated for a map of the land only, so
+without the ocean? See details.}
 }
 \value{
 An object of class \code{mh_net}.
@@ -60,6 +64,13 @@ given that there is space for a legend in the corner \code{legend}. North can
 therefore be in any direction. By default, the corner is used for which the
 continents in the middle are more or less upright.
 
+With \code{land_only = TRUE}, only the land has to fit on the page, instead of the
+whole net. Antarctica and the French Southern Territories (remote islands
+without a permanent population) are not taken into account. The land is then
+much larger, provided that the map is drawn without the ocean and without these
+two areas. The net is only rotated differently: the cuts and the shapes of the
+countries are the same.
+
 Use \code{\link[=mh_cuts]{mh_cuts()}} to check the distortion of the countries. See the article "Nets
 for choropleths" on the package website for examples.
 }
@@ -70,6 +81,10 @@ plot(net)
 
 # portrait, with space for the legend in the top left corner
 plot(mh_net_world(legend = "topleft", page = "portrait"))
+
+# rotated for a map without the ocean
+net_land = mh_net_world(land_only = TRUE)
+plot(mh_unfold(mh_land, net_land))
 
 # another layout
 plot(mh_net_world("africa"))

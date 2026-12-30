@@ -231,3 +231,26 @@ test_that("world nets do not split countries, and have space for a legend", {
 	expect_equal(mh_net_world(angle = 20)$angle, 20)
 	expect_error(mh_net_world("mars"))
 })
+
+test_that("land-only world nets make the land larger, with space for a legend", {
+	skip_on_cran()
+	skip_if_not_installed("tmap")
+	data(World, package = "tmap", envir = environment())
+	World = World[!World$iso_a3 %in% c("ATA", "ATF"), ]
+	net = mh_net_world(land_only = TRUE)
+	expect_identical(net$kept, mh_net_world()$kept)
+	width = function(b) b[["xmax"]] - b[["xmin"]]
+	expect_lt(width(sf::st_bbox(mh_unfold(World, net))), 0.75 * width(sf::st_bbox(mh_outline(mh_net_world()))))
+	for (page in c("landscape", "portrait")) for (legend in c("bottomleft", "topleft", "topright", "bottomright")) {
+		x = mh_unfold(sf::st_geometry(World), mh_net_world(legend = legend, page = page, land_only = TRUE))
+		b = sf::st_bbox(x)
+		w = width(b)
+		h = b[["ymax"]] - b[["ymin"]]
+		expect_equal(w > h, page == "landscape")
+		lh = 0.34 * sqrt(w * h)
+		x0 = if (grepl("left", legend)) b[["xmin"]] else b[["xmax"]] - 0.62 * lh
+		y0 = if (grepl("bottom", legend)) b[["ymin"]] else b[["ymax"]] - lh
+		box = sf::st_as_sfc(sf::st_bbox(c(xmin = x0, ymin = y0, xmax = x0 + 0.62 * lh, ymax = y0 + lh), crs = sf::st_crs(x)))
+		expect_length(sf::st_intersects(box, x)[[1]], 0)
+	}
+})
