@@ -244,32 +244,39 @@ a net that is optimized for maps of countries. The mesh is finer, and
 Europe and Africa are cut apart in the Mediterranean Sea, so that the
 areas of the countries are more accurate. The net is rotated such that
 there is space for the legend in a corner. See the article “Nets for
-choropleths” for the options. The maps are as wide as the page; their
-height follows from the shape of the net:
+choropleths” for the options.
+
+The maps above show the ocean, to see where it is cut. In a thematic map
+of countries or cities, the ocean only takes space. Therefore, we leave
+it out, together with Antarctica and the French Southern Territories
+(remote islands without a permanent population). With
+`land_only = TRUE`, the net is rotated such that the land is as large as
+possible. The maps are as wide as the page; their height follows from
+the shape of the land:
 
 ``` r
 
-net = mh_net_world()
-b = sf::st_bbox(mh_outline(net))
+net = mh_net_world(land_only = TRUE)
+World_land = World[!World$iso_a3 %in% c("ATA", "ATF"), ]
+b = sf::st_bbox(mh_unfold(World_land, net))
 asp = unname((b["ymax"] - b["ymin"]) / (b["xmax"] - b["xmin"]))
 asp
-#> [1] 0.6401925
+#> [1] 0.6500612
 ```
 
 This ratio is used for the size of the figures
-(`fig.width = 9, fig.height = 9 * asp`). The margins are removed, and
-the legend is placed in the empty space at the bottom left.
+(`fig.width = 9, fig.height = 9 * asp`). The margins are almost removed,
+and the legend is placed in the empty space at the bottom left.
 
 A choropleth of life expectancy:
 
 ``` r
 
-tm_shape(World) +
+tm_shape(World_land) +
     tm_polygons(fill = "life_exp", fill.scale = tm_scale_intervals(values = "cols4all.pu_gn_div"),
                 fill.legend = tm_legend("Life expectancy", position = tm_pos_in("left", "bottom"))) +
     tm_crs(net) +
-    tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
-              space.color = "white", frame = FALSE, outer.margins = 0, inner.margins = 0)
+    tm_layout(frame = FALSE, outer.margins = 0, inner.margins = 0.01)
 ```
 
 ![](world_maps_files/figure-html/life_exp-1.png)
@@ -280,7 +287,8 @@ is unfolded into the net. Since the net of
 has many faces, animating it takes long. Therefore, we use
 [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md) here.
 The relaxed net is unfolded as well: the faces are deformed gradually,
-so that the glued cuts close at the end.
+so that the glued cuts close at the end. This map does include the
+ocean: without it, the globe would be hard to recognize.
 
 During the unfolding, the cuts are open, and the faces and countries are
 cut into pieces. To keep the animation calm, the seams between these
@@ -321,20 +329,19 @@ tmap_animation(anim, filename = "life_exp.mp4", width = 1600, height = round(160
     #> Creating frames
     #> 
     #> Creating animation
-    #> Animation saved to /tmp/RtmpAC6drm/file221e19e02bee.mp4
+    #> Animation saved to /tmp/RtmpYTn5o4/file227f58574bf2.mp4
 
 The largest cities of the world:
 
 ``` r
 
-tm_shape(World) +
+tm_shape(World_land) +
     tm_polygons(fill = "grey92", col = "grey70") +
 tm_shape(metro) +
     tm_bubbles(size = "pop2020", fill = "#C0392B", col = "white",
                size.legend = tm_legend("Population (2020)", position = tm_pos_in("left", "bottom"))) +
     tm_crs(net) +
-    tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
-              space.color = "white", frame = FALSE, outer.margins = 0, inner.margins = 0)
+    tm_layout(frame = FALSE, outer.margins = 0, inner.margins = 0.01)
 ```
 
 ![](world_maps_files/figure-html/metro-1.png)
@@ -356,10 +363,11 @@ country, and it is not cut. Check the result with
   well: no country is split, and areas are within 10%.
 - Use `center` to choose the region that is shown north up, and `angle`
   to fit the map on the page.
-- Use the shape of the net to set the size of the figure, and place the
-  legend in an empty corner.
+- Leave out the ocean in thematic maps, unless it matters: the land is
+  then much larger.
+- Use the shape of the net (or of the land) to set the size of the
+  figure, and place the legend in an empty corner.
 - Check which countries are split, and how much their area is off, with
   [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md).
-- For choropleths, use
-  [`mh_net_world()`](https://10mapz.com/myriahedral/reference/mh_net_world.md).
-  See the article “Nets for choropleths”.
+- For choropleths, use `mh_net_world(land_only = TRUE)`. See the article
+  “Nets for choropleths”.

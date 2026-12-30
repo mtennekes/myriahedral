@@ -5,7 +5,8 @@
 library(myriahedral)
 library(tmap)
 data(World)
-World = World[World$continent != "Antarctica", ]
+# without Antarctica and the French Southern Territories
+World = World[!World$iso_a3 %in% c("ATA", "ATF"), ]
 ```
 
 Which net should you use for a world choropleth?
@@ -15,6 +16,8 @@ the areas are almost right, and there is an empty corner for the legend.
 This article shows the options, and how much the countries are
 distorted. See the article “Thematic world maps” for the basics
 (orientation, cuts and healing).
+
+First, a map with the ocean:
 
 ``` r
 
@@ -27,6 +30,32 @@ tm_shape(World) +
 ```
 
 ![](choropleth_nets_files/figure-html/default-1.png)
+
+This map shows how the earth is cut open. But the ocean takes a lot of
+space, while a choropleth is about the countries. Without the ocean, the
+land can be much larger. With `land_only = TRUE`, the net is rotated
+such that the land fits the page, instead of the whole net:
+
+``` r
+
+net_land = mh_net_world(land_only = TRUE)
+tm_shape(World) +
+    tm_polygons(fill = "life_exp", lwd = 0.5, fill.scale = tm_scale_intervals(values = "cols4all.pu_gn_div"),
+                fill.legend = tm_legend("Life expectancy", position = tm_pos_in("left", "bottom"))) +
+    tm_crs(net_land) +
+    tm_layout(frame = FALSE, outer.margins = 0, inner.margins = 0.01)
+```
+
+![](choropleth_nets_files/figure-html/land_only-1.png)
+
+At the same width of the map, the area of the countries is about 2.0
+times as large. The cuts and the shapes of the countries are the same.
+Antarctica is left out, and so are the French Southern Territories:
+these remote islands have no permanent population, but would take a lot
+of space.
+
+In the rest of this article, the choropleths show the land only. The
+maps of the distortion show the ocean as well.
 
 There are two choices:
 
@@ -41,22 +70,22 @@ In a myriahedral map, north can be in any direction, so the rotation can
 be used to make space for the legend.
 [`mh_net_world()`](https://10mapz.com/myriahedral/reference/mh_net_world.md)
 tries all angles (in whole degrees). It selects the one for which the
-map is as large as possible on the page, given that a legend fits in the
-corner. These are the results for the default layout:
+map (with `land_only = TRUE`: the land) is as large as possible on the
+page, given that a legend fits in the corner. These are the results for
+the default layout:
 
 ``` r
 
 corners = c("topleft", "topright", "bottomleft", "bottomright")
 map_corner = function(corner, page) {
-    net = mh_net_world(legend = corner, page = page)
+    net = mh_net_world(legend = corner, page = page, land_only = TRUE)
     pos = tm_pos_in(if (grepl("left", corner)) "left" else "right", if (grepl("top", corner)) "top" else "bottom")
     tm_shape(World) +
         tm_polygons(fill = "life_exp", lwd = 0.3, fill.scale = tm_scale_intervals(values = "cols4all.pu_gn_div"),
                     fill.legend = tm_legend("Life expectancy", position = pos)) +
         tm_crs(net) +
         tm_title(paste0(corner, " (angle = ", net$angle, ")"), size = 1.3, position = tm_pos_out("center", "top")) +
-        tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5", space.color = "white",
-                  frame = FALSE, inner.margins = 0, scale = 0.6)
+        tm_layout(frame = FALSE, inner.margins = 0.01, scale = 0.6)
 }
 ```
 
@@ -81,7 +110,7 @@ another part of the world in the middle:
 ``` r
 
 layouts = c("bering", "africa", "americas", "pacific", "north_atlantic")
-nets = lapply(layouts, mh_net_world)
+nets = lapply(layouts, mh_net_world, land_only = TRUE)
 names(nets) = layouts
 ```
 
@@ -95,16 +124,17 @@ stats = lapply(nets, function(net) mh_cuts(World, net))
 
 | Layout | Default legend corner | America is attached via | Split countries | Mean area error | More than 5% off | Most shrunk | Most inflated | Mean angle error | Height / width |
 |:---|:---|:---|---:|:---|---:|:---|:---|:---|:---|
-| bering | bottomleft | Alaska – Russia | 0 | 0.7% | 0 | -3.2% (Kazakhstan) | +4.9% (Cyprus) | 0.7° | 0.64 |
-| africa | bottomright | Brazil – West Africa | 0 | 0.7% | 0 | -3.2% (Kazakhstan) | +4.8% (Cyprus) | 0.7° | 0.65 |
-| americas | bottomright | Brazil – West Africa, Peru – Australia | 0 | 0.7% | 0 | -3.2% (Kazakhstan) | +4.8% (Cyprus) | 0.7° | 0.77 |
-| pacific | bottomleft | New Guinea – Ecuador | 0 | 0.7% | 0 | -3.2% (Kazakhstan) | +4.9% (Cyprus) | 0.7° | 0.65 |
-| north_atlantic | topleft | Greenland – Europe | 0 | 0.7% | 1 | -3.2% (Kazakhstan) | +5.2% (Cyprus) | 0.7° | 0.70 |
+| bering | bottomleft | Alaska – Russia | 0 | 0.7% | 0 | -3.2% (Kazakhstan) | +4.9% (Cyprus) | 0.7° | 0.65 |
+| africa | bottomright | Brazil – West Africa | 0 | 0.7% | 0 | -3.2% (Kazakhstan) | +4.8% (Cyprus) | 0.7° | 0.51 |
+| americas | topleft | Brazil – West Africa, Peru – Australia | 0 | 0.7% | 0 | -3.2% (Kazakhstan) | +4.8% (Cyprus) | 0.7° | 0.42 |
+| pacific | bottomleft | New Guinea – Ecuador | 0 | 0.7% | 0 | -3.2% (Kazakhstan) | +4.9% (Cyprus) | 0.7° | 0.53 |
+| north_atlantic | topleft | Greenland – Europe | 0 | 0.7% | 1 | -3.2% (Kazakhstan) | +5.2% (Cyprus) | 0.7° | 0.72 |
 
 - *Area error*: the difference between the area of a country in the map
   and its true area. The mean is weighted by the area of the countries.
 - *Angle error*: the maximum angular deformation (Tissot), averaged over
   the land. It is 0 when shapes are preserved.
+- *Height / width*: of the land. Use it to set the size of the figure.
 
 The layouts are almost equally accurate. The distortion comes from
 flattening the land, which is the same for each of them, and hardly from
@@ -117,23 +147,25 @@ from straight up:
 
 |                | Europe | Asia | Africa | North America | South America | Australia |
 |:---------------|-------:|-----:|-------:|--------------:|--------------:|----------:|
-| bering         |    -24 |  -84 |    -42 |           130 |           127 |       -89 |
-| africa         |     29 |  -31 |     11 |            21 |            17 |       -36 |
-| americas       |      8 |  -51 |    -10 |             0 |            -4 |       -58 |
-| pacific        |     56 |   -4 |     38 |             8 |             4 |        -5 |
-| north_atlantic |    -29 |  -89 |    -48 |            84 |            80 |       -94 |
+| bering         |    -25 |  -85 |    -43 |           129 |           126 |       -90 |
+| africa         |     12 |  -48 |     -6 |             4 |             0 |       -53 |
+| americas       |     30 |  -29 |     12 |            22 |            18 |       -36 |
+| pacific        |     65 |    5 |     47 |            17 |            13 |         4 |
+| north_atlantic |    -35 |  -95 |    -54 |            78 |            74 |      -100 |
 
 ## Maps of the layouts
 
-Each layout is shown with a choropleth of life expectancy, and with two
-maps of the distortion: the area error (green: too large, purple: too
-small) and the angle error. Antarctica is left out, but its place in the
-net is still visible.
+Each layout is shown with a choropleth of life expectancy (land only),
+and with two maps of the distortion: the area error (green: too large,
+purple: too small) and the angle error. The maps of the distortion show
+the whole net, so also where the ocean is cut. Antarctica is left out,
+but its place in the net is still visible.
 
 ``` r
 
-layout = tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
-                   space.color = "white", frame = FALSE, outer.margins = 0, inner.margins = 0)
+layout_land = tm_layout(frame = FALSE, outer.margins = 0, inner.margins = 0.01)
+layout_earth = tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
+                         space.color = "white", frame = FALSE, outer.margins = 0, inner.margins = 0)
 bottom = function(title) {
     tm_legend(title, position = tm_pos_out("center", "bottom"), orientation = "landscape", frame = FALSE)
 }
@@ -142,7 +174,7 @@ map_life_exp = function(name) {
         tm_polygons(fill = "life_exp", lwd = 0.5, fill.scale = tm_scale_intervals(values = "cols4all.pu_gn_div"),
                     fill.legend = bottom("Life expectancy")) +
         tm_crs(nets[[name]]) +
-        layout
+        layout_land
 }
 map_distortion = function(name) {
     x = World
@@ -153,12 +185,12 @@ map_distortion = function(name) {
                     fill.scale = tm_scale_intervals(breaks = c(-15, -5, -3, -1, 1, 3, 5, 15), midpoint = 0,
                                                     labels = c("-15 to -5", "-5 to -3", "-3 to -1", "-1 to 1", "1 to 3", "3 to 5", "5 to 15"),
                                                     values = "cols4all.pu_gn_div")) +
-        tm_crs(nets[[name]]) + layout
+        tm_crs(nets[[name]]) + layout_earth
     angle_map = tm_shape(x) +
         tm_polygons(fill = "angle_error", lwd = 0.3, fill.legend = bottom("Angle error (degrees)"),
                     fill.scale = tm_scale_intervals(breaks = c(0, 1, 2, 3, 4, 10),
                                                     labels = c("0 to 1", "1 to 2", "2 to 3", "3 to 4", "4 to 10"), values = "brewer.yl_or_br")) +
-        tm_crs(nets[[name]]) + layout
+        tm_crs(nets[[name]]) + layout_earth
     tmap_arrange(area_map, angle_map, ncol = 2)
 }
 ```
@@ -207,7 +239,8 @@ upright.
 ### Layout “pacific”
 
 Oceania is in the middle, with Asia, Europe and Africa on the left and
-the Americas on the right. The price is a lot of ocean.
+the Americas on the right. The price is a lot of empty space between the
+continents.
 
 ![](choropleth_nets_files/figure-html/map_pacific-1.png)
 
@@ -237,7 +270,7 @@ The countries of which the area is most off, over all layouts:
 |            | bering | africa | americas | pacific | north_atlantic |
 |:-----------|-------:|-------:|---------:|--------:|---------------:|
 | Cyprus     |  +4.9% |  +4.8% |    +4.8% |   +4.9% |          +5.2% |
-| N. Cyprus  |  +4.0% |  +4.0% |    +3.9% |   +4.0% |          +4.3% |
+| N. Cyprus  |  +4.0% |  +3.9% |    +3.9% |   +4.0% |          +4.3% |
 | Bangladesh |  +3.3% |  +3.3% |    +3.2% |   +3.1% |          +3.3% |
 | Kazakhstan |  -3.2% |  -3.2% |    -3.2% |   -3.2% |          -3.2% |
 | Kyrgyzstan |  -3.1% |  -3.1% |    -3.1% |   -3.1% |          -3.1% |
@@ -247,7 +280,7 @@ The countries of which the area is most off, over all layouts:
 | Tajikistan |  -2.4% |  -2.4% |    -2.4% |   -2.4% |          -2.3% |
 | Eq. Guinea |  +2.2% |  +2.3% |    +2.3% |   +2.2% |          +2.2% |
 | Israel     |  +2.2% |  +2.1% |    +2.1% |   +2.1% |          +2.3% |
-| Palestine  |  +2.1% |  +2.0% |    +2.0% |   +2.0% |          +2.2% |
+| Palestine  |  +2.1% |  +2.0% |    +2.0% |   +2.1% |          +2.2% |
 
 All countries:
 
@@ -309,7 +342,6 @@ Area error (%) of all countries
 | Falkland Is.             |   -0.8 |   -0.7 |     -0.8 |    -0.8 |           -0.8 |
 | Fiji                     |   -0.8 |   -0.8 |     -1.2 |    -0.1 |           -0.8 |
 | Finland                  |   +0.3 |   +0.3 |     +0.3 |    +0.3 |           +0.1 |
-| Fr. S. Antarctic Lands   |   -0.9 |   -0.9 |     -0.9 |    -0.9 |           -0.9 |
 | France                   |   -0.0 |   +0.0 |     +0.0 |    +0.0 |           +0.9 |
 | Gabon                    |   +1.1 |   +1.1 |     +1.2 |    +1.1 |           +1.1 |
 | Gambia                   |   -1.2 |   -0.2 |     -0.3 |    -1.2 |           -1.2 |
@@ -350,7 +382,7 @@ Area error (%) of all countries
 | Lithuania                |   -0.9 |   -0.9 |     -0.8 |    -0.9 |           -1.2 |
 | Luxembourg               |   -0.3 |   -0.1 |     -0.0 |    -0.1 |           +0.4 |
 | Madagascar               |   -0.1 |   -0.2 |     -0.1 |    -0.2 |           -0.1 |
-| Malawi                   |   -0.5 |   -0.5 |     -0.6 |    -0.5 |           -0.5 |
+| Malawi                   |   -0.5 |   -0.5 |     -0.6 |    -0.5 |           -0.6 |
 | Malaysia                 |   +0.0 |   +0.0 |     -0.2 |    -0.3 |           -0.0 |
 | Mali                     |   -1.2 |   -1.1 |     -1.1 |    -1.2 |           -1.2 |
 | Mauritania               |   -0.9 |   -1.0 |     -1.0 |    -0.9 |           -0.9 |
@@ -361,7 +393,7 @@ Area error (%) of all countries
 | Morocco                  |   +0.9 |   +0.5 |     +0.5 |    +0.9 |           +0.9 |
 | Mozambique               |   +0.0 |   +0.0 |     +0.0 |    +0.0 |           +0.0 |
 | Myanmar                  |   +1.1 |   +1.1 |     +1.1 |    +1.1 |           +1.1 |
-| N. Cyprus                |   +4.0 |   +4.0 |     +3.9 |    +4.0 |           +4.3 |
+| N. Cyprus                |   +4.0 |   +3.9 |     +3.9 |    +4.0 |           +4.3 |
 | Namibia                  |   -1.0 |   -1.0 |     -1.0 |    -1.0 |           -1.0 |
 | Nepal                    |   -0.2 |   -0.2 |     -0.2 |    -0.2 |           -0.2 |
 | Netherlands              |   -0.0 |   +0.2 |     +0.3 |    +0.2 |           +0.2 |
@@ -375,7 +407,7 @@ Area error (%) of all countries
 | Norway                   |   +0.8 |   +0.8 |     +0.7 |    +0.8 |           -0.0 |
 | Oman                     |   +0.1 |   +0.1 |     +0.1 |    +0.1 |           +0.0 |
 | Pakistan                 |   +1.7 |   +1.7 |     +1.7 |    +1.7 |           +1.8 |
-| Palestine                |   +2.1 |   +2.0 |     +2.0 |    +2.0 |           +2.2 |
+| Palestine                |   +2.1 |   +2.0 |     +2.0 |    +2.1 |           +2.2 |
 | Panama                   |   +0.3 |   +0.4 |     -0.2 |    -0.2 |           +0.3 |
 | Papua New Guinea         |   -0.7 |   -0.7 |     -0.1 |    +0.0 |           -0.7 |
 | Paraguay                 |   -0.7 |   -0.7 |     -0.8 |    -0.5 |           -0.7 |
@@ -490,7 +522,6 @@ Angle error (degrees) of all countries
 | Falkland Is.             |    0.5 |    0.6 |      0.4 |     0.5 |            0.5 |
 | Fiji                     |    0.5 |    0.5 |      0.5 |     0.3 |            0.5 |
 | Finland                  |    1.3 |    1.4 |      1.4 |     1.4 |            1.4 |
-| Fr. S. Antarctic Lands   |    0.3 |    0.3 |      0.3 |     0.3 |            0.3 |
 | France                   |    0.7 |    0.6 |      0.5 |     0.6 |            1.0 |
 | Gabon                    |    1.0 |    1.0 |      1.0 |     1.0 |            1.0 |
 | Gambia                   |    0.2 |    0.5 |      0.5 |     0.2 |            0.2 |
@@ -701,6 +732,8 @@ so either countries such as Egypt are split, or the areas are far off.
   [`mh_net_world()`](https://10mapz.com/myriahedral/reference/mh_net_world.md)
   for a world choropleth. Choose the corner for the legend with
   `legend`, and the orientation of the page with `page`.
+- Leave out the ocean, and use `land_only = TRUE`, to make the countries
+  as large as possible.
 - Use `layout` to put another part of the world in the middle.
 - Islands far away from the main land, and overseas territories
   (e.g. Svalbard and French Guiana), can be placed apart from the rest

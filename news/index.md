@@ -41,6 +41,9 @@
 - [`mh_net_world()`](https://10mapz.com/myriahedral/reference/mh_net_world.md)
   creates nets for world choropleths, with space for a legend in a
   corner. See the article “Nets for choropleths” on the package website.
+- `mh_net_world(land_only = TRUE)` makes the land larger, for maps
+  without the ocean. See
+  [`?mh_net_world`](https://10mapz.com/myriahedral/reference/mh_net_world.md).
 - [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)
   also returns the angle distortion of each country. See
   [`?mh_cuts`](https://10mapz.com/myriahedral/reference/mh_cuts.md).

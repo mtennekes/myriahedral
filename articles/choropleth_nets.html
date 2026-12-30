@@ -70,13 +70,15 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://10mapz.com/myriahedral/">myriahedral</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-tmap/tmap" class="external-link">tmap</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span></span>
-<span><span class="va">World</span> <span class="op">=</span> <span class="va">World</span><span class="op">[</span><span class="va">World</span><span class="op">$</span><span class="va">continent</span> <span class="op">!=</span> <span class="st">"Antarctica"</span>, <span class="op">]</span></span></code></pre></div>
+<span><span class="co"># without Antarctica and the French Southern Territories</span></span>
+<span><span class="va">World</span> <span class="op">=</span> <span class="va">World</span><span class="op">[</span><span class="op">!</span><span class="va">World</span><span class="op">$</span><span class="va">iso_a3</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ATA"</span>, <span class="st">"ATF"</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
 <p>Which net should you use for a world choropleth?
 <code><a href="../reference/mh_net_world.html">mh_net_world()</a></code> creates nets that are optimized for this
 purpose: no country is split, the areas are almost right, and there is
 an empty corner for the legend. This article shows the options, and how
 much the countries are distorted. See the article “Thematic world maps”
 for the basics (orientation, cuts and healing).</p>
+<p>First, a map with the ocean:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"life_exp"</span>, lwd <span class="op">=</span> <span class="fl">0.5</span>, fill.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_intervals.html" class="external-link">tm_scale_intervals</a></span><span class="op">(</span>values <span class="op">=</span> <span class="st">"cols4all.pu_gn_div"</span><span class="op">)</span>,</span>
@@ -85,6 +87,26 @@ for the basics (orientation, cuts and healing).</p>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"grey60"</span>, bg.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>,</span>
 <span>              space.color <span class="op">=</span> <span class="st">"white"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span>, outer.margins <span class="op">=</span> <span class="fl">0</span>, inner.margins <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
 <p><img src="choropleth_nets_files/figure-html/default-1.png" class="r-plt" alt="" width="100%"></p>
+<p>This map shows how the earth is cut open. But the ocean takes a lot
+of space, while a choropleth is about the countries. Without the ocean,
+the land can be much larger. With <code>land_only = TRUE</code>, the net
+is rotated such that the land fits the page, instead of the whole
+net:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">net_land</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span>land_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"life_exp"</span>, lwd <span class="op">=</span> <span class="fl">0.5</span>, fill.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_intervals.html" class="external-link">tm_scale_intervals</a></span><span class="op">(</span>values <span class="op">=</span> <span class="st">"cols4all.pu_gn_div"</span><span class="op">)</span>,</span>
+<span>                fill.legend <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_legend.html" class="external-link">tm_legend</a></span><span class="op">(</span><span class="st">"Life expectancy"</span>, position <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_in</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="st">"bottom"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net_land</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>frame <span class="op">=</span> <span class="cn">FALSE</span>, outer.margins <span class="op">=</span> <span class="fl">0</span>, inner.margins <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span></code></pre></div>
+<p><img src="choropleth_nets_files/figure-html/land_only-1.png" class="r-plt" alt="" width="100%"></p>
+<p>At the same width of the map, the area of the countries is about 2.0
+times as large. The cuts and the shapes of the countries are the same.
+Antarctica is left out, and so are the French Southern Territories:
+these remote islands have no permanent population, but would take a lot
+of space.</p>
+<p>In the rest of this article, the choropleths show the land only. The
+maps of the distortion show the ocean as well.</p>
 <p>There are two choices:</p>
 <ol style="list-style-type: decimal">
 <li>Where should the legend be? The net can be rotated freely, so choose
@@ -99,20 +121,20 @@ by how the continents are connected (<code>layout</code>).</li>
 <p>In a myriahedral map, north can be in any direction, so the rotation
 can be used to make space for the legend. <code><a href="../reference/mh_net_world.html">mh_net_world()</a></code>
 tries all angles (in whole degrees). It selects the one for which the
-map is as large as possible on the page, given that a legend fits in the
-corner. These are the results for the default layout:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+map (with <code>land_only = TRUE</code>: the land) is as large as
+possible on the page, given that a legend fits in the corner. These are
+the results for the default layout:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">corners</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="st">"topright"</span>, <span class="st">"bottomleft"</span>, <span class="st">"bottomright"</span><span class="op">)</span></span>
 <span><span class="va">map_corner</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">corner</span>, <span class="va">page</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span>legend <span class="op">=</span> <span class="va">corner</span>, page <span class="op">=</span> <span class="va">page</span><span class="op">)</span></span>
+<span>    <span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span>legend <span class="op">=</span> <span class="va">corner</span>, page <span class="op">=</span> <span class="va">page</span>, land_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>    <span class="va">pos</span> <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_in</a></span><span class="op">(</span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"left"</span>, <span class="va">corner</span><span class="op">)</span><span class="op">)</span> <span class="st">"left"</span> <span class="kw">else</span> <span class="st">"right"</span>, <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"top"</span>, <span class="va">corner</span><span class="op">)</span><span class="op">)</span> <span class="st">"top"</span> <span class="kw">else</span> <span class="st">"bottom"</span><span class="op">)</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
 <span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"life_exp"</span>, lwd <span class="op">=</span> <span class="fl">0.3</span>, fill.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_intervals.html" class="external-link">tm_scale_intervals</a></span><span class="op">(</span>values <span class="op">=</span> <span class="st">"cols4all.pu_gn_div"</span><span class="op">)</span>,</span>
 <span>                    fill.legend <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_legend.html" class="external-link">tm_legend</a></span><span class="op">(</span><span class="st">"Life expectancy"</span>, position <span class="op">=</span> <span class="va">pos</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="op">+</span></span>
 <span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_title.html" class="external-link">tm_title</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">corner</span>, <span class="st">" (angle = "</span>, <span class="va">net</span><span class="op">$</span><span class="va">angle</span>, <span class="st">")"</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">1.3</span>, position <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_out</a></span><span class="op">(</span><span class="st">"center"</span>, <span class="st">"top"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"grey60"</span>, bg.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>, space.color <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>                  frame <span class="op">=</span> <span class="cn">FALSE</span>, inner.margins <span class="op">=</span> <span class="fl">0</span>, scale <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span>
+<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>frame <span class="op">=</span> <span class="cn">FALSE</span>, inner.margins <span class="op">=</span> <span class="fl">0.01</span>, scale <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>With <code>page = "landscape"</code> (the default):</p>
 <p><img src="choropleth_nets_files/figure-html/corners_landscape-1.png" class="r-plt" alt="" width="100%"></p>
@@ -128,14 +150,14 @@ rotation yourself, use <code>angle</code>.</p>
 Russia at the Bering Strait. Asia is then the hub of the map. In the
 other layouts, the Bering Strait is cut, and America is attached
 elsewhere, to put another part of the world in the middle:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">layouts</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bering"</span>, <span class="st">"africa"</span>, <span class="st">"americas"</span>, <span class="st">"pacific"</span>, <span class="st">"north_atlantic"</span><span class="op">)</span></span>
-<span><span class="va">nets</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">layouts</span>, <span class="va">mh_net_world</span><span class="op">)</span></span>
+<span><span class="va">nets</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">layouts</span>, <span class="va">mh_net_world</span>, land_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">nets</span><span class="op">)</span> <span class="op">=</span> <span class="va">layouts</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="how-accurate-are-they">How accurate are they?<a class="anchor" aria-label="anchor" href="#how-accurate-are-they"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">area</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/geos_measures.html" class="external-link">st_area</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">World</span>, <span class="fl">4326</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">stats</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">nets</span>, <span class="kw">function</span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="fu"><a href="../reference/mh_cuts.html">mh_cuts</a></span><span class="op">(</span><span class="va">World</span>, <span class="va">net</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -174,7 +196,7 @@ elsewhere, to put another part of the world in the middle:</p>
 <td align="left">-3.2% (Kazakhstan)</td>
 <td align="left">+4.9% (Cyprus)</td>
 <td align="left">0.7°</td>
-<td align="left">0.64</td>
+<td align="left">0.65</td>
 </tr>
 <tr class="even">
 <td align="left">africa</td>
@@ -186,11 +208,11 @@ elsewhere, to put another part of the world in the middle:</p>
 <td align="left">-3.2% (Kazakhstan)</td>
 <td align="left">+4.8% (Cyprus)</td>
 <td align="left">0.7°</td>
-<td align="left">0.65</td>
+<td align="left">0.51</td>
 </tr>
 <tr class="odd">
 <td align="left">americas</td>
-<td align="left">bottomright</td>
+<td align="left">topleft</td>
 <td align="left">Brazil – West Africa, Peru – Australia</td>
 <td align="right">0</td>
 <td align="left">0.7%</td>
@@ -198,7 +220,7 @@ elsewhere, to put another part of the world in the middle:</p>
 <td align="left">-3.2% (Kazakhstan)</td>
 <td align="left">+4.8% (Cyprus)</td>
 <td align="left">0.7°</td>
-<td align="left">0.77</td>
+<td align="left">0.42</td>
 </tr>
 <tr class="even">
 <td align="left">pacific</td>
@@ -210,7 +232,7 @@ elsewhere, to put another part of the world in the middle:</p>
 <td align="left">-3.2% (Kazakhstan)</td>
 <td align="left">+4.9% (Cyprus)</td>
 <td align="left">0.7°</td>
-<td align="left">0.65</td>
+<td align="left">0.53</td>
 </tr>
 <tr class="odd">
 <td align="left">north_atlantic</td>
@@ -222,7 +244,7 @@ elsewhere, to put another part of the world in the middle:</p>
 <td align="left">-3.2% (Kazakhstan)</td>
 <td align="left">+5.2% (Cyprus)</td>
 <td align="left">0.7°</td>
-<td align="left">0.70</td>
+<td align="left">0.72</td>
 </tr>
 </tbody>
 </table>
@@ -234,6 +256,9 @@ countries.</li>
 <li>
 <em>Angle error</em>: the maximum angular deformation (Tissot),
 averaged over the land. It is 0 when shapes are preserved.</li>
+<li>
+<em>Height / width</em>: of the land. Use it to set the size of the
+figure.</li>
 </ul>
 <p>The layouts are almost equally accurate. The distortion comes from
 flattening the land, which is the same for each of them, and hardly from
@@ -264,48 +289,48 @@ from straight up:</p>
 <tbody>
 <tr class="odd">
 <td align="left">bering</td>
-<td align="right">-24</td>
-<td align="right">-84</td>
-<td align="right">-42</td>
-<td align="right">130</td>
-<td align="right">127</td>
-<td align="right">-89</td>
+<td align="right">-25</td>
+<td align="right">-85</td>
+<td align="right">-43</td>
+<td align="right">129</td>
+<td align="right">126</td>
+<td align="right">-90</td>
 </tr>
 <tr class="even">
 <td align="left">africa</td>
-<td align="right">29</td>
-<td align="right">-31</td>
-<td align="right">11</td>
-<td align="right">21</td>
-<td align="right">17</td>
-<td align="right">-36</td>
+<td align="right">12</td>
+<td align="right">-48</td>
+<td align="right">-6</td>
+<td align="right">4</td>
+<td align="right">0</td>
+<td align="right">-53</td>
 </tr>
 <tr class="odd">
 <td align="left">americas</td>
-<td align="right">8</td>
-<td align="right">-51</td>
-<td align="right">-10</td>
-<td align="right">0</td>
-<td align="right">-4</td>
-<td align="right">-58</td>
+<td align="right">30</td>
+<td align="right">-29</td>
+<td align="right">12</td>
+<td align="right">22</td>
+<td align="right">18</td>
+<td align="right">-36</td>
 </tr>
 <tr class="even">
 <td align="left">pacific</td>
-<td align="right">56</td>
-<td align="right">-4</td>
-<td align="right">38</td>
-<td align="right">8</td>
+<td align="right">65</td>
+<td align="right">5</td>
+<td align="right">47</td>
+<td align="right">17</td>
+<td align="right">13</td>
 <td align="right">4</td>
-<td align="right">-5</td>
 </tr>
 <tr class="odd">
 <td align="left">north_atlantic</td>
-<td align="right">-29</td>
-<td align="right">-89</td>
-<td align="right">-48</td>
-<td align="right">84</td>
-<td align="right">80</td>
-<td align="right">-94</td>
+<td align="right">-35</td>
+<td align="right">-95</td>
+<td align="right">-54</td>
+<td align="right">78</td>
+<td align="right">74</td>
+<td align="right">-100</td>
 </tr>
 </tbody>
 </table>
@@ -314,13 +339,15 @@ from straight up:</p>
 <div class="section level2">
 <h2 id="maps-of-the-layouts">Maps of the layouts<a class="anchor" aria-label="anchor" href="#maps-of-the-layouts"></a>
 </h2>
-<p>Each layout is shown with a choropleth of life expectancy, and with
-two maps of the distortion: the area error (green: too large, purple:
-too small) and the angle error. Antarctica is left out, but its place in
-the net is still visible.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">layout</span> <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"grey60"</span>, bg.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>,</span>
-<span>                   space.color <span class="op">=</span> <span class="st">"white"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span>, outer.margins <span class="op">=</span> <span class="fl">0</span>, inner.margins <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<p>Each layout is shown with a choropleth of life expectancy (land
+only), and with two maps of the distortion: the area error (green: too
+large, purple: too small) and the angle error. The maps of the
+distortion show the whole net, so also where the ocean is cut.
+Antarctica is left out, but its place in the net is still visible.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">layout_land</span> <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>frame <span class="op">=</span> <span class="cn">FALSE</span>, outer.margins <span class="op">=</span> <span class="fl">0</span>, inner.margins <span class="op">=</span> <span class="fl">0.01</span><span class="op">)</span></span>
+<span><span class="va">layout_earth</span> <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"grey60"</span>, bg.color <span class="op">=</span> <span class="st">"#DCEAF5"</span>,</span>
+<span>                         space.color <span class="op">=</span> <span class="st">"white"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span>, outer.margins <span class="op">=</span> <span class="fl">0</span>, inner.margins <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">bottom</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">title</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_legend.html" class="external-link">tm_legend</a></span><span class="op">(</span><span class="va">title</span>, position <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_out</a></span><span class="op">(</span><span class="st">"center"</span>, <span class="st">"bottom"</span><span class="op">)</span>, orientation <span class="op">=</span> <span class="st">"landscape"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -329,7 +356,7 @@ the net is still visible.</p>
 <span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"life_exp"</span>, lwd <span class="op">=</span> <span class="fl">0.5</span>, fill.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_intervals.html" class="external-link">tm_scale_intervals</a></span><span class="op">(</span>values <span class="op">=</span> <span class="st">"cols4all.pu_gn_div"</span><span class="op">)</span>,</span>
 <span>                    fill.legend <span class="op">=</span> <span class="fu">bottom</span><span class="op">(</span><span class="st">"Life expectancy"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">nets</span><span class="op">[[</span><span class="va">name</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="va">layout</span></span>
+<span>        <span class="va">layout_land</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">map_distortion</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">name</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">x</span> <span class="op">=</span> <span class="va">World</span></span>
@@ -340,12 +367,12 @@ the net is still visible.</p>
 <span>                    fill.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_intervals.html" class="external-link">tm_scale_intervals</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">15</span>, <span class="op">-</span><span class="fl">5</span>, <span class="op">-</span><span class="fl">3</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">15</span><span class="op">)</span>, midpoint <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>                                                    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"-15 to -5"</span>, <span class="st">"-5 to -3"</span>, <span class="st">"-3 to -1"</span>, <span class="st">"-1 to 1"</span>, <span class="st">"1 to 3"</span>, <span class="st">"3 to 5"</span>, <span class="st">"5 to 15"</span><span class="op">)</span>,</span>
 <span>                                                    values <span class="op">=</span> <span class="st">"cols4all.pu_gn_div"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">nets</span><span class="op">[[</span><span class="va">name</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">layout</span></span>
+<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">nets</span><span class="op">[[</span><span class="va">name</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">layout_earth</span></span>
 <span>    <span class="va">angle_map</span> <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">+</span></span>
 <span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"angle_error"</span>, lwd <span class="op">=</span> <span class="fl">0.3</span>, fill.legend <span class="op">=</span> <span class="fu">bottom</span><span class="op">(</span><span class="st">"Angle error (degrees)"</span><span class="op">)</span>,</span>
 <span>                    fill.scale <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_scale_intervals.html" class="external-link">tm_scale_intervals</a></span><span class="op">(</span>breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">10</span><span class="op">)</span>,</span>
 <span>                                                    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0 to 1"</span>, <span class="st">"1 to 2"</span>, <span class="st">"2 to 3"</span>, <span class="st">"3 to 4"</span>, <span class="st">"4 to 10"</span><span class="op">)</span>, values <span class="op">=</span> <span class="st">"brewer.yl_or_br"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">nets</span><span class="op">[[</span><span class="va">name</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">layout</span></span>
+<span>        <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">nets</span><span class="op">[[</span><span class="va">name</span><span class="op">]</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="va">layout_earth</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tmap_arrange.html" class="external-link">tmap_arrange</a></span><span class="op">(</span><span class="va">area_map</span>, <span class="va">angle_map</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <div class="section level3">
@@ -387,7 +414,8 @@ continents, and upright.</p>
 <h3 id="layout-pacific">Layout “pacific”<a class="anchor" aria-label="anchor" href="#layout-pacific"></a>
 </h3>
 <p>Oceania is in the middle, with Asia, Europe and Africa on the left
-and the Americas on the right. The price is a lot of ocean.</p>
+and the Americas on the right. The price is a lot of empty space between
+the continents.</p>
 <p><img src="choropleth_nets_files/figure-html/map_pacific-1.png" class="r-plt" alt="" width="100%"></p>
 <pre><code><span><span class="co">#&gt; <span style="color: #00BB00;">[plot mode]</span> fit legend/component: Some legend items or map components do not</span></span>
 <span><span class="co">#&gt; fit well, and are therefore rescaled.</span></span>
@@ -432,7 +460,7 @@ tilted.</p>
 <tr class="even">
 <td align="left">N. Cyprus</td>
 <td align="right">+4.0%</td>
-<td align="right">+4.0%</td>
+<td align="right">+3.9%</td>
 <td align="right">+3.9%</td>
 <td align="right">+4.0%</td>
 <td align="right">+4.3%</td>
@@ -514,7 +542,7 @@ tilted.</p>
 <td align="right">+2.1%</td>
 <td align="right">+2.0%</td>
 <td align="right">+2.0%</td>
-<td align="right">+2.0%</td>
+<td align="right">+2.1%</td>
 <td align="right">+2.2%</td>
 </tr>
 </tbody>
@@ -1625,26 +1653,6 @@ Finland
 </tr>
 <tr>
 <td style="text-align:left;">
-Fr. S. Antarctic Lands
-</td>
-<td style="text-align:right;">
--0.9
-</td>
-<td style="text-align:right;">
--0.9
-</td>
-<td style="text-align:right;">
--0.9
-</td>
-<td style="text-align:right;">
--0.9
-</td>
-<td style="text-align:right;">
--0.9
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
 France
 </td>
 <td style="text-align:right;">
@@ -2460,7 +2468,7 @@ Malawi
 -0.5
 </td>
 <td style="text-align:right;">
--0.5
+-0.6
 </td>
 </tr>
 <tr>
@@ -2671,7 +2679,7 @@ N. Cyprus
 +4.0
 </td>
 <td style="text-align:right;">
-+4.0
++3.9
 </td>
 <td style="text-align:right;">
 +3.9
@@ -2957,7 +2965,7 @@ Palestine
 +2.0
 </td>
 <td style="text-align:right;">
-+2.0
++2.1
 </td>
 <td style="text-align:right;">
 +2.2
@@ -5165,26 +5173,6 @@ Finland
 </td>
 <td style="text-align:right;">
 1.4
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-Fr. S. Antarctic Lands
-</td>
-<td style="text-align:right;">
-0.3
-</td>
-<td style="text-align:right;">
-0.3
-</td>
-<td style="text-align:right;">
-0.3
-</td>
-<td style="text-align:right;">
-0.3
-</td>
-<td style="text-align:right;">
-0.3
 </td>
 </tr>
 <tr>
@@ -7620,7 +7608,7 @@ In the nets of <code><a href="../reference/mh_net_world.html">mh_net_world()</a>
 apart in the Mediterranean Sea, from the Strait of Gibraltar to the sea
 near Egypt. Africa is still attached to Asia. This solves most of the
 problem:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">europe</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">level</span>, <span class="va">heal</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_mesh.html">mh_mesh</a></span><span class="op">(</span>level <span class="op">=</span> <span class="va">level</span><span class="op">)</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fl">50</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">20</span>, heal <span class="op">=</span> <span class="va">heal</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -7699,7 +7687,7 @@ of Spain. The cut does.</p>
 <p>The Strait of Gibraltar is much narrower than the faces of the mesh.
 Therefore, the mesh is rotated such that one of its edges runs exactly
 through the strait. The region, with the edges of the net in red:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">region</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_as_sfc.html" class="external-link">st_as_sfc</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>xmin <span class="op">=</span> <span class="op">-</span><span class="fl">14</span>, ymin <span class="op">=</span> <span class="fl">28</span>, xmax <span class="op">=</span> <span class="fl">38</span>, ymax <span class="op">=</span> <span class="fl">48</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_outline</a></span><span class="op">(</span><span class="va">nets</span><span class="op">$</span><span class="va">africa</span><span class="op">)</span>, bbox <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_unfold.html">mh_unfold</a></span><span class="op">(</span><span class="va">region</span>, <span class="va">nets</span><span class="op">$</span><span class="va">africa</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#DCEAF5"</span>, col <span class="op">=</span> <span class="st">"#C0392B"</span>, lwd <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span> <span class="op">+</span></span>
@@ -7719,7 +7707,7 @@ removing a <em>gap</em> (a strait or isthmus, which can then be cut).
 The continents should form a tree, not a ring: when you add a bridge
 between Africa and South America, open the Bering Strait. Otherwise the
 ring is glued, and the land is deformed a lot. For example:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">poly</span> <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">...</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="va">m</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">...</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>    <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st.html" class="external-link">st_polygon</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="va">m</span>, <span class="va">m</span><span class="op">[</span><span class="fl">1</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span></span>
@@ -7743,6 +7731,8 @@ such as Egypt are split, or the areas are far off.</p>
 <li>Use <code><a href="../reference/mh_net_world.html">mh_net_world()</a></code> for a world choropleth. Choose the
 corner for the legend with <code>legend</code>, and the orientation of
 the page with <code>page</code>.</li>
+<li>Leave out the ocean, and use <code>land_only = TRUE</code>, to make
+the countries as large as possible.</li>
 <li>Use <code>layout</code> to put another part of the world in the
 middle.</li>
 <li>Islands far away from the main land, and overseas territories

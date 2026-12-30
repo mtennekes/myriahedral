@@ -12,7 +12,8 @@ mh_net_world(
   legend = NULL,
   page = c("landscape", "portrait"),
   angle = NULL,
-  heal = 0.1
+  heal = 0.1,
+  land_only = FALSE
 )
 ```
 
@@ -27,7 +28,7 @@ mh_net_world(
 
   Corner that is kept empty for the legend: `"bottomleft"`, `"topleft"`,
   `"topright"`, or `"bottomright"`. By default, it depends on the layout
-  (`"bottomleft"` for `"bering"`).
+  (`"bottomleft"` for `"bering"`) and on `land_only`.
 
 - page:
 
@@ -37,13 +38,18 @@ mh_net_world(
 
   Rotation of the net (counterclockwise, in degrees), see
   [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md). If
-  specified, `legend` and `page` are ignored.
+  specified, `legend`, `page` and `land_only` are ignored.
 
 - heal:
 
   See [`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md).
   With higher values, there are fewer narrow slits in the oceans, but
   the areas of the countries are less accurate.
+
+- land_only:
+
+  Should the net be rotated for a map of the land only, so without the
+  ocean? See details.
 
 ## Value
 
@@ -79,6 +85,13 @@ page, given that there is space for a legend in the corner `legend`.
 North can therefore be in any direction. By default, the corner is used
 for which the continents in the middle are more or less upright.
 
+With `land_only = TRUE`, only the land has to fit on the page, instead
+of the whole net. Antarctica and the French Southern Territories (remote
+islands without a permanent population) are not taken into account. The
+land is then much larger, provided that the map is drawn without the
+ocean and without these two areas. The net is only rotated differently:
+the cuts and the shapes of the countries are the same.
+
 Use [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)
 to check the distortion of the countries. See the article "Nets for
 choropleths" on the package website for examples.
@@ -93,6 +106,11 @@ plot(net)
 
 # portrait, with space for the legend in the top left corner
 plot(mh_net_world(legend = "topleft", page = "portrait"))
+
+
+# rotated for a map without the ocean
+net_land = mh_net_world(land_only = TRUE)
+plot(mh_unfold(mh_land, net_land))
 
 
 # another layout
