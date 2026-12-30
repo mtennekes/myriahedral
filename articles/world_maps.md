@@ -329,7 +329,7 @@ tmap_animation(anim, filename = "life_exp.mp4", width = 1600, height = round(160
     #> Creating frames
     #> 
     #> Creating animation
-    #> Animation saved to /tmp/RtmpYTn5o4/file227f58574bf2.mp4
+    #> Animation saved to /tmp/RtmpNZvAEq/file258937455d7.mp4
 
 The largest cities of the world:
 

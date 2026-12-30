@@ -48,4 +48,4 @@
   also returns the angle distortion of each country. See
   [`?mh_cuts`](https://10mapz.com/myriahedral/reference/mh_cuts.md).
 - New articles on the package website: “Thematic world maps”, “Nets for
-  choropleths” and “Ocean maps”.
+  choropleths”, “Which way is up?” and “Ocean maps”.

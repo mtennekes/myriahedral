@@ -98,7 +98,8 @@ With `page = "portrait"`:
 ![](choropleth_nets_files/figure-html/corners_portrait-1.png)
 
 Every corner is possible, for both page orientations. To choose the
-rotation yourself, use `angle`.
+rotation yourself, use `angle`. See the article “Which way is up?” for
+more about orientation.
 
 ## The layout
 
