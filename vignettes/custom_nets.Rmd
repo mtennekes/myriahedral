@@ -1,0 +1,357 @@
+---
+title: "Design your own net"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Design your own net}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height = 4.5, dpi = 96, fig.retina = 2)
+```
+
+*For whom? The [ready-to-use maps](world_maps.html) are not quite what you need: you want to choose the rotation, the layout or the cuts yourself, or to know how accurate the maps are.*
+
+```{r setup, message = FALSE}
+library(myriahedral)
+library(tmap)
+data(World)
+# without Antarctica and the French Southern Territories
+World = World[!World$iso_a3 %in% c("ATA", "ATF"), ]
+
+col_ocean = "#4A84B8"
+col_land = "#F5EAC8"
+```
+
+There are two places to start:
+
+- `mh_net_world()`: nets for world maps of countries, with a few options. This is the easiest way, and the [first part](#adapt-a-world-net) of this article.
+- `mh_net()`: a net from scratch. You choose the mesh, the weights, and how the slits are healed. This is the [second part](#a-net-from-scratch).
+
+# Adapt a world net
+
+## Rotation
+
+By default, `mh_net_world()` tries all angles (in whole degrees), and selects the one for which the map is as large as possible, given that there is space for a legend:
+
+- `legend`: the corner for the legend (`"bottomleft"`, `"topleft"`, `"topright"` or `"bottomright"`);
+- `page`: `"landscape"` or `"portrait"`;
+- `land_only`: should the land fit the page, or the whole net? The land is much larger with `land_only = TRUE`, provided that you draw the map without the ocean and Antarctica.
+
+Every corner is possible. Opposite corners give the same map, upside down. To choose the rotation yourself, use `angle` (counterclockwise, in degrees):
+
+```{r angle, fig.width = 10, fig.height = 3.6, out.width = "100%"}
+map_land = function(angle) {
+	tm_shape(World) +
+		tm_polygons(fill = col_land, col = "grey60", lwd = 0.3) +
+		tm_crs(mh_net_world(angle = angle)) +
+		tm_title(paste("angle =", angle), size = 1) +
+		tm_layout(frame = FALSE)
+}
+tmap_arrange(map_land(0), map_land(45), map_land(90), ncol = 3)
+```
+
+## Layout
+
+The map is in one piece, so America has to be attached to the rest of the world somewhere. In the default layout, `"bering"`, this is at the Bering Strait. In the other layouts, the Bering Strait is cut, and America is attached elsewhere, to put another part of the world in the middle:
+
+```{r nets}
+layouts = c("bering", "africa", "americas", "pacific", "north_atlantic")
+nets = lapply(layouts, mh_net_world)
+names(nets) = layouts
+```
+
+```{r layouts, echo = FALSE, fig.width = 10, fig.height = 6.4, out.width = "100%"}
+pal_continent = c("#8DA0CB", "#66A61E", "#E6AB02", "#E78AC3", "#A6761D", "#1B9E77")
+map_layout = function(name) {
+	tm_shape(World[!grepl("Seven seas", World$continent), ]) +
+		tm_polygons(fill = "continent", col = "white", lwd = 0.2, fill.legend = tm_legend_hide(),
+					fill.scale = tm_scale_categorical(values = pal_continent, levels.drop = TRUE)) +
+		tm_crs(nets[[name]]) +
+		tm_title(paste0("\"", name, "\""), size = 1, position = tm_pos_out("center", "top")) +
+		tm_layout(earth_boundary = TRUE, earth_boundary.color = "grey60", bg.color = "#DCEAF5",
+				  space.color = "white", frame = FALSE, inner.margins = 0)
+}
+do.call(tmap_arrange, c(lapply(layouts, map_layout), ncol = 3))
+```
+
+- `"bering"`: the continents are connected via land, without a detour through the ocean.
+- `"africa"`: South America is attached to West Africa. This resembles a conventional world map.
+- `"americas"`: as `"africa"`, but Australia is attached to South America. The Americas are in the middle, but the land is very wide.
+- `"pacific"`: South America is attached to New Guinea, so Oceania is in the middle.
+- `"north_atlantic"`: North America is attached to Europe, via Greenland and Iceland. Europe and North America are side by side, but both are tilted.
+
+## How accurate are they?
+
+```{r stats}
+area = as.numeric(sf::st_area(sf::st_transform(World, 4326)))
+stats = lapply(nets, function(net) mh_cuts(World, net))
+```
+
+```{r overview, echo = FALSE}
+hub = c(bering = "Alaska -- Russia", africa = "Brazil -- West Africa",
+		americas = "Brazil -- West Africa, Peru -- Australia", pacific = "New Guinea -- Ecuador",
+		north_atlantic = "Greenland -- Europe")
+fmt_worst = function(v, i) paste0(sprintf("%+.1f%%", 100 * (v[i] - 1)), " (", World$name[i], ")")
+overview = do.call(rbind, lapply(names(nets), function(n) {
+	x = stats[[n]]
+	data.frame(
+		Layout = n,
+		`America is attached via` = hub[[n]],
+		`Split countries` = sum(x$split),
+		`Mean area error` = sprintf("%.1f%%", 100 * weighted.mean(abs(x$area_ratio - 1), area)),
+		`More than 5% off` = sum(abs(x$area_ratio - 1) > 0.05),
+		`Most shrunk` = fmt_worst(x$area_ratio, which.min(x$area_ratio)),
+		`Most inflated` = fmt_worst(x$area_ratio, which.max(x$area_ratio)),
+		`Mean angle error` = sprintf("%.1f&deg;", weighted.mean(x$angle_dist, area)),
+		check.names = FALSE)
+}))
+knitr::kable(overview, row.names = FALSE)
+```
+
+- *Area error*: the difference between the area of a country in the map and its true area. The mean is weighted by the area of the countries.
+- *Angle error*: the maximum angular deformation (Tissot), averaged over the land. It is 0 when shapes are preserved.
+
+The layouts are almost equally accurate. The distortion comes from flattening the land, which is the same for each of them, and hardly from the way in which the continents are connected. So the choice can be based on the layout.
+
+The two errors on the map, for the default layout (area error: green is too large, purple is too small):
+
+```{r distortion, echo = FALSE, message = FALSE, fig.width = 10, fig.height = 4.2, out.width = "100%"}
+x = World
+x$area_error = 100 * (stats$bering$area_ratio - 1)
+x$angle_error = stats$bering$angle_dist
+net_land = mh_net_world(land_only = TRUE)
+bottom = function(title) {
+	tm_legend(title, position = tm_pos_out("center", "bottom"), orientation = "landscape", frame = FALSE)
+}
+layout_land = tm_layout(frame = FALSE, outer.margins = 0, inner.margins = 0.01)
+tmap_arrange(
+	tm_shape(x) +
+		tm_polygons(fill = "area_error", lwd = 0.3, fill.legend = bottom("Area error (%)"),
+					fill.scale = tm_scale_intervals(breaks = c(-5, -3, -1, 1, 3, 5), midpoint = 0,
+													labels = c("-5 to -3", "-3 to -1", "-1 to 1", "1 to 3", "3 to 5"),
+													values = "cols4all.pu_gn_div")) +
+		tm_crs(net_land) + layout_land,
+	tm_shape(x) +
+		tm_polygons(fill = "angle_error", lwd = 0.3, fill.legend = bottom("Angle error (degrees)"),
+					fill.scale = tm_scale_intervals(breaks = c(0, 0.5, 1, 1.5, 2),
+													labels = c("0 to 0.5", "0.5 to 1", "1 to 1.5", "1.5 to 2"), values = "brewer.yl_or_br")) +
+		tm_crs(net_land) + layout_land,
+	ncol = 2)
+```
+
+The countries of which the area is most off, over all layouts:
+
+```{r tables, echo = FALSE}
+tab = function(var) {
+	m = vapply(stats, function(x) x[[var]], numeric(nrow(World)))
+	rownames(m) = World$name
+	m
+}
+area_tab = 100 * (tab("area_ratio") - 1)
+angle_tab = tab("angle_dist")
+show_tab = function(m, fmt, ...) {
+	knitr::kable(structure(sprintf(fmt, m), dim = dim(m), dimnames = dimnames(m)), align = "r", ...)
+}
+worst = apply(abs(area_tab), 1, max)
+show_tab(area_tab[order(-worst)[1:12], ], "%+.1f%%")
+```
+
+All countries:
+
+```{r all_countries, echo = FALSE, results = "asis"}
+o = order(World$name)
+details = function(title, x) cat("<details><summary>", title, "</summary>\n", x, "\n</details>\n\n", sep = "")
+html = function(m, fmt) show_tab(m, fmt, format = "html", table.attr = "class=\"table table-sm\"")
+details("Area error (%) of all countries", html(area_tab[o, ], "%+.1f"))
+details("Angle error (degrees) of all countries", html(angle_tab[o, ], "%.1f"))
+```
+
+# A net from scratch
+
+`mh_net()` has three ingredients: the mesh, the weights, and the way in which the slits are healed. How these work is explained in the article [Myriahedral projections](myriahedral.html).
+
+## Mesh and weights
+
+For a map of the countries, the cuts should run through the oceans. This is what `mh_weights("land")` (the default) does. For a map of the oceans, use `mh_weights("ocean")`.
+
+The mesh is less important. The default, an icosahedron subdivided four times (5120 faces), is a good choice: the distortion within the faces is already small, and the map has a manageable number of interruptions. A finer mesh (level 5) has even less distortion, but is slower, and has more slits. Other polyhedra (an octahedron at level 5, a dodecahedron at level 3) give similar results.
+
+## Orientation
+
+There are three ways to change the orientation of the map:
+
+- `center` (in `mh_net()`): the face that contains this point is placed upright (north up), and the rest of the net is attached to it. This does not change the cuts: the net only turns. By default, `center = c(20, 20)`, in Africa.
+- `angle` (in `mh_net()`): rotates the whole net, e.g. to fit it on a landscape page. North is then no longer exactly up at the center.
+- `rotation` (in `mh_mesh()`): rotates the polyhedron before the earth is projected on it. This changes all faces, and therefore the cuts.
+
+The default net is rather tall. With the center in Europe and a small rotation, it fits a landscape page much better. With the center in the Pacific, the Americas are on the other side. Note that Spain is attached to Morocco in these nets, unlike in those of `mh_net_world()`.
+
+```{r orientation, fig.height = 2.6}
+map_net = function(net, title) {
+	tm_shape(World) +
+		tm_polygons(fill = col_land, col = NULL) +
+		tm_crs(net) +
+		tm_title(title, size = 0.8) +
+		tm_layout(earth_boundary = TRUE, earth_boundary.color = col_ocean, bg.color = col_ocean, frame = FALSE)
+}
+tmap_arrange(
+	map_net(mh_net(), "center = c(20, 20)"),
+	map_net(mh_net(center = c(10, 50), angle = 20), "center = c(10, 50), angle = 20"),
+	map_net(mh_net(center = c(140, 20), angle = -62), "center = c(140, 20), angle = -62"),
+	ncol = 3)
+```
+
+## Which countries are cut?
+
+`mh_cuts()` measures how far the *open* cuts run through each country. Cuts that are healed (see below) are closed in the map, so they do not count. A country is *split* when an open cut runs through it for more than 10 km. To show where the cuts are, we first use a net with little healing (`heal = 0.1`, filled):
+
+```{r cuts}
+net = mh_net(center = c(10, 50), angle = 20, heal = 0.1, heal_method = "fill")
+World$split = factor(mh_cuts(World, net)$split, levels = c(FALSE, TRUE), labels = c("intact", "split"))
+World$name[World$split == "split"]
+```
+
+```{r cuts_map}
+tm_shape(World) +
+	tm_polygons(fill = "split", fill.scale = tm_scale_categorical(values = c(col_land, "#C0392B")),
+				fill.legend = tm_legend("", position = tm_pos_in("left", "bottom"))) +
+	tm_crs(net) +
+	tm_layout(earth_boundary = TRUE, earth_boundary.color = col_ocean, bg.color = col_ocean, frame = FALSE)
+```
+
+There are two reasons why countries are cut, even though the cuts are placed in the oceans as much as possible.
+
+1. **Enclosed seas.** The cuts form a tree that reaches every vertex of the mesh, also the vertices in the Mediterranean, the Black Sea, the Red Sea, the Persian Gulf, the Baltic Sea and the Caspian Sea. To get there, a cut has to cross land, usually at a strait, such as the Strait of Gibraltar (Spain and Morocco), the Bosporus (Turkey and Bulgaria) or the Bab-el-Mandeb (Yemen, Djibouti and Eritrea).
+2. **Large land masses.** Every vertex needs a cut, also the vertices inside the continents. These *slits* run from the coast into the land. Most of them are almost closed: they are *healed* when the data are unfolded. But slits that serve many vertices, deep inside large countries such as Russia, China, Canada and Kazakhstan, are wider, and remain open.
+
+Rotating the mesh moves the cuts. With this net, we tried 30 random rotations: the number of split countries ranged from 15 to 29. Finer meshes (level 5) and other polyhedra gave similar or higher numbers. So the rotation matters, but no rotation keeps all countries intact, because the enclosed seas always have to be reached.
+
+## Healing
+
+A slit is healed when its gap is smaller than `heal` times the edge length (by default `0.3`). There are two methods to heal a slit (`heal_method`): filling and relaxing (the default).
+
+### Filling
+
+With `heal_method = "fill"`, the gap is filled, so that the land on both sides is connected again. But the filling adds area that does not exist on the globe. Without healing, the projection is nearly equal-area: every country keeps its area within 0.2%. With healing, a country that is crossed by a healed slit becomes larger. For large countries this is negligible, but a small country can be inflated considerably. `mh_cuts()` also returns the `area_ratio`: the area in the map divided by the area on the globe.
+
+```{r heal_fill}
+heal_stats = function(heal, heal_method) {
+	do.call(rbind, lapply(heal, function(h) {
+		x = mh_cuts(World, mh_net(heal = h, heal_method = heal_method))
+		data.frame(heal = h, split = sum(x$split), off_5pct = sum(abs(x$area_ratio - 1) > 0.05),
+				   min_ratio = round(min(x$area_ratio), 2), max_ratio = round(max(x$area_ratio), 2))
+	}))
+}
+heal_stats(c(0, 0.1, 0.3, 0.5), "fill")
+```
+
+Here, `off_5pct` is the number of countries of which the area is more than 5% off. With `heal = 0.5`, only 7 countries are split, but Djibouti is almost twice as large as it should be, because a wide slit through the Bab-el-Mandeb is filled.
+
+### Relaxing
+
+With `heal_method = "relax"` (the default), the two sides of a healed slit are glued instead, and the net is *relaxed*: the faces are deformed slightly, as little as possible, until the net is flat again. The angle that is missing at the vertices is not filled in one place, but spread over the surrounding faces.
+
+Since this costs only a little distortion, much more can be glued: all cuts through the land are glued, whatever their width, so also the cuts across the straits toward the enclosed seas. On a sphere, the angle that is missing in a region is proportional to its area. For the Mediterranean, this is only about 3.5 degrees in total, which is easily spread over the surrounding land. The cuts that remain open run through the oceans only.
+
+```{r heal_relax}
+heal_stats(c(0.1, 0.3), "relax")
+```
+
+With `heal = 0.3`, no country is split, and the area of every country is within 10% of its true area, most of them within 5%. This is the default.
+
+The difference, zoomed in on the region from the Mediterranean to the Arabian Sea. The dark lines are the edges of the net: the cuts that are open.
+
+```{r compare, fig.height = 3.4}
+region = sf::st_as_sfc(sf::st_bbox(c(xmin = -15, ymin = 5, xmax = 65, ymax = 48), crs = 4326))
+map_region = function(net, title) {
+	tm_shape(mh_outline(net), bbox = sf::st_bbox(mh_unfold(region, net))) +
+		tm_polygons(fill = col_ocean, col = "#7B1E14", lwd = 1.2) +
+	tm_shape(World) +
+		tm_polygons(fill = col_land, col = "grey50", lwd = 0.5) +
+		tm_crs(net) +
+		tm_title(title, size = 0.9) +
+		tm_layout(frame = FALSE)
+}
+tmap_arrange(
+	map_region(mh_net(center = c(10, 50), angle = 20, heal = 0.5, heal_method = "fill"), "heal = 0.5, filled"),
+	map_region(mh_net(center = c(10, 50), angle = 20), "heal = 0.3, relaxed (default)"),
+	ncol = 2)
+```
+
+The relaxed net is no longer exactly gnomonic within each face, but the distortion stays small, and it is spread evenly, so there are no visible kinks.
+
+## Europe and Africa are cut apart
+
+To flatten the land without cutting it, some parts have to be stretched, and others compressed. With the default settings of `mh_net()`, Spain and Portugal are too large for this reason (see [Healing](#healing)). In the nets of `mh_net_world()`, Europe and Africa are cut apart in the Mediterranean Sea, from the Strait of Gibraltar to the sea near Egypt. Africa is still attached to Asia. This solves most of the problem:
+
+```{r spain}
+europe = function(level, heal) {
+	mh_net(mh_mesh(level = level), center = c(10, 50), angle = 20, heal = heal)
+}
+settings = list(
+	`mh_net(), no healing` = europe(4, 0),
+	`mh_net()` = europe(4, 0.3),
+	`mh_net(), level = 5, heal = 0.1` = europe(5, 0.1),
+	`mh_net_world()` = nets$bering)
+```
+
+```{r spain_table, echo = FALSE}
+pct = function(v) sprintf("%+.1f%%", 100 * (v - 1))
+knitr::kable(do.call(rbind, lapply(names(settings), function(s) {
+	x = mh_cuts(World, settings[[s]])
+	i = function(n) pct(x$area_ratio[World$name == n])
+	data.frame(Net = s, Spain = i("Spain"), Portugal = i("Portugal"), Denmark = i("Denmark"),
+			   Switzerland = i("Switzerland"), `All land` = pct(weighted.mean(x$area_ratio, area)),
+			   `Mean area error` = sprintf("%.1f%%", 100 * weighted.mean(abs(x$area_ratio - 1), area)),
+			   `Split countries` = sum(x$split), check.names = FALSE)
+})))
+```
+
+Without healing, all areas are right, but most countries are cut. A finer mesh and less healing reduce the mean error, but hardly the error of Spain. The cut does.
+
+The Strait of Gibraltar is much narrower than the faces of the mesh. Therefore, the mesh is rotated such that one of its edges runs exactly through the strait. The region, with the edges of the net in red:
+
+```{r mediterranean, fig.width = 8, fig.height = 4.6}
+net_africa = mh_net_world("africa", land_only = TRUE)
+region = sf::st_as_sfc(sf::st_bbox(c(xmin = -14, ymin = 28, xmax = 38, ymax = 48), crs = 4326))
+tm_shape(mh_outline(net_africa), bbox = sf::st_bbox(mh_unfold(region, net_africa))) +
+	tm_polygons(fill = "#DCEAF5", col = "#C0392B", lwd = 1.5) +
+tm_shape(World) +
+	tm_polygons(fill = "#F5EAC8", col = "grey50", lwd = 0.5) +
+	tm_crs(net_africa) +
+	tm_layout(frame = FALSE)
+```
+
+## Protecting areas
+
+With `mh_weights(protect = )`, the edges inside the given polygons get an extra weight, so the cuts are routed around them where possible. The cuts through protected areas are glued as well (unless `heal_method = "fill"`). This is useful when the land is not kept intact, as in ocean maps (see the article [Ocean maps](ocean_maps.html#whale-tracks)): protect a country, and it is not cut. Check the result with `mh_cuts()`.
+
+## Make your own layout
+
+The cuts follow from the land polygons in `mh_weights(land = )`. You can change them by adding a *bridge* (a polygon in the ocean, which is then not cut), and by removing a *gap* (a strait or isthmus, which can then be cut). The continents should form a tree, not a ring: when you add a bridge between Africa and South America, open the Bering Strait. Otherwise the ring is glued, and the land is deformed a lot. For example:
+
+```{r own, eval = FALSE}
+poly = function(...) {
+	m = matrix(c(...), ncol = 2, byrow = TRUE)
+	sf::st_sfc(sf::st_polygon(list(rbind(m, m[1, ]))), crs = 4326)
+}
+bridge = poly(-36, -6, -8, 5, -12, 12, -36, 2)            # Brazil - West Africa
+gap = poly(-171, 63, -166.5, 63, -166.5, 69, -171, 69)    # Bering Strait
+
+g = function(x) s2::s2_union_agg(s2::as_s2_geography(x))
+land = s2::s2_union(s2::s2_difference(g(mh_land), g(gap)), g(bridge))
+land = sf::st_as_sfc(s2::s2_rebuild(land, options = s2::s2_options(dimensions = "polygon")))
+net = mh_net(mh_mesh(level = 5), mh_weights(land = land), center = c(15, 5))
+```
+
+Check the result with `mh_cuts()`. We did not manage to put America between Africa and Eurasia in this way: the Suez isthmus and the straits around it are too narrow for the mesh, so either countries such as Egypt are split, or the areas are far off.
+
+# Summary
+
+- Start with `mh_net_world()`. Choose the corner for the legend with `legend`, the page with `page`, or the rotation with `angle`.
+- Use `layout` to put another part of the world in the middle. The layouts are almost equally accurate.
+- Use `mh_net()` for other meshes, other weights, or a net that is faster to compute.
+- Check which countries are split, and how much their area is off, with `mh_cuts()`.
+- Islands far away from the main land, and overseas territories (e.g. Svalbard and French Guiana), can be placed apart from the rest of the country.

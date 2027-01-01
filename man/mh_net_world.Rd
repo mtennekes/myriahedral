@@ -71,8 +71,8 @@ much larger, provided that the map is drawn without the ocean and without these
 two areas. The net is only rotated differently: the cuts and the shapes of the
 countries are the same.
 
-Use \code{\link[=mh_cuts]{mh_cuts()}} to check the distortion of the countries. See the article "Nets
-for choropleths" on the package website for examples.
+Use \code{\link[=mh_cuts]{mh_cuts()}} to check the distortion of the countries. See the
+articles "World maps" and "Design your own net" on the package website for examples.
 }
 \examples{
 \donttest{

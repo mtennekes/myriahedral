@@ -52,7 +52,7 @@ faces, which is very small for fine meshes, is not taken into account.
 
 This can be used to compare nets, e.g. with different rotations of the mesh
 (see \code{\link[=mh_mesh]{mh_mesh()}}), and to choose a net in which the features of interest are
-not split. See the article "Thematic world maps" on the package website for an example.
+not split. See the article "Design your own net" on the package website for an example.
 
 Features that consist of several parts, such as countries with islands or
 overseas territories, can also be torn apart along cuts through the sea. This

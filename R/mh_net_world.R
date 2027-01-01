@@ -33,8 +33,8 @@
 #' two areas. The net is only rotated differently: the cuts and the shapes of the
 #' countries are the same.
 #'
-#' Use [mh_cuts()] to check the distortion of the countries. See the article "Nets
-#' for choropleths" on the package website for examples.
+#' Use [mh_cuts()] to check the distortion of the countries. See the
+#' articles "World maps" and "Design your own net" on the package website for examples.
 #'
 #' @param layout How the continents are connected: one of `"bering"`,
 #'   `"africa"`, `"americas"`, `"pacific"`, and `"north_atlantic"`. See details.

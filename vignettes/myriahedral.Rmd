@@ -15,14 +15,27 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 7, fig.height
 library(myriahedral)
 ```
 
+*For whom? You want to know how myriahedral projections work, and how the ideas of Jarke van Wijk are implemented in this package.*
+
+If you are looking for something else:
+
+| You want | Article |
+|:---|:---|
+| A ready-to-use map of countries or cities | [World maps](world_maps.html) |
+| A map with the oceans in the middle | [Ocean maps](ocean_maps.html) |
+| To choose the center, rotation, layout or cuts yourself | [Design your own net](custom_nets.html) |
+| To know why north is not up | [Which way is up?](which_way_up.html) |
+
 ## Why myriahedral projections?
 
 A sphere cannot be flattened without distortion. Every map projection makes a trade-off between preserving areas, angles (shapes), and distances. Classic projections spread the distortion over the whole map, so that it is acceptable in the middle and severe near the edges.
 
 Van Wijk (2008) proposed a different trade-off. The earth is projected on a polyhedron with many faces: a *myriahedron* (from the Greek *myrias*, ten thousand). This polyhedron is cut open and unfolded in the plane, like a paper model. Since each face is small and almost flat, there is hardly any distortion within a face. The price is a map with many interruptions. The art is to put these interruptions where they do no harm: in the oceans for a map of the continents, or on land for a map of the oceans.
 
-```{r intro, fig.height = 5}
-plot(mh_net())
+```{r intro, fig.height = 4.5}
+oldpar = par(mar = c(0, 0, 0, 0))
+plot(mh_net_world())
+par(oldpar)
 ```
 
 ## How it works
@@ -137,21 +150,9 @@ Your own weights can be specified with a function of the edge coordinates (`mh_w
 
 In a *graticule* mesh, the faces are bounded by meridians and parallels. Combined with *geometric* weights, the unfolded nets resemble classic projections. When the cells of each parallel band are kept together, and the bands are only connected along the central meridian, the result resembles a polyconic projection. When the cells along each meridian are kept together (as gores), connected at the equator, it resembles a cylindric projection, and connected at a pole, an azimuthal projection. In a *geography aligned* mesh, the edges follow the coast lines, so that the cuts follow the coasts exactly. These families are not available yet.
 
-## Other options
+In the examples of this section, Spain is attached to Morocco: cuts through the land are glued, and the Strait of Gibraltar is narrower than the faces of these meshes. The nets of `mh_net_world()`, such as the first map of this article, are made for world maps, and have an extra cut between Europe and Africa.
 
-`center` is a point, given as longitude and latitude. The face that contains it is the first face that is laid out (step 4), and it is placed upright, with north up. The rest of the net is attached to it. So `center` determines the orientation of the map, but not the cuts: nets with different centers have the same shape, only rotated. Choose a center in the region that matters most, so that it is shown north up. `angle` rotates the whole net, e.g. to fit it on a landscape page. `rotation` (in `mh_mesh()`) rotates the polyhedron before the earth is projected, which changes all faces and therefore the cuts. `heal` controls which slits are closed: those with a gap smaller than `heal` times the edge length (use `0` to see all slits). By default (`heal_method = "relax"`), the slits are glued, and the net is relaxed. All cuts through the land are glued as well, so that the land is not cut at all. With `heal_method = "fill"`, the faces stay rigid, and the gaps are filled instead.
-
-```{r heal, fig.height = 3.2}
-oldpar = par(mfrow = c(1, 3), mar = c(0, 0, 2, 0))
-plot(mh_net(heal = 0), main = "heal = 0")
-plot(mh_net(heal_method = "fill"), main = "heal = 0.3, filled")
-plot(mh_net(), main = "heal = 0.3, relaxed (default)")
-par(oldpar)
-```
-
-How to choose these options for a world map, and how to make sure that countries are not cut, is shown in the article [Thematic world maps](world_maps.html). Maps with the oceans in the middle are shown in the article [Ocean maps](ocean_maps.html).
-
-Nets take a few seconds to compute. They are cached during the session, so the same net is not computed twice.
+How to choose the mesh and the weights, and the other options of `mh_net()` (the center, the angle, and how the slits are healed), is shown in the article [Design your own net](custom_nets.html).
 
 ## Unfolding spatial data
 
@@ -159,8 +160,8 @@ A net is a map projection. Spatial objects of class `sf` or `sfc` (with any coor
 
 The package contains the land polygons of the world, `mh_land`, which are used by default to compute the weights. In this example, these are unfolded, together with the counties of North Carolina:
 
-```{r unfold, fig.height = 5}
-net = mh_net()
+```{r unfold, fig.height = 4.5}
+net = mh_net_world()
 land = mh_unfold(mh_land, net)
 nc = sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
 nc = mh_unfold(nc, net)
@@ -181,46 +182,19 @@ With `t` (from `0` to `1`), spatial objects are placed on the polyhedron during 
 
 In **tmap** (version 4.5 or later), a net can be used as map projection directly. All layers, as well as graticules, are unfolded:
 
-```{r tmap, message = FALSE}
+```{r tmap, message = FALSE, fig.width = 9, fig.height = 4.5, out.width = "100%"}
 library(tmap)
 data(World)
 tm_shape(World) +
-	tm_polygons("continent") +
+	tm_polygons("income_grp", fill.legend = tm_legend("Income group", position = tm_pos_in("left", "bottom"))) +
 	tm_graticules() +
-	tm_crs(mh_net()) +
-	tm_layout(earth_boundary = TRUE, bg.color = "lightblue")
+	tm_crs(net) +
+	tm_layout(earth_boundary = TRUE, bg.color = "lightblue", space.color = "white", frame = FALSE)
 ```
 
-With `animate = TRUE`, the unfolding is animated. The animation is configured with `tm_animate()` or `tm_animate_fast()`. The inside of the faces is darkened, which can be changed with the `earth_back.color` and `earth_back.alpha` options of `tm_layout()`:
+With `tm_crs(net, animate = TRUE)`, the unfolding is animated. The inside of the faces is darkened, which can be changed with the `earth_back.color` and `earth_back.alpha` options of `tm_layout()`. See the article [World maps](world_maps.html#animation) for an example, and also for a map with [**ggplot2**](world_maps.html#ggplot2).
 
-```{r tmap-anim, eval = FALSE}
-tm_shape(World) +
-	tm_polygons("continent") +
-	tm_graticules() +
-	tm_crs(mh_net(), animate = TRUE) +
-	tm_layout(earth_boundary = TRUE, bg.color = "lightblue") +
-	tm_animate_fast(play = "pingpong")
-```
-
-### ggplot2
-
-In **ggplot2** (and other packages), unfold the data first with `mh_unfold()`. Since **ggplot2** cannot (yet) plot data in a local coordinate reference system, remove it with `sf::st_set_crs(x, NA)`:
-
-```{r ggplot2, message = FALSE}
-library(ggplot2)
-net = mh_net(center = c(10, 50), angle = 20)
-world = sf::st_set_crs(mh_unfold(World, net), NA)
-outline = sf::st_set_crs(mh_outline(net), NA)
-grat = sf::st_set_crs(mh_graticule(net), NA)
-
-ggplot() +
-	geom_sf(data = outline, fill = "#DCEAF5", colour = "grey60") +
-	geom_sf(data = grat, colour = "white", linewidth = 0.2) +
-	geom_sf(aes(fill = life_exp), data = world, colour = "grey40", linewidth = 0.1) +
-	scale_fill_distiller("Life expectancy", palette = "RdYlGn", direction = 1) +
-	theme_void() +
-	theme(legend.position = "inside", legend.position.inside = c(0.08, 0.2))
-```
+Nets take some time to compute. They are cached during the session, so the same net is not computed twice.
 
 ## Reference
 

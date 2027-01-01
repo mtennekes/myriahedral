@@ -16,7 +16,12 @@ install.packages("myriahedral")
 remotes::install_github("mtennekes/myriahedral")
 ```
 
-See the article [Myriahedral projections](https://10mapz.com/myriahedral/articles/myriahedral.html) for how the projections work, and which families there are, and the articles [World maps](https://10mapz.com/myriahedral/articles/world_maps.html) and [Ocean maps](https://10mapz.com/myriahedral/articles/ocean_maps.html) for thematic maps.
+Where to start:
+
+- [World maps](https://10mapz.com/myriahedral/articles/world_maps.html) and [Ocean maps](https://10mapz.com/myriahedral/articles/ocean_maps.html): ready-to-use maps.
+- [Design your own net](https://10mapz.com/myriahedral/articles/custom_nets.html): choose the center, rotation, layout and cuts yourself.
+- [Myriahedral projections](https://10mapz.com/myriahedral/articles/myriahedral.html): how the projections work, and which families there are.
+- [Which way is up?](https://10mapz.com/myriahedral/articles/which_way_up.html): about the orientation of maps.
 
 ## Usage
 
@@ -47,7 +52,7 @@ library(tmap)
 tm_shape(World) +
   tm_polygons("continent") +
   tm_graticules() +
-  tm_crs(mh_net()) +
+  tm_crs(mh_net_world()) +
   tm_layout(earth_boundary = TRUE, bg.color = "lightblue")
 ```
 
