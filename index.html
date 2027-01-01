@@ -38,9 +38,9 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/myriahedral.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/world_maps.html">World maps</a></li>
-<li class="nav-item"><a class="nav-link" href="articles/choropleth_nets.html">Choropleth nets</a></li>
-<li class="nav-item"><a class="nav-link" href="articles/which_way_up.html">Which way is up?</a></li>
 <li class="nav-item"><a class="nav-link" href="articles/ocean_maps.html">Ocean maps</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/custom_nets.html">Design your own net</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/which_way_up.html">Which way is up?</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
@@ -73,7 +73,17 @@
 <span><span class="co"># development version</span></span>
 <span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"mtennekes/myriahedral"</span><span class="op">)</span></span></code></pre></div>
-<p>See the article <a href="https://10mapz.com/myriahedral/articles/myriahedral.html">Myriahedral projections</a> for how the projections work, and which families there are, and the articles <a href="https://10mapz.com/myriahedral/articles/world_maps.html">World maps</a> and <a href="https://10mapz.com/myriahedral/articles/ocean_maps.html">Ocean maps</a> for thematic maps.</p>
+<p>Where to start:</p>
+<ul>
+<li>
+<a href="https://10mapz.com/myriahedral/articles/world_maps.html">World maps</a> and <a href="https://10mapz.com/myriahedral/articles/ocean_maps.html">Ocean maps</a>: ready-to-use maps.</li>
+<li>
+<a href="https://10mapz.com/myriahedral/articles/custom_nets.html">Design your own net</a>: choose the center, rotation, layout and cuts yourself.</li>
+<li>
+<a href="https://10mapz.com/myriahedral/articles/myriahedral.html">Myriahedral projections</a>: how the projections work, and which families there are.</li>
+<li>
+<a href="https://10mapz.com/myriahedral/articles/which_way_up.html">Which way is up?</a>: about the orientation of maps.</li>
+</ul>
 </div>
 <div class="section level2">
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
@@ -98,7 +108,7 @@
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span><span class="st">"continent"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_grid.html" class="external-link">tm_graticules</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="fu"><a href="reference/mh_net.html">mh_net</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="fu"><a href="reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, bg.color <span class="op">=</span> <span class="st">"lightblue"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>

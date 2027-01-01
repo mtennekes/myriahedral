@@ -5,6 +5,18 @@
 library(myriahedral)
 ```
 
+*For whom? You want to know how myriahedral projections work, and how
+the ideas of Jarke van Wijk are implemented in this package.*
+
+If you are looking for something else:
+
+| You want | Article |
+|:---|:---|
+| A ready-to-use map of countries or cities | [World maps](https://10mapz.com/myriahedral/articles/world_maps.md) |
+| A map with the oceans in the middle | [Ocean maps](https://10mapz.com/myriahedral/articles/ocean_maps.md) |
+| To choose the center, rotation, layout or cuts yourself | [Design your own net](https://10mapz.com/myriahedral/articles/custom_nets.md) |
+| To know why north is not up | [Which way is up?](https://10mapz.com/myriahedral/articles/which_way_up.md) |
+
 ## Why myriahedral projections?
 
 A sphere cannot be flattened without distortion. Every map projection
@@ -23,10 +35,16 @@ of the oceans.
 
 ``` r
 
-plot(mh_net())
+oldpar = par(mar = c(0, 0, 0, 0))
+plot(mh_net_world())
 ```
 
 ![](myriahedral_files/figure-html/intro-1.png)
+
+``` r
+
+par(oldpar)
+```
 
 ## How it works
 
@@ -255,48 +273,18 @@ In a *geography aligned* mesh, the edges follow the coast lines, so that
 the cuts follow the coasts exactly. These families are not available
 yet.
 
-## Other options
+In the examples of this section, Spain is attached to Morocco: cuts
+through the land are glued, and the Strait of Gibraltar is narrower than
+the faces of these meshes. The nets of
+[`mh_net_world()`](https://10mapz.com/myriahedral/reference/mh_net_world.md),
+such as the first map of this article, are made for world maps, and have
+an extra cut between Europe and Africa.
 
-`center` is a point, given as longitude and latitude. The face that
-contains it is the first face that is laid out (step 4), and it is
-placed upright, with north up. The rest of the net is attached to it. So
-`center` determines the orientation of the map, but not the cuts: nets
-with different centers have the same shape, only rotated. Choose a
-center in the region that matters most, so that it is shown north up.
-`angle` rotates the whole net, e.g. to fit it on a landscape page.
-`rotation` (in
-[`mh_mesh()`](https://10mapz.com/myriahedral/reference/mh_mesh.md))
-rotates the polyhedron before the earth is projected, which changes all
-faces and therefore the cuts. `heal` controls which slits are closed:
-those with a gap smaller than `heal` times the edge length (use `0` to
-see all slits). By default (`heal_method = "relax"`), the slits are
-glued, and the net is relaxed. All cuts through the land are glued as
-well, so that the land is not cut at all. With `heal_method = "fill"`,
-the faces stay rigid, and the gaps are filled instead.
-
-``` r
-
-oldpar = par(mfrow = c(1, 3), mar = c(0, 0, 2, 0))
-plot(mh_net(heal = 0), main = "heal = 0")
-plot(mh_net(heal_method = "fill"), main = "heal = 0.3, filled")
-plot(mh_net(), main = "heal = 0.3, relaxed (default)")
-```
-
-![](myriahedral_files/figure-html/heal-1.png)
-
-``` r
-
-par(oldpar)
-```
-
-How to choose these options for a world map, and how to make sure that
-countries are not cut, is shown in the article [Thematic world
-maps](https://10mapz.com/myriahedral/articles/world_maps.md). Maps with
-the oceans in the middle are shown in the article [Ocean
-maps](https://10mapz.com/myriahedral/articles/ocean_maps.md).
-
-Nets take a few seconds to compute. They are cached during the session,
-so the same net is not computed twice.
+How to choose the mesh and the weights, and the other options of
+[`mh_net()`](https://10mapz.com/myriahedral/reference/mh_net.md) (the
+center, the angle, and how the slits are healed), is shown in the
+article [Design your own
+net](https://10mapz.com/myriahedral/articles/custom_nets.md).
 
 ## Unfolding spatial data
 
@@ -316,7 +304,7 @@ unfolded, together with the counties of North Carolina:
 
 ``` r
 
-net = mh_net()
+net = mh_net_world()
 land = mh_unfold(mh_land, net)
 nc = sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE)
 nc = mh_unfold(nc, net)
@@ -359,58 +347,25 @@ directly. All layers, as well as graticules, are unfolded:
 library(tmap)
 data(World)
 tm_shape(World) +
-    tm_polygons("continent") +
+    tm_polygons("income_grp", fill.legend = tm_legend("Income group", position = tm_pos_in("left", "bottom"))) +
     tm_graticules() +
-    tm_crs(mh_net()) +
-    tm_layout(earth_boundary = TRUE, bg.color = "lightblue")
+    tm_crs(net) +
+    tm_layout(earth_boundary = TRUE, bg.color = "lightblue", space.color = "white", frame = FALSE)
 ```
 
 ![](myriahedral_files/figure-html/tmap-1.png)
 
-With `animate = TRUE`, the unfolding is animated. The animation is
-configured with
-[`tm_animate()`](https://r-tmap.github.io/tmap/reference/tm_animate.html)
-or
-[`tm_animate_fast()`](https://r-tmap.github.io/tmap/reference/tm_animate.html).
-The inside of the faces is darkened, which can be changed with the
+With `tm_crs(net, animate = TRUE)`, the unfolding is animated. The
+inside of the faces is darkened, which can be changed with the
 `earth_back.color` and `earth_back.alpha` options of
-[`tm_layout()`](https://r-tmap.github.io/tmap/reference/tm_layout.html):
+[`tm_layout()`](https://r-tmap.github.io/tmap/reference/tm_layout.html).
+See the article [World
+maps](https://10mapz.com/myriahedral/articles/world_maps.html#animation)
+for an example, and also for a map with
+[**ggplot2**](https://10mapz.com/myriahedral/articles/world_maps.html#ggplot2).
 
-``` r
-
-tm_shape(World) +
-    tm_polygons("continent") +
-    tm_graticules() +
-    tm_crs(mh_net(), animate = TRUE) +
-    tm_layout(earth_boundary = TRUE, bg.color = "lightblue") +
-    tm_animate_fast(play = "pingpong")
-```
-
-### ggplot2
-
-In **ggplot2** (and other packages), unfold the data first with
-[`mh_unfold()`](https://10mapz.com/myriahedral/reference/mh_unfold.md).
-Since **ggplot2** cannot (yet) plot data in a local coordinate reference
-system, remove it with `sf::st_set_crs(x, NA)`:
-
-``` r
-
-library(ggplot2)
-net = mh_net(center = c(10, 50), angle = 20)
-world = sf::st_set_crs(mh_unfold(World, net), NA)
-outline = sf::st_set_crs(mh_outline(net), NA)
-grat = sf::st_set_crs(mh_graticule(net), NA)
-
-ggplot() +
-    geom_sf(data = outline, fill = "#DCEAF5", colour = "grey60") +
-    geom_sf(data = grat, colour = "white", linewidth = 0.2) +
-    geom_sf(aes(fill = life_exp), data = world, colour = "grey40", linewidth = 0.1) +
-    scale_fill_distiller("Life expectancy", palette = "RdYlGn", direction = 1) +
-    theme_void() +
-    theme(legend.position = "inside", legend.position.inside = c(0.08, 0.2))
-```
-
-![](myriahedral_files/figure-html/ggplot2-1.png)
+Nets take some time to compute. They are cached during the session, so
+the same net is not computed twice.
 
 ## Reference
 

@@ -7,19 +7,24 @@ library(tmap)
 data(World, metro, World_rivers)
 ```
 
+*For whom? Your data are about the oceans, e.g. currents, shipping
+routes or animal tracks.*
+
 In most world maps, the land is in the middle, and the oceans are cut
 into pieces at the edges of the map. A myriahedral projection can do the
 opposite: keep the oceans intact, and cut the land. This article shows
-how to make such a map with **tmap** (see the article “Thematic world
-maps” for maps of the land).
+how to make such a map with **tmap** (see the article [World
+maps](https://10mapz.com/myriahedral/articles/world_maps.md) for maps of
+the land).
 
 ## The net
 
 With `mh_weights("ocean")`, the cuts run through the land. A larger
 `heal = 0.5` closes most of the slits, in this case the slits that run
-from the coasts into the oceans, without adding area (see the article
-“Thematic world maps”). The `center` is in the Western Pacific, and a
-small `angle` makes the map fit a landscape page:
+from the coasts into the oceans, without adding area (see
+[Healing](https://10mapz.com/myriahedral/articles/custom_nets.html#healing)).
+The `center` is in the Western Pacific, and a small `angle` makes the
+map fit a landscape page:
 
 ``` r
 
@@ -32,9 +37,9 @@ tm_shape(World) +
 
 ![](ocean_maps_files/figure-html/net-1.png)
 
-All oceans are connected in one piece. The Pacific is in the middle,
-with the Indian Ocean below it, and the Atlantic on both sides. The land
-is cut in many pieces along the edges of the map.
+All oceans are connected in one piece. The Pacific is on the right, the
+Atlantic on the left, and the Indian Ocean in between, at the top. The
+land is cut in many pieces along the edges of the map.
 
 ## Data on the oceans
 
@@ -83,8 +88,7 @@ oceans = sf::st_as_sf(data.frame(
 ## The map
 
 The map is as wide as the page, with its height following from the shape
-of the net, and the legends in empty spaces inside the map (see the
-article “Thematic world maps”):
+of the net, and the legends in empty spaces inside the map:
 
 ``` r
 
@@ -103,7 +107,7 @@ tm_shape(World) +
     tm_polygons(fill = "#F5EAC8", col = "grey75", lwd = 0.5) +
 tm_shape(coastal) +
     tm_bubbles(size = "pop2020", fill = "#C0392B", col = "white",
-               size.legend = tm_legend("Coastal cities (2020)", position = tm_pos_in("center", "bottom"), orientation = "landscape")) +
+               size.legend = tm_legend("Coastal cities (2020)", position = tm_pos_in(0.55, 0.99), orientation = "landscape")) +
 tm_shape(oceans) +
     tm_text("name", size = 0.8, col = "grey20", fontface = "italic") +
     tm_crs(net) +
@@ -228,7 +232,8 @@ map_whales(net2, tm_pos_in("left", "bottom"))
 
 To check how far the cuts run through the land, use
 [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md) with
-polygons on land, e.g. the countries, as in the article “Thematic world
-maps”. In an ocean map, most countries are cut. A few countries of
-interest can be kept intact with `mh_weights(protect = )`: the cuts
-through them are glued.
+polygons on land, e.g. the countries, as in the article [Design your own
+net](https://10mapz.com/myriahedral/articles/custom_nets.html#which-countries-are-cut).
+In an ocean map, most countries are cut. A few countries of interest can
+be kept intact with `mh_weights(protect = )`: the cuts through them are
+glued.

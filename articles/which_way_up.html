@@ -35,9 +35,9 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/myriahedral.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/world_maps.html">World maps</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/choropleth_nets.html">Choropleth nets</a></li>
-<li class="active nav-item"><a class="nav-link" href="../articles/which_way_up.html">Which way is up?</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/ocean_maps.html">Ocean maps</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/custom_nets.html">Design your own net</a></li>
+<li class="active nav-item"><a class="nav-link" href="../articles/which_way_up.html">Which way is up?</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
@@ -73,10 +73,13 @@
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span></span>
 <span><span class="co"># without Antarctica and the French Southern Territories</span></span>
 <span><span class="va">World</span> <span class="op">=</span> <span class="va">World</span><span class="op">[</span><span class="op">!</span><span class="va">World</span><span class="op">$</span><span class="va">iso_a3</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ATA"</span>, <span class="st">"ATF"</span><span class="op">)</span>, <span class="op">]</span></span></code></pre></div>
-<p>A myriahedral map can be rotated freely, and north points in a
-different direction on each continent. Is that a problem? This article
-looks at how maps were oriented in the past, and then selects five world
-maps that show what is possible.</p>
+<p><em>For whom? You wonder why north is not up in these maps, or your
+readers do.</em></p>
+<p>In a myriahedral map, north points in a different direction on each
+continent. Is that a problem? This article looks at how maps were
+oriented in the past, and at what is possible with a myriahedral map.
+For ready-to-use maps, see the article <a href="world_maps.html">World
+maps</a>.</p>
 <div class="section level2">
 <h2 id="north-was-not-always-up">North was not always up<a class="anchor" aria-label="anchor" href="#north-was-not-always-up"></a>
 </h2>
@@ -158,168 +161,40 @@ is still debated</a>. So north up is a convention, not a property of the
 earth.</p>
 </div>
 <div class="section level2">
-<h2 id="two-choices-the-layout-and-the-rotation">Two choices: the layout and the rotation<a class="anchor" aria-label="anchor" href="#two-choices-the-layout-and-the-rotation"></a>
+<h2 id="one-net-no-fixed-up">One net, no fixed “up”<a class="anchor" aria-label="anchor" href="#one-net-no-fixed-up"></a>
 </h2>
-<p>Two things determine what a map of <code><a href="../reference/mh_net_world.html">mh_net_world()</a></code> looks
-like.</p>
-<p><strong>The layout</strong> determines where the earth is cut open.
-The map is one piece of paper, so America has to be attached to the rest
-of the world somewhere. The red lines show where:</p>
-<pre><code><span><span class="co">#&gt; Linking to GEOS 3.14.1, GDAL 3.12.2, PROJ 9.7.1; sf_use_s2() is TRUE</span></span></code></pre>
-<p><img src="which_way_up_files/figure-html/layouts-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The names of the layouts refer to this connection
-(<code>"bering"</code>, for the Bering Strait), or to what ends up in
-the middle (<code>"africa"</code> and <code>"pacific"</code>). The
-shapes of the continents are almost the same; they are only arranged
-differently. There are two more layouts, see the article “Nets for
-choropleths”.</p>
-<p><strong>The rotation</strong> turns the whole map, like a sheet of
-paper on a table. It changes neither the cuts nor the shapes. By
-default, <code><a href="../reference/mh_net_world.html">mh_net_world()</a></code> chooses the angle for which the
-land is large and the legend fits in the corner of your choice.</p>
-<div class="section level3">
-<h3 id="does-the-corner-of-the-legend-matter">Does the corner of the legend matter?<a class="anchor" aria-label="anchor" href="#does-the-corner-of-the-legend-matter"></a>
-</h3>
-<p>These are the angles for a map of the land:</p>
-<table class="table">
-<thead><tr class="header">
-<th align="left">Layout</th>
-<th align="left">Page</th>
-<th align="right">topleft</th>
-<th align="right">topright</th>
-<th align="right">bottomleft</th>
-<th align="right">bottomright</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">bering</td>
-<td align="left">landscape</td>
-<td align="right">199</td>
-<td align="right">199</td>
-<td align="right">19</td>
-<td align="right">19</td>
-</tr>
-<tr class="even">
-<td align="left">bering</td>
-<td align="left">portrait</td>
-<td align="right">289</td>
-<td align="right">299</td>
-<td align="right">119</td>
-<td align="right">109</td>
-</tr>
-<tr class="odd">
-<td align="left">africa</td>
-<td align="left">landscape</td>
-<td align="right">187</td>
-<td align="right">351</td>
-<td align="right">171</td>
-<td align="right">7</td>
-</tr>
-<tr class="even">
-<td align="left">africa</td>
-<td align="left">portrait</td>
-<td align="right">85</td>
-<td align="right">88</td>
-<td align="right">268</td>
-<td align="right">265</td>
-</tr>
-<tr class="odd">
-<td align="left">pacific</td>
-<td align="left">landscape</td>
-<td align="right">19</td>
-<td align="right">173</td>
-<td align="right">353</td>
-<td align="right">199</td>
-</tr>
-<tr class="even">
-<td align="left">pacific</td>
-<td align="left">portrait</td>
-<td align="right">267</td>
-<td align="right">280</td>
-<td align="right">100</td>
-<td align="right">87</td>
-</tr>
-</tbody>
-</table>
-<ul>
-<li>In the layout <code>"bering"</code>, the land has the shape of a T.
-There is space on both sides of the stem, so for a landscape page it
-does not matter whether the legend is on the left or on the right. For a
-portrait page, it hardly matters.</li>
-<li>The land in the other layouts has a different shape. There, left or
-right does matter for a landscape page.</li>
-<li>Opposite corners always differ by 180 degrees: it is the same map,
-upside down.</li>
-</ul>
-</div>
+<p>A myriahedral map can be rotated freely, like a sheet of paper on a
+table. This changes neither the cuts nor the shapes of the countries.
+These two maps are the same net, and the second is the first one upside
+down. The arrows point to the north.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">net_up</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span>page <span class="op">=</span> <span class="st">"portrait"</span>, legend <span class="op">=</span> <span class="st">"topright"</span>, land_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">net_down</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span>page <span class="op">=</span> <span class="st">"portrait"</span>, legend <span class="op">=</span> <span class="st">"bottomleft"</span>, land_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">net_up</span><span class="op">$</span><span class="va">angle</span>, <span class="va">net_down</span><span class="op">$</span><span class="va">angle</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 299 119</span></span></code></pre></div>
+<p><img src="which_way_up_files/figure-html/two_maps-1.png" class="r-plt" alt="" width="100%"></p>
+<p>On the left, north is up in Asia and Australia, and America is on
+top, more or less upside down. On the right, Australia is at the top
+with south up, as on McArthur’s map, and America is closer to
+upright.</p>
 </div>
 <div class="section level2">
-<h2 id="five-maps">Five maps<a class="anchor" aria-label="anchor" href="#five-maps"></a>
+<h2 id="can-north-be-up-everywhere">Can north be up everywhere?<a class="anchor" aria-label="anchor" href="#can-north-be-up-everywhere"></a>
 </h2>
-<p>We selected five maps with these criteria: the land fills the page
-well, there is space for a legend, and each map tells something
-different about orientation. The arrows point to the north.</p>
-<div class="section level3">
-<h3 id="the-signature-map">1. The signature map<a class="anchor" aria-label="anchor" href="#the-signature-map"></a>
-</h3>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span>land_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="which_way_up_files/figure-html/map1-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The default. The continents, except Australia, are connected via
-land, or nearly so. In Asia, east is up, as on many medieval maps.</p>
-</div>
-<div class="section level3">
-<h3 id="asia-and-australia-upright">2. Asia and Australia upright<a class="anchor" aria-label="anchor" href="#asia-and-australia-upright"></a>
-</h3>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span>page <span class="op">=</span> <span class="st">"portrait"</span>, legend <span class="op">=</span> <span class="st">"topleft"</span>, land_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="which_way_up_files/figure-html/map2-1.png" class="r-plt" alt="" width="70%"></p>
-<p>The same net as map 1, rotated for a portrait page. North is up in
-Asia and Australia, and America is on top, more or less upside down.</p>
-</div>
-<div class="section level3">
-<h3 id="the-other-way-around">3. The other way around<a class="anchor" aria-label="anchor" href="#the-other-way-around"></a>
-</h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span>page <span class="op">=</span> <span class="st">"portrait"</span>, legend <span class="op">=</span> <span class="st">"bottomright"</span>, land_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="which_way_up_files/figure-html/map3-1.png" class="r-plt" alt="" width="70%"></p>
-<p>Map 2, upside down. Australia is at the top with south up, as on
-McArthur’s map, and in Asia, south is up as well. America is now closer
-to upright.</p>
-</div>
-<div class="section level3">
-<h3 id="the-familiar-map">4. The familiar map<a class="anchor" aria-label="anchor" href="#the-familiar-map"></a>
-</h3>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span><span class="st">"africa"</span>, land_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="which_way_up_files/figure-html/map4-1.png" class="r-plt" alt="" width="100%"></p>
-<p>America is now attached to Africa instead of Russia. This map
-resembles a conventional world map: north is (almost) up in Europe,
-Africa and America. Asia and Australia are tilted.</p>
-</div>
-<div class="section level3">
-<h3 id="the-pacific-in-the-middle">5. The Pacific in the middle<a class="anchor" aria-label="anchor" href="#the-pacific-in-the-middle"></a>
-</h3>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/mh_net_world.html">mh_net_world</a></span><span class="op">(</span><span class="st">"pacific"</span>, land_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="which_way_up_files/figure-html/map5-1.png" class="r-plt" alt="" width="100%"></p>
-<p>America is now attached to New Guinea, and placed on the right. North
-is (almost) up in Asia, Australia and America, while Europe and Africa
-are tilted. The price is the empty space of the Pacific Ocean.</p>
-</div>
-<div class="section level3">
-<h3 id="which-direction-is-up">Which direction is up?<a class="anchor" aria-label="anchor" href="#which-direction-is-up"></a>
-</h3>
-<p>The direction that is up in the middle of each continent:</p>
+<p>Not in a myriahedral map: the continents are connected, and north
+turns along the way. But it depends on the layout how much. These are
+the four maps of the article <a href="world_maps.html">World maps</a>,
+and the upside-down map. The table shows which direction is up in the
+middle of each continent:</p>
 <table class="table">
 <colgroup>
-<col width="34%">
+<col width="30%">
 <col width="8%">
-<col width="5%">
+<col width="6%">
 <col width="8%">
-<col width="16%">
-<col width="16%">
-<col width="11%">
+<col width="17%">
+<col width="17%">
+<col width="12%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Map</th>
@@ -341,62 +216,52 @@ are tilted. The price is the empty space of the Pacific Ocean.</p>
 <td align="left">E</td>
 </tr>
 <tr class="even">
-<td align="left">2. Asia and Australia upright</td>
+<td align="left">2. Familiar</td>
 <td align="left">NW</td>
+<td align="left">NE</td>
 <td align="left">N</td>
-<td align="left">NW</td>
-<td align="left">SE</td>
-<td align="left">SE</td>
 <td align="left">N</td>
+<td align="left">N</td>
+<td align="left">NE</td>
 </tr>
 <tr class="odd">
-<td align="left">3. The other way around</td>
-<td align="left">SE</td>
-<td align="left">S</td>
-<td align="left">SE</td>
+<td align="left">3. Pacific</td>
 <td align="left">NW</td>
-<td align="left">NW</td>
-<td align="left">S</td>
+<td align="left">N</td>
+<td align="left">N</td>
+<td align="left">N</td>
+<td align="left">N</td>
+<td align="left">N</td>
 </tr>
 <tr class="even">
-<td align="left">4. Familiar</td>
+<td align="left">4. Portrait</td>
+<td align="left">NW</td>
 <td align="left">N</td>
-<td align="left">NE</td>
+<td align="left">NW</td>
+<td align="left">SE</td>
+<td align="left">SE</td>
 <td align="left">N</td>
-<td align="left">N</td>
-<td align="left">N</td>
-<td align="left">NE</td>
 </tr>
 <tr class="odd">
-<td align="left">5. Pacific</td>
+<td align="left">4. Portrait, upside down</td>
+<td align="left">SE</td>
+<td align="left">S</td>
+<td align="left">SE</td>
 <td align="left">NW</td>
-<td align="left">N</td>
 <td align="left">NW</td>
-<td align="left">N</td>
-<td align="left">N</td>
-<td align="left">N</td>
+<td align="left">S</td>
 </tr>
 </tbody>
 </table>
-<p>Maps 1, 2 and 3 are one and the same net. Only the rotation
-differs.</p>
-<p>The layouts <code>"americas"</code> and <code>"north_atlantic"</code>
-are not in this selection. With the first, the land is very wide, with
-much empty space. With the second, all continents are tilted.</p>
-</div>
-</div>
-<div class="section level2">
-<h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
-</h2>
 <ul>
-<li>North up is a convention. Many historic maps had another direction
-at the top.</li>
-<li>Choose a layout for what should be in the middle, and a rotation for
-the page and the legend.</li>
-<li>Use map 1 if you need one map, and maps 2 and 3 side by side to show
-that there is no fixed “up”.</li>
-<li>Use map 4 for readers who expect a conventional world map.</li>
+<li>In maps 2 and 3, north (N, NE or NW) is up on each continent. Use
+these for readers who expect north to be up.</li>
+<li>In map 1, east is up in Asia, as on many medieval maps.</li>
+<li>Map 4 and its upside-down version, side by side, show that there is
+no fixed “up”.</li>
 </ul>
+<p>To choose the direction yourself, use the <code>angle</code> argument
+of <code><a href="../reference/mh_net_world.html">mh_net_world()</a></code>. See the article <a href="custom_nets.html">Design your own net</a>.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

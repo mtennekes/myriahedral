@@ -35,9 +35,9 @@
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../articles/myriahedral.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/world_maps.html">World maps</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/choropleth_nets.html">Choropleth nets</a></li>
-<li class="nav-item"><a class="nav-link" href="../articles/which_way_up.html">Which way is up?</a></li>
 <li class="active nav-item"><a class="nav-link" href="../articles/ocean_maps.html">Ocean maps</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/custom_nets.html">Design your own net</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/which_way_up.html">Which way is up?</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
@@ -71,20 +71,21 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://10mapz.com/myriahedral/">myriahedral</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/r-tmap/tmap" class="external-link">tmap</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">World</span>, <span class="va">metro</span>, <span class="va">World_rivers</span><span class="op">)</span></span></code></pre></div>
+<p><em>For whom? Your data are about the oceans, e.g. currents, shipping
+routes or animal tracks.</em></p>
 <p>In most world maps, the land is in the middle, and the oceans are cut
 into pieces at the edges of the map. A myriahedral projection can do the
 opposite: keep the oceans intact, and cut the land. This article shows
-how to make such a map with <strong>tmap</strong> (see the article
-“Thematic world maps” for maps of the land).</p>
+how to make such a map with <strong>tmap</strong> (see the article <a href="world_maps.html">World maps</a> for maps of the land).</p>
 <div class="section level2">
 <h2 id="the-net">The net<a class="anchor" aria-label="anchor" href="#the-net"></a>
 </h2>
 <p>With <code>mh_weights("ocean")</code>, the cuts run through the land.
 A larger <code>heal = 0.5</code> closes most of the slits, in this case
 the slits that run from the coasts into the oceans, without adding area
-(see the article “Thematic world maps”). The <code>center</code> is in
-the Western Pacific, and a small <code>angle</code> makes the map fit a
-landscape page:</p>
+(see <a href="custom_nets.html#healing">Healing</a>). The
+<code>center</code> is in the Western Pacific, and a small
+<code>angle</code> makes the map fit a landscape page:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">net</span> <span class="op">=</span> <span class="fu"><a href="../reference/mh_net.html">mh_net</a></span><span class="op">(</span>weights <span class="op">=</span> <span class="st">"ocean"</span>, center <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">120</span>, <span class="op">-</span><span class="fl">10</span><span class="op">)</span>, angle <span class="op">=</span> <span class="fl">7</span>, heal <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">World</span><span class="op">)</span> <span class="op">+</span></span>
@@ -92,9 +93,9 @@ landscape page:</p>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_layout.html" class="external-link">tm_layout</a></span><span class="op">(</span>earth_boundary <span class="op">=</span> <span class="cn">TRUE</span>, earth_boundary.color <span class="op">=</span> <span class="st">"#4A84B8"</span>, bg.color <span class="op">=</span> <span class="st">"#4A84B8"</span>, frame <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ocean_maps_files/figure-html/net-1.png" class="r-plt" alt="" width="672"></p>
-<p>All oceans are connected in one piece. The Pacific is in the middle,
-with the Indian Ocean below it, and the Atlantic on both sides. The land
-is cut in many pieces along the edges of the map.</p>
+<p>All oceans are connected in one piece. The Pacific is on the right,
+the Atlantic on the left, and the Indian Ocean in between, at the top.
+The land is cut in many pieces along the edges of the map.</p>
 </div>
 <div class="section level2">
 <h2 id="data-on-the-oceans">Data on the oceans<a class="anchor" aria-label="anchor" href="#data-on-the-oceans"></a>
@@ -134,8 +135,7 @@ actual distance to land is smaller.</p>
 <h2 id="the-map">The map<a class="anchor" aria-label="anchor" href="#the-map"></a>
 </h2>
 <p>The map is as wide as the page, with its height following from the
-shape of the net, and the legends in empty spaces inside the map (see
-the article “Thematic world maps”):</p>
+shape of the net, and the legends in empty spaces inside the map:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">=</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_bbox.html" class="external-link">st_bbox</a></span><span class="op">(</span><span class="fu"><a href="../reference/mh_outline.html">mh_outline</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">asp</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="op">(</span><span class="va">b</span><span class="op">[</span><span class="st">"ymax"</span><span class="op">]</span> <span class="op">-</span> <span class="va">b</span><span class="op">[</span><span class="st">"ymin"</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">b</span><span class="op">[</span><span class="st">"xmax"</span><span class="op">]</span> <span class="op">-</span> <span class="va">b</span><span class="op">[</span><span class="st">"xmin"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -149,7 +149,7 @@ the article “Thematic world maps”):</p>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_polygons.html" class="external-link">tm_polygons</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">"#F5EAC8"</span>, col <span class="op">=</span> <span class="st">"grey75"</span>, lwd <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">coastal</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_symbols.html" class="external-link">tm_bubbles</a></span><span class="op">(</span>size <span class="op">=</span> <span class="st">"pop2020"</span>, fill <span class="op">=</span> <span class="st">"#C0392B"</span>, col <span class="op">=</span> <span class="st">"white"</span>,</span>
-<span>               size.legend <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_legend.html" class="external-link">tm_legend</a></span><span class="op">(</span><span class="st">"Coastal cities (2020)"</span>, position <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_in</a></span><span class="op">(</span><span class="st">"center"</span>, <span class="st">"bottom"</span><span class="op">)</span>, orientation <span class="op">=</span> <span class="st">"landscape"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>               size.legend <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_legend.html" class="external-link">tm_legend</a></span><span class="op">(</span><span class="st">"Coastal cities (2020)"</span>, position <span class="op">=</span> <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_pos.html" class="external-link">tm_pos_in</a></span><span class="op">(</span><span class="fl">0.55</span>, <span class="fl">0.99</span><span class="op">)</span>, orientation <span class="op">=</span> <span class="st">"landscape"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span><span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_shape.html" class="external-link">tm_shape</a></span><span class="op">(</span><span class="va">oceans</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_text.html" class="external-link">tm_text</a></span><span class="op">(</span><span class="st">"name"</span>, size <span class="op">=</span> <span class="fl">0.8</span>, col <span class="op">=</span> <span class="st">"grey20"</span>, fontface <span class="op">=</span> <span class="st">"italic"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu"><a href="https://r-tmap.github.io/tmap/reference/tm_crs.html" class="external-link">tm_crs</a></span><span class="op">(</span><span class="va">net</span><span class="op">)</span> <span class="op">+</span></span>
@@ -246,8 +246,9 @@ area. This changes the cuts, and therefore the shape of the net;
 <p><img src="ocean_maps_files/figure-html/whales_map2-1.png" class="r-plt" alt="" width="100%"></p>
 <p>To check how far the cuts run through the land, use
 <code><a href="../reference/mh_cuts.html">mh_cuts()</a></code> with polygons on land, e.g. the countries, as in
-the article “Thematic world maps”. In an ocean map, most countries are
-cut. A few countries of interest can be kept intact with
+the article <a href="custom_nets.html#which-countries-are-cut">Design
+your own net</a>. In an ocean map, most countries are cut. A few
+countries of interest can be kept intact with
 <code>mh_weights(protect = )</code>: the cuts through them are
 glued.</p>
 </div>

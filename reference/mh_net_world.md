@@ -93,8 +93,8 @@ ocean and without these two areas. The net is only rotated differently:
 the cuts and the shapes of the countries are the same.
 
 Use [`mh_cuts()`](https://10mapz.com/myriahedral/reference/mh_cuts.md)
-to check the distortion of the countries. See the article "Nets for
-choropleths" on the package website for examples.
+to check the distortion of the countries. See the articles "World maps"
+and "Design your own net" on the package website for examples.
 
 ## Examples
 
